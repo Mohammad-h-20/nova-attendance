@@ -1,0 +1,299 @@
+import fs from 'fs';
+import path from 'path';
+import {
+  Workplace,
+  Shift,
+  WorkPolicy,
+  DepartmentGroup,
+  Project,
+  Personnel,
+  AttendanceLog,
+  RequestItem,
+  Holiday,
+  Device
+} from './types';
+import {
+  initialWorkplaces,
+  initialShifts,
+  initialWorkPolicies,
+  initialGroups,
+  initialProjects,
+  initialPersonnel,
+  initialAttendanceLogs,
+  initialRequests,
+  initialHolidays,
+  initialDevices
+} from './mock-data';
+
+interface AppState {
+  workplaces: Workplace[];
+  shifts: Shift[];
+  workPolicies: WorkPolicy[];
+  groups: DepartmentGroup[];
+  projects: Project[];
+  personnel: Personnel[];
+  attendanceLogs: AttendanceLog[];
+  requests: RequestItem[];
+  holidays: Holiday[];
+  devices: Device[];
+}
+
+const DATA_FILE = process.env.STORAGE_PATH || path.join(process.cwd(), 'data-storage.json');
+
+function loadState(): AppState {
+  try {
+    if (fs.existsSync(DATA_FILE)) {
+      const raw = fs.readFileSync(DATA_FILE, 'utf-8');
+      return JSON.parse(raw);
+    }
+  } catch (err) {
+    console.error('Failed reading data-storage.json, resetting to initial', err);
+  }
+  const initialState: AppState = {
+    workplaces: initialWorkplaces,
+    shifts: initialShifts,
+    workPolicies: initialWorkPolicies,
+    groups: initialGroups,
+    projects: initialProjects,
+    personnel: initialPersonnel,
+    attendanceLogs: initialAttendanceLogs,
+    requests: initialRequests,
+    holidays: initialHolidays,
+    devices: initialDevices
+  };
+  saveState(initialState);
+  return initialState;
+}
+
+function saveState(state: AppState): void {
+  try {
+    fs.writeFileSync(DATA_FILE, JSON.stringify(state, null, 2), 'utf-8');
+  } catch (err) {
+    console.error('Failed saving data-storage.json', err);
+  }
+}
+
+// Global in-memory cache synchronized with disk
+let globalState = loadState();
+
+export const dataStore = {
+  getState(): AppState {
+    globalState = loadState();
+    return globalState;
+  },
+
+  // Workplaces
+  getWorkplaces(): Workplace[] {
+    return this.getState().workplaces;
+  },
+  addWorkplace(wp: Omit<Workplace, 'id' | 'createdAt'>): Workplace {
+    const state = this.getState();
+    const newWp: Workplace = {
+      ...wp,
+      id: `wp-${Date.now()}`,
+      createdAt: '1405/06/19'
+    };
+    state.workplaces.unshift(newWp);
+    saveState(state);
+    return newWp;
+  },
+  deleteWorkplace(id: string): boolean {
+    const state = this.getState();
+    const before = state.workplaces.length;
+    state.workplaces = state.workplaces.filter(w => w.id !== id);
+    saveState(state);
+    return state.workplaces.length < before;
+  },
+
+  // Shifts
+  getShifts(): Shift[] {
+    return this.getState().shifts;
+  },
+  addShift(sh: Omit<Shift, 'id' | 'createdAt'>): Shift {
+    const state = this.getState();
+    const newSh: Shift = {
+      ...sh,
+      id: `sh-${Date.now()}`,
+      createdAt: '1405/06/19'
+    };
+    state.shifts.unshift(newSh);
+    saveState(state);
+    return newSh;
+  },
+  deleteShift(id: string): boolean {
+    const state = this.getState();
+    state.shifts = state.shifts.filter(s => s.id !== id);
+    saveState(state);
+    return true;
+  },
+
+  // Personnel
+  getPersonnel(): Personnel[] {
+    return this.getState().personnel;
+  },
+  addPersonnel(p: Omit<Personnel, 'id' | 'createdAt'>): Personnel {
+    const state = this.getState();
+    const newP: Personnel = {
+      ...p,
+      id: `per-${Date.now()}`,
+      createdAt: '1405/06/19'
+    };
+    state.personnel.unshift(newP);
+    saveState(state);
+    return newP;
+  },
+  deletePersonnel(id: string): boolean {
+    const state = this.getState();
+    state.personnel = state.personnel.filter(p => p.id !== id);
+    saveState(state);
+    return true;
+  },
+
+  // Attendance
+  getAttendanceLogs(): AttendanceLog[] {
+    return this.getState().attendanceLogs;
+  },
+  addAttendanceLog(log: Omit<AttendanceLog, 'id'>): AttendanceLog {
+    const state = this.getState();
+    const newLog: AttendanceLog = {
+      ...log,
+      id: `log-${Date.now()}`
+    };
+    state.attendanceLogs.unshift(newLog);
+    saveState(state);
+    return newLog;
+  },
+
+  // Requests
+  getRequests(): RequestItem[] {
+    return this.getState().requests;
+  },
+  addRequest(req: Omit<RequestItem, 'id' | 'submitDate'>): RequestItem {
+    const state = this.getState();
+    const newReq: RequestItem = {
+      ...req,
+      id: `req-${Date.now()}`,
+      submitDate: '1405-06-19'
+    };
+    state.requests.unshift(newReq);
+    saveState(state);
+    return newReq;
+  },
+  updateRequestStatus(id: string, status: 'تایید شده' | 'رد شده'): RequestItem | null {
+    const state = this.getState();
+    const item = state.requests.find(r => r.id === id);
+    if (!item) return null;
+    item.status = status;
+    item.reviewedBy = 'مدیریت منابع انسانی';
+    saveState(state);
+    return item;
+  },
+
+  // Work Policies
+  getWorkPolicies(): WorkPolicy[] {
+    return this.getState().workPolicies;
+  },
+  addWorkPolicy(pol: Omit<WorkPolicy, 'id' | 'createdAt'>): WorkPolicy {
+    const state = this.getState();
+    const newPol: WorkPolicy = {
+      ...pol,
+      id: `pol-${Date.now()}`,
+      createdAt: '1405/06/19'
+    };
+    state.workPolicies.unshift(newPol);
+    saveState(state);
+    return newPol;
+  },
+  deleteWorkPolicy(id: string): boolean {
+    const state = this.getState();
+    state.workPolicies = state.workPolicies.filter(p => p.id !== id);
+    saveState(state);
+    return true;
+  },
+
+  // Holidays
+  getHolidays(): Holiday[] {
+    return this.getState().holidays;
+  },
+  addHoliday(hol: Omit<Holiday, 'id'>): Holiday {
+    const state = this.getState();
+    const newHol: Holiday = {
+      ...hol,
+      id: `hol-${Date.now()}`
+    };
+    state.holidays.unshift(newHol);
+    saveState(state);
+    return newHol;
+  },
+  deleteHoliday(id: string): boolean {
+    const state = this.getState();
+    state.holidays = state.holidays.filter(h => h.id !== id);
+    saveState(state);
+    return true;
+  },
+
+  // Groups
+  getGroups(): DepartmentGroup[] {
+    return this.getState().groups;
+  },
+  addGroup(grp: Omit<DepartmentGroup, 'id' | 'createdAt'>): DepartmentGroup {
+    const state = this.getState();
+    const newGrp: DepartmentGroup = {
+      ...grp,
+      id: `grp-${Date.now()}`,
+      createdAt: '1405/06/19'
+    };
+    state.groups.push(newGrp);
+    saveState(state);
+    return newGrp;
+  },
+  deleteGroup(id: string): boolean {
+    const state = this.getState();
+    state.groups = state.groups.filter(g => g.id !== id);
+    saveState(state);
+    return true;
+  },
+
+  // Projects
+  getProjects(): Project[] {
+    return this.getState().projects;
+  },
+  addProject(prj: Omit<Project, 'id' | 'createdAt'>): Project {
+    const state = this.getState();
+    const newPrj: Project = {
+      ...prj,
+      id: `prj-${Date.now()}`,
+      createdAt: '1405/06/19'
+    };
+    state.projects.push(newPrj);
+    saveState(state);
+    return newPrj;
+  },
+  deleteProject(id: string): boolean {
+    const state = this.getState();
+    state.projects = state.projects.filter(p => p.id !== id);
+    saveState(state);
+    return true;
+  },
+
+  // Devices
+  getDevices(): Device[] {
+    return this.getState().devices;
+  },
+  addDevice(dev: Omit<Device, 'id'>): Device {
+    const state = this.getState();
+    const newDev: Device = {
+      ...dev,
+      id: `dev-${Date.now()}`
+    };
+    state.devices.push(newDev);
+    saveState(state);
+    return newDev;
+  },
+  deleteDevice(id: string): boolean {
+    const state = this.getState();
+    state.devices = state.devices.filter(d => d.id !== id);
+    saveState(state);
+    return true;
+  }
+};

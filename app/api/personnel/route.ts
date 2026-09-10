@@ -1,0 +1,83 @@
+import { NextResponse } from 'next/server';
+import { dataStore } from '@/lib/store';
+
+export async function GET(req: Request) {
+  try {
+    const { searchParams } = new URL(req.url);
+    const search = searchParams.get('q')?.toLowerCase();
+    let list = dataStore.getPersonnel();
+    if (search) {
+      list = list.filter(p =>
+        p.firstName.toLowerCase().includes(search) ||
+        p.lastName.toLowerCase().includes(search) ||
+        p.personnelCode.includes(search) ||
+        p.nationalCode.includes(search)
+      );
+    }
+    return NextResponse.json({ success: true, data: list });
+  } catch (error: any) {
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+}
+
+export async function POST(req: Request) {
+  try {
+    const body = await req.json();
+    if (!body.firstName || !body.lastName || !body.personnelCode) {
+      return NextResponse.json({ success: false, error: 'نام، نام خانوادگی و کد پرسنلی الزامی است' }, { status: 400 });
+    }
+
+    const workplaces = dataStore.getWorkplaces();
+    const wp = workplaces.find(w => w.id === body.workplaceId);
+
+    const shifts = dataStore.getShifts();
+    const sh = shifts.find(s => s.id === body.shiftId);
+
+    const policies = dataStore.getWorkPolicies();
+    const pol = policies.find(p => p.id === body.workPolicyId);
+
+    const groups = dataStore.getGroups();
+    const grp = groups.find(g => g.id === body.groupId);
+
+    const created = dataStore.addPersonnel({
+      username: body.username || `user_${Date.now()}`,
+      password: body.password || '123456',
+      firstName: body.firstName,
+      lastName: body.lastName,
+      nationalCode: body.nationalCode || '0000000000',
+      phone: body.phone || '09120000000',
+      avatar: body.avatar || '',
+      personnelCode: body.personnelCode,
+      workplaceId: body.workplaceId || '',
+      workplaceName: wp?.name || (body.workplaceId ? 'محل کار' : 'تعریف‌نشده'),
+      workPolicyId: body.workPolicyId || '',
+      workPolicyName: pol?.name || (body.workPolicyId ? 'سیاست کاری' : 'سیاست پیش‌فرض'),
+      groupId: body.groupId || '',
+      groupName: grp?.name || (body.groupId ? 'گروه کاری' : 'عمومی'),
+      jobTitle: body.jobTitle || 'کارشناس',
+      shiftId: body.shiftId || '',
+      shiftName: sh?.name || (body.shiftId ? 'شیفت کاری' : 'تعریف‌نشده'),
+      shiftStartDate: body.shiftStartDate || '1405/01/01',
+      shiftEndDate: body.shiftEndDate || '1405/12/29',
+      authGps: body.authGps ?? true,
+      authWifi: body.authWifi ?? false,
+      authDeviceLimit: body.authDeviceLimit ?? false,
+      status: 'ACTIVE'
+    });
+    return NextResponse.json({ success: true, data: created });
+  } catch (error: any) {
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+}
+
+export async function DELETE(req: Request) {
+  try {
+    const { searchParams } = new URL(req.url);
+    const id = searchParams.get('id');
+    if (!id) return NextResponse.json({ success: false, error: 'شناسه الزامی است' }, { status: 400 });
+    dataStore.deletePersonnel(id);
+    return NextResponse.json({ success: true });
+  } catch (error: any) {
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+}

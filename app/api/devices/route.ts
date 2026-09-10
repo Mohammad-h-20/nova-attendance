@@ -1,0 +1,43 @@
+import { NextResponse } from 'next/server';
+import { dataStore } from '@/lib/store';
+
+export async function GET() {
+  try {
+    const list = dataStore.getDevices();
+    return NextResponse.json({ success: true, data: list });
+  } catch (error: any) {
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+}
+
+export async function POST(req: Request) {
+  try {
+    const body = await req.json();
+    if (!body.name) {
+      return NextResponse.json({ success: false, error: 'نام دستگاه الزامی است' }, { status: 400 });
+    }
+    const created = dataStore.addDevice({
+      name: body.name,
+      ip: body.ip || '192.168.1.100',
+      port: Number(body.port) || 4370,
+      status: body.status || 'ONLINE',
+      serialNumber: body.serialNumber || `SN-${Date.now()}`,
+      model: body.model || 'ZKTeco Pro'
+    });
+    return NextResponse.json({ success: true, data: created });
+  } catch (error: any) {
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+}
+
+export async function DELETE(req: Request) {
+  try {
+    const { searchParams } = new URL(req.url);
+    const id = searchParams.get('id');
+    if (!id) return NextResponse.json({ success: false, error: 'شناسه الزامی است' }, { status: 400 });
+    dataStore.deleteDevice(id);
+    return NextResponse.json({ success: true });
+  } catch (error: any) {
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+}

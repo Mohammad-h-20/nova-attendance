@@ -1,0 +1,225 @@
+// Prisma Schema for Attendance & HR Management System (Finto Inspired)
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum PillarType {
+  ADMINISTRATIVE // اداری
+  PERSONNEL      // کارگزینی
+  HRM            // مدیریت منابع انسانی
+}
+
+enum UserRole {
+  ADMIN
+  MANAGER
+  EMPLOYEE
+}
+
+model User {
+  id        String     @id @default(uuid())
+  email     String     @unique
+  username  String     @unique
+  password  String
+  fullName  String
+  phone     String?
+  role      UserRole   @default(ADMIN)
+  pillar    PillarType @default(PERSONNEL)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model Workplace {
+  id           String      @id @default(uuid())
+  name         String
+  city         String
+  address      String
+  latitude     Float
+  longitude    Float
+  radiusMeters Int         @default(100)
+  shape        String      @default("دایره") // دایره، چندضلعی
+  wifiBssids   String[]    @default([])
+  devices      String[]    @default([])
+  personnel    Personnel[]
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+enum ShiftType {
+  SIMPLE    // ساده
+  CUSTOM    // سفارشی (تقویمی)
+}
+
+model Shift {
+  id                 String      @id @default(uuid())
+  name               String
+  type               ShiftType   @default(SIMPLE)
+  daysOfWeek         String[]    @default(["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه"])
+  startTime          String      @default("08:00")
+  endTime            String      @default("16:30")
+  hasSecondPeriod    Boolean     @default(false)
+  secondStartTime    String?
+  secondEndTime      String?
+  breakMinutes       Int         @default(30)
+  floatingMinutes    Int         @default(15)
+  calendarConfigJson String?     // JSON string for custom calendar shifts
+  personnel          Personnel[]
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+}
+
+model WorkPolicy {
+  id                         String      @id @default(uuid())
+  name                       String
+  description                String?
+  enforceTimeConstraint      Boolean     @default(false)
+  year                       String      @default("1405")
+  
+  // سقف مرخصی استحقاقی
+  yearlyLeaveCapHours        Int         @default(192)
+  yearlyLeaveCapMinutes      Int         @default(0)
+  allowExceedYearlyCap       Boolean     @default(false)
+  monthlyLeaveCapHours       Int         @default(16)
+  monthlyLeaveCapMinutes     Int         @default(0)
+  allowExceedMonthlyCap      Boolean     @default(false)
+  transferableLeaveHours     Int         @default(48)
+  transferableLeaveMinutes   Int         @default(0)
+  
+  // قواعد ساعتی / روزانه
+  mode                       String      @default("ساعتی") // ساعتی یا روزانه
+  yearlyMaxHourlyRequests    Int         @default(24)
+  monthlyMaxHourlyRequests   Int         @default(3)
+  deadlineDaysAfter          Int         @default(2)
+  deadlineDaysBefore         Int         @default(3)
+  minHourlyRequestHours      Int         @default(1)
+  minHourlyRequestMinutes    Int         @default(0)
+  maxHourlyRequestHours      Int         @default(4)
+  maxHourlyRequestMinutes    Int         @default(0)
+
+  personnel                  Personnel[]
+  createdAt                  DateTime    @default(now())
+  updatedAt                  DateTime    @updatedAt
+}
+
+model DepartmentGroup {
+  id          String      @id @default(uuid())
+  name        String
+  description String?
+  personnel   Personnel[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model Project {
+  id             String          @id @default(uuid())
+  name           String
+  code           String?
+  description    String?
+  attendanceLogs AttendanceLog[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+model Personnel {
+  id              String           @id @default(uuid())
+  username        String           @unique
+  password        String
+  firstName       String
+  lastName        String
+  nationalCode    String           @unique
+  phone           String
+  avatar          String?
+  personnelCode   String           @unique
+  
+  // روابط سازمانی
+  workplaceId     String?
+  workplace       Workplace?       @relation(fields: [workplaceId], references: [id])
+  workPolicyId    String?
+  workPolicy      WorkPolicy?      @relation(fields: [workPolicyId], references: [id])
+  groupId         String?
+  group           DepartmentGroup? @relation(fields: [groupId], references: [id])
+  jobTitle        String
+  
+  // شیفت کاری
+  shiftId         String?
+  shift           Shift?           @relation(fields: [shiftId], references: [id])
+  shiftStartDate  String?
+  shiftEndDate    String?
+  
+  // روش‌های مجاز ثبت تردد
+  authGps         Boolean          @default(true)
+  authWifi        Boolean          @default(false)
+  authDeviceLimit Boolean          @default(false)
+
+  status          String           @default("ACTIVE") // ACTIVE, INACTIVE, LEAVE
+  
+  attendanceLogs  AttendanceLog[]
+  requests        Request[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+}
+
+enum LogType {
+  CHECK_IN
+  CHECK_OUT
+}
+
+model AttendanceLog {
+  id          String    @id @default(uuid())
+  personnelId String
+  personnel   Personnel @relation(fields: [personnelId], references: [id])
+  date        String    // 1405-06-19
+  time        String    // 08:14
+  type        LogType
+  method      String    @default("GPS") // GPS, WIFI, DEVICE, MANUAL
+  workplaceId String?
+  projectId   String?
+  project     Project?  @relation(fields: [projectId], references: [id])
+  status      String    @default("ON_TIME") // ON_TIME, LATE, EARLY_LEAVE, OVERTIME
+  latitude    Float?
+  longitude   Float?
+  details     String?
+  createdAt   DateTime  @default(now())
+}
+
+model Request {
+  id            String    @id @default(uuid())
+  personnelId   String
+  personnel     Personnel @relation(fields: [personnelId], references: [id])
+  type          String    // مرخصی استحقاقی, مرخصی استعلاجی, ماموریت, اضافه کار, تردد دستی, ...
+  status        String    @default("در دست بررسی") // در دست بررسی, تایید شده, رد شده
+  startDate     String
+  endDate       String
+  startTime     String?
+  endTime       String?
+  reason        String?
+  submitDate    String    // 1405-06-18
+  reviewedBy    String?
+  reviewComment String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Holiday {
+  id        String   @id @default(uuid())
+  title     String
+  date      String   // 1405/06/08
+  year      String   @default("1405")
+  month     String   @default("شهریور")
+  createdAt DateTime @default(now())
+}
+
+model Device {
+  id           String   @id @default(uuid())
+  name         String
+  ip           String
+  port         Int      @default(4370)
+  serialNumber String?
+  model        String?
+  status       String   @default("ONLINE")
+  createdAt    DateTime @default(now())
+}

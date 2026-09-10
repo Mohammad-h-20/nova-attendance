@@ -1,0 +1,200 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
+import {
+  Users,
+  Plus,
+  Search,
+  MapPin,
+  Wifi,
+  Smartphone,
+  Trash2,
+  CheckCircle2,
+  XCircle,
+  Briefcase
+} from 'lucide-react';
+import { Personnel } from '@/lib/types';
+
+export default function PersonnelListPage() {
+  const [personnelList, setPersonnelList] = useState<Personnel[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+
+  const fetchPersonnel = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch('/api/personnel');
+      const data = await res.json();
+      if (data.success) {
+        setPersonnelList(data.data);
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchPersonnel();
+  }, []);
+
+  const handleDelete = async (id: string) => {
+    if (!confirm('آیا از حذف این پرسنل اطمینان دارید؟')) return;
+    try {
+      const res = await fetch(`/api/personnel?id=${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (data.success) {
+        setPersonnelList(personnelList.filter(p => p.id !== id));
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const filtered = personnelList.filter(p =>
+    p.firstName.toLowerCase().includes(search.toLowerCase()) ||
+    p.lastName.toLowerCase().includes(search.toLowerCase()) ||
+    p.personnelCode.includes(search) ||
+    p.nationalCode.includes(search) ||
+    p.jobTitle.toLowerCase().includes(search.toLowerCase())
+  );
+
+  return (
+    <div className="space-y-6">
+      
+      {/* Top Header & Breadcrumb */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+        <div>
+          <div className="text-xs text-slate-400 mb-1">پرسنل / لیست پرسنل</div>
+          <h1 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
+            <Users className="w-5 h-5 text-purple-600" />
+            <span>لیست پرسنل و اعضای سازمان</span>
+          </h1>
+        </div>
+
+        <Link
+          href="/dashboard/personnel/new"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-bold text-xs shadow-md shadow-purple-600/20 active:scale-95 transition-all"
+        >
+          <Plus className="w-4 h-4" />
+          <span>افزودن پرسنل جدید</span>
+        </Link>
+      </div>
+
+      {/* Search Bar */}
+      <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center gap-3">
+        <div className="relative flex-1">
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="جستجو بر اساس نام، نام خانوادگی، کد ملی یا کد پرسنلی..."
+            className="w-full pl-4 pr-10 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600"
+          />
+          <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" />
+        </div>
+      </div>
+
+      {/* Personnel Table */}
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs text-right">
+            <thead>
+              <tr className="border-b border-slate-100 dark:border-slate-800 text-slate-500 dark:text-slate-400 bg-slate-50/60 dark:bg-slate-800/40">
+                <th className="py-3.5 px-4 font-bold">کد پرسنلی</th>
+                <th className="py-3.5 px-4 font-bold">نام و نام خانوادگی</th>
+                <th className="py-3.5 px-4 font-bold">عنوان شغلی</th>
+                <th className="py-3.5 px-4 font-bold">محل کار</th>
+                <th className="py-3.5 px-4 font-bold">شیفت کاری</th>
+                <th className="py-3.5 px-4 font-bold">روش‌های مجاز تردد</th>
+                <th className="py-3.5 px-4 font-bold text-center">وضعیت</th>
+                <th className="py-3.5 px-4 font-bold text-center">عملیات</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+              {filtered.map((p) => (
+                <tr key={p.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
+                  <td className="py-3.5 px-4 font-mono font-bold text-slate-700 dark:text-slate-300">
+                    {p.personnelCode}
+                  </td>
+                  <td className="py-3.5 px-4">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-8 h-8 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 font-bold flex items-center justify-center text-xs">
+                        {p.firstName[0]}
+                      </div>
+                      <div>
+                        <div className="font-bold text-slate-900 dark:text-white">{p.firstName} {p.lastName}</div>
+                        <div className="text-[10px] text-slate-400 font-mono">{p.phone}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="py-3.5 px-4 text-slate-700 dark:text-slate-300 font-medium">
+                    {p.jobTitle}
+                  </td>
+                  <td className="py-3.5 px-4 text-slate-600 dark:text-slate-400">
+                    {p.workplaceName || 'دفتر مرکزی'}
+                  </td>
+                  <td className="py-3.5 px-4 text-purple-700 dark:text-purple-300 font-bold text-[11px]">
+                    {p.shiftName || 'شیفت اداری ثابت'}
+                  </td>
+                  <td className="py-3.5 px-4">
+                    <div className="flex items-center gap-1.5">
+                      {p.authGps && (
+                        <span className="p-1 rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400" title="موقعیت GPS">
+                          <MapPin className="w-3.5 h-3.5" />
+                        </span>
+                      )}
+                      {p.authWifi && (
+                        <span className="p-1 rounded bg-sky-50 dark:bg-sky-950 text-sky-600 dark:text-sky-400" title="وای‌فای">
+                          <Wifi className="w-3.5 h-3.5" />
+                        </span>
+                      )}
+                      {p.authDeviceLimit && (
+                        <span className="p-1 rounded bg-purple-50 dark:bg-purple-950 text-purple-600 dark:text-purple-400" title="محدودیت دستگاه">
+                          <Smartphone className="w-3.5 h-3.5" />
+                        </span>
+                      )}
+                    </div>
+                  </td>
+                  <td className="py-3.5 px-4 text-center">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                      <span>فعال</span>
+                    </span>
+                  </td>
+                  <td className="py-3.5 px-4 text-center">
+                    <button
+                      onClick={() => handleDelete(p.id)}
+                      className="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950 rounded-lg transition-colors"
+                      title="حذف پرسنل"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+              {filtered.length === 0 && !loading && (
+                <tr>
+                  <td colSpan={8} className="py-12 text-center text-slate-400">
+                    <Users className="w-10 h-10 mx-auto mb-2 text-slate-300 dark:text-slate-600" />
+                    <div className="font-bold text-slate-600 dark:text-slate-300 text-sm">هیچ پرسنلی در سامانه ثبت نشده است</div>
+                    <Link
+                      href="/dashboard/personnel/new"
+                      className="mt-3 inline-flex items-center gap-1.5 px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-bold shadow-md"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>افزودن اولین پرسنل</span>
+                    </Link>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  );
+}
