@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -112,6 +112,12 @@ const menuItems: MenuItem[] = [
     ]
   },
   {
+    id: 'portal',
+    title: 'پورتال موبایل',
+    icon: Smartphone,
+    href: '/portal'
+  },
+  {
     id: 'messages',
     title: 'پیام',
     icon: MessageSquare,
@@ -122,12 +128,6 @@ const menuItems: MenuItem[] = [
     title: 'پشتیبانی',
     icon: Headphones,
     href: '/dashboard/support'
-  },
-  {
-    id: 'portal',
-    title: 'پورتال موبایل',
-    icon: Smartphone,
-    href: '/portal'
   },
   {
     id: 'pricing',
@@ -147,17 +147,6 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const router = useRouter();
   const [activeSubmenuId, setActiveSubmenuId] = useState<string | null>(null);
 
-  // Automatically activate the submenu based on current route
-  useEffect(() => {
-    if (pathname.includes('/workplaces')) setActiveSubmenuId('workplace');
-    else if (pathname.includes('/shifts')) setActiveSubmenuId('shifts');
-    else if (pathname.includes('/personnel')) setActiveSubmenuId('personnel');
-    else if (pathname.includes('/reports')) setActiveSubmenuId('reports');
-    else if (pathname.includes('/requests')) setActiveSubmenuId('requests');
-    else if (pathname.includes('/settings')) setActiveSubmenuId('settings');
-    else setActiveSubmenuId(null);
-  }, [pathname]);
-
   const activeItem = menuItems.find(m => m.id === activeSubmenuId);
 
   const handleMenuClick = (item: MenuItem) => {
@@ -169,105 +158,121 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       }
     } else if (item.href) {
       setActiveSubmenuId(null);
-      router.push(item.href);
       if (onClose) onClose();
+      router.push(item.href);
     }
   };
 
+  const handleCloseAll = () => {
+    setActiveSubmenuId(null);
+    if (onClose) onClose();
+  };
+
   return (
-    <div className={`fixed inset-y-0 right-0 z-40 flex transition-transform lg:translate-x-0 ${isOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'}`}>
-      
-      {/* Primary Icon Sidebar (Rightmost in RTL) */}
-      <div className="w-16 md:w-20 bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 flex flex-col items-center py-4 h-full z-20 shadow-sm">
+    <>
+      {/* Backdrop for mobile or when flyout is open */}
+      {(isOpen || activeSubmenuId) && (
+        <div
+          onClick={handleCloseAll}
+          className="fixed inset-0 bg-black/40 backdrop-blur-xs z-30 transition-opacity"
+        />
+      )}
+
+      <div className={`fixed inset-y-0 right-0 z-40 flex transition-transform duration-200 lg:translate-x-0 ${isOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'}`}>
         
-        {/* Brand Nova Logo */}
-        <Link href="/dashboard" className="mb-6 flex flex-col items-center group">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-purple-700 via-purple-600 to-indigo-600 flex items-center justify-center text-white font-extrabold text-xl shadow-md shadow-purple-600/20 group-hover:scale-105 transition-transform">
-            نـ
-          </div>
-          <span className="text-[11px] font-black text-purple-700 dark:text-purple-400 mt-1">
-            نوا
-          </span>
-        </Link>
-
-        {/* Scrollable Navigation Icons */}
-        <div className="flex-1 w-full overflow-y-auto overflow-x-hidden space-y-1.5 px-2 py-1 scrollbar-none">
-          {menuItems.map((item) => {
-            const Icon = item.icon;
-            const isSelected = activeSubmenuId === item.id || (item.href && pathname === item.href);
-
-            return (
-              <button
-                key={item.id}
-                onClick={() => handleMenuClick(item)}
-                title={item.title}
-                className={`w-full flex flex-col items-center justify-center p-2 rounded-2xl text-[10px] font-medium transition-all group relative ${
-                  isSelected
-                    ? 'bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-bold'
-                    : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-purple-600 dark:hover:text-purple-400'
-                }`}
-              >
-                <Icon className={`w-5 h-5 mb-1 transition-transform group-hover:scale-110 ${isSelected ? 'text-purple-700 dark:text-purple-400 stroke-[2.5]' : ''}`} />
-                <span className="text-center truncate w-full text-[9px] leading-tight">
-                  {item.title}
-                </span>
-
-                {/* Submenu indicator caret */}
-                {item.submenus && (
-                  <ChevronLeft className={`w-2.5 h-2.5 absolute left-1 opacity-0 group-hover:opacity-100 transition-opacity ${isSelected ? 'opacity-100 text-purple-600' : 'text-slate-400'}`} />
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-      </div>
-
-      {/* Secondary Collapsible Flyout Drawer (RTL: to the left of the icon bar) */}
-      {activeSubmenuId && activeItem?.submenus && (
-        <div className="w-56 bg-slate-50/95 dark:bg-slate-850 dark:bg-slate-900/95 backdrop-blur border-l border-slate-200 dark:border-slate-800 flex flex-col h-full z-10 animate-in slide-in-from-right-3 duration-150 shadow-md">
+        {/* Primary Icon Sidebar (Rightmost in RTL) */}
+        <div className="w-16 md:w-20 bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 flex flex-col items-center py-4 h-full z-20 shadow-sm">
           
-          {/* Header of Drawer */}
-          <div className="h-16 px-4 flex items-center justify-between border-b border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50">
-            <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-              {activeItem.title}
+          {/* Brand Nova Logo */}
+          <Link 
+            href="/dashboard" 
+            onClick={handleCloseAll}
+            className="mb-6 flex flex-col items-center group"
+          >
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-purple-700 via-purple-600 to-indigo-600 flex items-center justify-center text-white font-extrabold text-xl shadow-md shadow-purple-600/20 group-hover:scale-105 transition-transform">
+              نـ
+            </div>
+            <span className="text-[11px] font-black text-purple-700 dark:text-purple-400 mt-1">
+              نوا
             </span>
-            <button
-              onClick={() => setActiveSubmenuId(null)}
-              className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors"
-              title="بستن منو"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
+          </Link>
 
-          {/* Submenu List */}
-          <div className="flex-1 overflow-y-auto p-2 space-y-1">
-            {activeItem.submenus.map((sub, index) => {
-              const isSubActive = pathname === sub.href;
+          {/* Scrollable Navigation Icons */}
+          <div className="flex-1 w-full overflow-y-auto overflow-x-hidden space-y-1.5 px-2 py-1 scrollbar-none">
+            {menuItems.map((item) => {
+              const Icon = item.icon;
+              const isSelected = activeSubmenuId === item.id || (item.href && pathname === item.href);
+
               return (
-                <Link
-                  key={index}
-                  href={sub.href}
-                  onClick={() => {
-                    setActiveSubmenuId(null);
-                    if (onClose) onClose();
-                  }}
-                  className={`block px-3 py-2 rounded-xl text-xs transition-all ${
-                    isSubActive
-                      ? 'bg-purple-100/70 dark:bg-purple-950/80 text-purple-700 dark:text-purple-300 font-bold border-r-2 border-purple-600'
-                      : 'text-slate-600 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 hover:text-purple-700 dark:hover:text-purple-300'
+                <button
+                  key={item.id}
+                  onClick={() => handleMenuClick(item)}
+                  title={item.title}
+                  className={`w-full flex flex-col items-center justify-center p-2 rounded-2xl text-[10px] font-medium transition-all group relative ${
+                    isSelected
+                      ? 'bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-bold'
+                      : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-purple-600 dark:hover:text-purple-400'
                   }`}
                 >
-                  {sub.title}
-                </Link>
+                  <Icon className={`w-5 h-5 mb-1 transition-transform group-hover:scale-110 ${isSelected ? 'text-purple-700 dark:text-purple-400 stroke-[2.5]' : ''}`} />
+                  <span className="text-center truncate w-full text-[9px] leading-tight">
+                    {item.title}
+                  </span>
+
+                  {/* Submenu indicator caret */}
+                  {item.submenus && (
+                    <ChevronLeft className={`w-2.5 h-2.5 absolute left-1 opacity-0 group-hover:opacity-100 transition-opacity ${isSelected ? 'opacity-100 text-purple-600' : 'text-slate-400'}`} />
+                  )}
+                </button>
               );
             })}
           </div>
 
         </div>
-      )}
 
-    </div>
+        {/* Secondary Collapsible Flyout Drawer (RTL: to the left of the icon bar) */}
+        {activeSubmenuId && activeItem?.submenus && (
+          <div className="w-56 bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 flex flex-col h-full z-10 animate-in slide-in-from-right-3 duration-150 shadow-2xl">
+            
+            {/* Header of Drawer */}
+            <div className="h-16 px-4 flex items-center justify-between border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
+              <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                {activeItem.title}
+              </span>
+              <button
+                onClick={() => setActiveSubmenuId(null)}
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                title="بستن منو"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Submenu List */}
+            <div className="flex-1 overflow-y-auto p-2 space-y-1">
+              {activeItem.submenus.map((sub, index) => {
+                const isSubActive = pathname === sub.href;
+                return (
+                  <Link
+                    key={index}
+                    href={sub.href}
+                    onClick={handleCloseAll}
+                    className={`block px-3 py-2.5 rounded-xl text-xs transition-all ${
+                      isSubActive
+                        ? 'bg-purple-100/70 dark:bg-purple-950/80 text-purple-700 dark:text-purple-300 font-bold border-r-2 border-purple-600'
+                        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-purple-700 dark:hover:text-purple-300'
+                    }`}
+                  >
+                    {sub.title}
+                  </Link>
+                );
+              })}
+            </div>
+
+          </div>
+        )}
+
+      </div>
+    </>
   );
 }

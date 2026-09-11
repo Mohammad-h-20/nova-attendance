@@ -436,22 +436,52 @@ export default function MobilePortalPage() {
               {reqType.includes('ساعتی') && (
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">از ساعت</label>
-                    <input
-                      type="time"
-                      value={reqStartTime}
-                      onChange={(e) => setReqStartTime(e.target.value)}
-                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-mono text-center"
-                    />
+                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">از ساعت (۲۴ ساعته)</label>
+                    <div className="flex items-center gap-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-1.5 dir-ltr justify-center">
+                      <select
+                        value={reqStartTime.split(':')[0] || '09'}
+                        onChange={(e) => setReqStartTime(`${e.target.value.padStart(2, '0')}:${reqStartTime.split(':')[1] || '00'}`)}
+                        className="bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded px-1.5 py-0.5 text-xs font-mono font-bold"
+                      >
+                        {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map(h => (
+                          <option key={h} value={h}>{h}</option>
+                        ))}
+                      </select>
+                      <span className="font-bold">:</span>
+                      <select
+                        value={reqStartTime.split(':')[1] || '00'}
+                        onChange={(e) => setReqStartTime(`${reqStartTime.split(':')[0] || '09'}:${e.target.value.padStart(2, '0')}`)}
+                        className="bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded px-1.5 py-0.5 text-xs font-mono font-bold"
+                      >
+                        {Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0')).map(m => (
+                          <option key={m} value={m}>{m}</option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
                   <div>
-                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">تا ساعت</label>
-                    <input
-                      type="time"
-                      value={reqEndTime}
-                      onChange={(e) => setReqEndTime(e.target.value)}
-                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-mono text-center"
-                    />
+                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">تا ساعت (۲۴ ساعته)</label>
+                    <div className="flex items-center gap-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-1.5 dir-ltr justify-center">
+                      <select
+                        value={reqEndTime.split(':')[0] || '12'}
+                        onChange={(e) => setReqEndTime(`${e.target.value.padStart(2, '0')}:${reqEndTime.split(':')[1] || '00'}`)}
+                        className="bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded px-1.5 py-0.5 text-xs font-mono font-bold"
+                      >
+                        {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map(h => (
+                          <option key={h} value={h}>{h}</option>
+                        ))}
+                      </select>
+                      <span className="font-bold">:</span>
+                      <select
+                        value={reqEndTime.split(':')[1] || '00'}
+                        onChange={(e) => setReqEndTime(`${reqEndTime.split(':')[0] || '12'}:${e.target.value.padStart(2, '0')}`)}
+                        className="bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded px-1.5 py-0.5 text-xs font-mono font-bold"
+                      >
+                        {Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0')).map(m => (
+                          <option key={m} value={m}>{m}</option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
                 </div>
               )}

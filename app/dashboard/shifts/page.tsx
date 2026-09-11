@@ -23,6 +23,64 @@ import {
 } from 'lucide-react';
 import { Shift } from '@/lib/types';
 
+// ۲۴ ساعته اختصاصی بدون وابستگی به مرورگر و بدون AM/PM (مورد ۲ درخواست کاربر)
+function Time24Selector({
+  value,
+  onChange,
+  label
+}: {
+  value: string;
+  onChange: (val: string) => void;
+  label: string;
+}) {
+  const parts = (value || '08:00').split(':');
+  const h = parts[0] ? parts[0].padStart(2, '0') : '08';
+  const m = parts[1] ? parts[1].padStart(2, '0') : '00';
+
+  return (
+    <div>
+      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+        {label}
+      </label>
+      <div className="flex items-center justify-center gap-2 bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-xl p-2.5" dir="ltr">
+        {/* ساعت: 00 تا 23 (فرمت ۲۴ ساعته واقعی بدون AM/PM) */}
+        <div className="flex items-center gap-1.5">
+          <select
+            value={h}
+            onChange={(e) => onChange(`${e.target.value.padStart(2, '0')}:${m}`)}
+            className="px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg text-xs font-mono font-bold text-purple-700 dark:text-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-600 cursor-pointer text-center"
+          >
+            {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map((hour) => (
+              <option key={hour} value={hour}>
+                {hour}
+              </option>
+            ))}
+          </select>
+          <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">ساعت</span>
+        </div>
+
+        <span className="text-base font-bold text-slate-400 font-mono">:</span>
+
+        {/* دقیقه: 00 تا 59 */}
+        <div className="flex items-center gap-1.5">
+          <select
+            value={m}
+            onChange={(e) => onChange(`${h}:${e.target.value.padStart(2, '0')}`)}
+            className="px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg text-xs font-mono font-bold text-purple-700 dark:text-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-600 cursor-pointer text-center"
+          >
+            {Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0')).map((min) => (
+              <option key={min} value={min}>
+                {min}
+              </option>
+            ))}
+          </select>
+          <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">دقیقه</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ShiftsContent() {
   const searchParams = useSearchParams();
   const [shifts, setShifts] = useState<Shift[]>([]);
@@ -218,7 +276,7 @@ function ShiftsContent() {
             <span>مدیریت شیفت‌های کاری</span>
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            تعریف ساعات ورود و خروج، شیفت‌های دو یا سه پارت، شیفت شب و تنظیمات پیشرفته اضافه کار
+            تعریف ساعات ورود و خروج با فرمت رسمی ۲۴ ساعته (بدون AM/PM)، شیفت‌های دو یا سه پارت، شیفت شب و تنظیمات پیشرفته
           </p>
         </div>
 
@@ -418,7 +476,7 @@ function ShiftsContent() {
               </div>
             )}
 
-            {/* Step 2: جزئیات شیفت و تنظیمات پیشرفته (مطابق تصویر ۴) */}
+            {/* Step 2: جزئیات شیفت و تنظیمات پیشرفته با فرمت ۲۴ ساعته واقعی (00 تا 23) */}
             {modalStep === 2 && (
               <form onSubmit={handleSaveShift} className="space-y-5">
                 
@@ -463,33 +521,21 @@ function ShiftsContent() {
                       </div>
                     </div>
 
-                    {/* پارت اول */}
+                    {/* پارت اول با سلکتور ۲۴ ساعته */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                          زمان شروع پارت اول (فرمت ۲۴ ساعته 00:00 تا 23:59)
-                        </label>
-                        <input
-                          type="time"
-                          value={startTime}
-                          onChange={(e) => setStartTime(e.target.value)}
-                          className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-xs font-mono font-bold text-slate-900 dark:text-white text-center"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                          زمان پایان پارت اول
-                        </label>
-                        <input
-                          type="time"
-                          value={endTime}
-                          onChange={(e) => setEndTime(e.target.value)}
-                          className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-xs font-mono font-bold text-slate-900 dark:text-white text-center"
-                        />
-                      </div>
+                      <Time24Selector
+                        label="زمان شروع پارت اول (ساعت ۰۰ تا ۲۳)"
+                        value={startTime}
+                        onChange={setStartTime}
+                      />
+                      <Time24Selector
+                        label="زمان پایان پارت اول (ساعت ۰۰ تا ۲۳)"
+                        value={endTime}
+                        onChange={setEndTime}
+                      />
                     </div>
 
-                    {/* پارت دوم */}
+                    {/* پارت دوم با سلکتور ۲۴ ساعته */}
                     <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-700/40 border border-slate-200 dark:border-slate-600 space-y-3">
                       <label className="flex items-center gap-2 cursor-pointer">
                         <input
@@ -505,29 +551,21 @@ function ShiftsContent() {
 
                       {hasSecondPeriod && (
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                          <div>
-                            <label className="block text-xs text-slate-500 mb-1">زمان شروع پارت دوم</label>
-                            <input
-                              type="time"
-                              value={secondStartTime}
-                              onChange={(e) => setSecondStartTime(e.target.value)}
-                              className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-xs font-mono font-bold text-center"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-xs text-slate-500 mb-1">زمان پایان پارت دوم</label>
-                            <input
-                              type="time"
-                              value={secondEndTime}
-                              onChange={(e) => setSecondEndTime(e.target.value)}
-                              className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-xs font-mono font-bold text-center"
-                            />
-                          </div>
+                          <Time24Selector
+                            label="زمان شروع پارت دوم (ساعت ۰۰ تا ۲۳)"
+                            value={secondStartTime}
+                            onChange={setSecondStartTime}
+                          />
+                          <Time24Selector
+                            label="زمان پایان پارت دوم (ساعت ۰۰ تا ۲۳)"
+                            value={secondEndTime}
+                            onChange={setSecondEndTime}
+                          />
                         </div>
                       )}
                     </div>
 
-                    {/* پارت سوم (شیفت شب / اضافه کار شبانه) */}
+                    {/* پارت سوم (شیفت شب) با سلکتور ۲۴ ساعته */}
                     <div className="p-3.5 rounded-2xl bg-indigo-50/50 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-900/50 space-y-3">
                       <label className="flex items-center gap-2 cursor-pointer">
                         <input
@@ -544,24 +582,16 @@ function ShiftsContent() {
 
                       {hasThirdPeriod && (
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                          <div>
-                            <label className="block text-xs text-slate-500 mb-1">شروع شیفت شب (ساعت ۲۴ ساعته)</label>
-                            <input
-                              type="time"
-                              value={thirdStartTime}
-                              onChange={(e) => setThirdStartTime(e.target.value)}
-                              className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-xs font-mono font-bold text-center"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-xs text-slate-500 mb-1">پایان شیفت شب (صبح روز بعد)</label>
-                            <input
-                              type="time"
-                              value={thirdEndTime}
-                              onChange={(e) => setThirdEndTime(e.target.value)}
-                              className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-xs font-mono font-bold text-center"
-                            />
-                          </div>
+                          <Time24Selector
+                            label="شروع شیفت شب (ساعت ۰۰ تا ۲۳)"
+                            value={thirdStartTime}
+                            onChange={setThirdStartTime}
+                          />
+                          <Time24Selector
+                            label="پایان شیفت شب (صبح روز بعد)"
+                            value={thirdEndTime}
+                            onChange={setThirdEndTime}
+                          />
                         </div>
                       )}
                     </div>
@@ -591,24 +621,16 @@ function ShiftsContent() {
                       })}
                     </div>
                     <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1">ساعت شروع</label>
-                        <input
-                          type="time"
-                          value={startTime}
-                          onChange={(e) => setStartTime(e.target.value)}
-                          className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-700 border text-xs font-mono text-center"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1">ساعت پایان</label>
-                        <input
-                          type="time"
-                          value={endTime}
-                          onChange={(e) => setEndTime(e.target.value)}
-                          className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-700 border text-xs font-mono text-center"
-                        />
-                      </div>
+                      <Time24Selector
+                        label="ساعت شروع (۰۰ تا ۲۳)"
+                        value={startTime}
+                        onChange={setStartTime}
+                      />
+                      <Time24Selector
+                        label="ساعت پایان (۰۰ تا ۲۳)"
+                        value={endTime}
+                        onChange={setEndTime}
+                      />
                     </div>
                   </div>
                 )}
