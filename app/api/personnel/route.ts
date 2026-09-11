@@ -62,7 +62,8 @@ export async function POST(req: Request) {
       authGps: body.authGps ?? true,
       authWifi: body.authWifi ?? false,
       authDeviceLimit: body.authDeviceLimit ?? false,
-      status: 'ACTIVE'
+      status: 'ACTIVE',
+      customFields: body.customFields || {}
     });
     return NextResponse.json({ success: true, data: created });
   } catch (error: any) {

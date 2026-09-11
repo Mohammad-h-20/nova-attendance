@@ -24,9 +24,19 @@ export interface Shift {
   hasSecondPeriod: boolean;
   secondStartTime?: string;
   secondEndTime?: string;
+  hasThirdPeriod?: boolean;
+  thirdStartTime?: string;
+  thirdEndTime?: string;
   breakMinutes: number;
   floatingMinutes: number;
   calendarConfigJson?: string;
+  // تنظیمات پیشرفته (تصویر ۴)
+  overtimeStartMinutes?: number;
+  overtimeMidMinutes?: number;
+  overtimeEndMinutes?: number;
+  allowedDelayMinutes?: number;
+  allowedEarlyLeaveMinutes?: number;
+  floatingPreShiftMinutes?: number;
   createdAt: string;
 }
 
@@ -71,6 +81,14 @@ export interface Project {
   createdAt: string;
 }
 
+export interface CustomFieldDefinition {
+  id: string;
+  label: string;
+  type: 'TEXT' | 'NUMBER' | 'DROPDOWN' | 'BOOLEAN';
+  required: boolean;
+  options?: string[]; // for DROPDOWN
+}
+
 export interface Personnel {
   id: string;
   username: string;
@@ -96,6 +114,7 @@ export interface Personnel {
   authWifi: boolean;
   authDeviceLimit: boolean;
   status: 'ACTIVE' | 'INACTIVE' | 'LEAVE';
+  customFields?: Record<string, any>;
   createdAt: string;
 }
 
@@ -107,7 +126,8 @@ export interface AttendanceLog {
   date: string;
   time: string;
   type: 'CHECK_IN' | 'CHECK_OUT';
-  method: 'GPS' | 'WIFI' | 'DEVICE' | 'MANUAL';
+  method: 'GPS' | 'WIFI' | 'DEVICE' | 'MANUAL' | 'QR_CODE';
+  verified2FA?: 'FACE' | 'VOICE' | 'NONE';
   workplaceId?: string;
   workplaceName?: string;
   projectId?: string;
@@ -133,6 +153,8 @@ export interface RequestItem {
   submitDate: string;
   reviewedBy?: string;
   reviewComment?: string;
+  destination?: string; // برای ماموریت
+  replacementName?: string; // برای مرخصی جانشین
 }
 
 export interface Holiday {
@@ -151,6 +173,70 @@ export interface Device {
   serialNumber?: string;
   model?: string;
   status: 'ONLINE' | 'OFFLINE';
+}
+
+// ۱. پروفایل کاربری (مطابق تصویر ۱)
+export interface UserProfile {
+  userType: 'حقیقی' | 'حقوقی';
+  fullName: string;
+  nationalCode: string;
+  phone: string;
+  mobile: string;
+  email: string;
+  emailVerified: boolean;
+  postalCode: string;
+  address: string;
+  referrer?: string;
+  updatedAt?: string;
+}
+
+// ۲. اطلاعات مالی (مطابق تصویر ۳)
+export interface FinancialInfo {
+  userType: 'حقیقی' | 'حقوقی';
+  fullName: string;
+  nationalCode: string;
+  mobile: string;
+  province: string;
+  county: string;
+  city: string;
+  postalCode: string;
+  landlinePhone: string;
+  address: string;
+  isLocked?: boolean;
+  updatedAt?: string;
+}
+
+// ۳. سطوح دسترسی و نقش‌ها (مطابق تصویر ۲)
+export interface ModulePermission {
+  module: string;
+  view: boolean;
+  edit: boolean;
+  delete: boolean;
+}
+
+export interface RolePermission {
+  id: string;
+  type: 'PRIMARY' | 'SUBSTITUTE'; // سطح دسترسی یا دسترسی جانشین
+  mobile: string;
+  title: string; // نام دسترسی (مثلا مدیر فروش)
+  expiresAt?: string; // تاریخ اتمام دسترسی
+  groupId?: string; // گروه شغلی
+  groupName?: string;
+  permissions: ModulePermission[];
+  createdAt: string;
+}
+
+// ۴. لایسنس
+export interface LicenseInfo {
+  isActive: boolean;
+  key?: string;
+  companyName?: string;
+  licenseType?: 'STANDARD' | 'GOLD' | 'ENTERPRISE';
+  maxPersonnel?: number;
+  validUntil?: string;
+  remainingDays?: number;
+  hardwareId?: string;
+  issuedAt?: string;
 }
 
 export interface DashboardStats {

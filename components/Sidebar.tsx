@@ -96,6 +96,8 @@ const menuItems: MenuItem[] = [
     title: 'تنظیمات کسب و کار',
     icon: Settings,
     submenus: [
+      { title: 'نقش‌ها و دسترسی‌ها', href: '/dashboard/roles' },
+      { title: 'کدهای QR تردد', href: '/dashboard/settings/qr-codes' },
       { title: 'تعطیلات', href: '/dashboard/settings/holidays' },
       { title: 'لیست سیاست کاری', href: '/dashboard/settings/work-policies' },
       { title: 'ثبت سیاست کاری', href: '/dashboard/settings/work-policies/new' },
@@ -122,16 +124,16 @@ const menuItems: MenuItem[] = [
     href: '/dashboard/support'
   },
   {
+    id: 'portal',
+    title: 'پورتال موبایل',
+    icon: Smartphone,
+    href: '/portal'
+  },
+  {
     id: 'pricing',
     title: 'خرید پکیج',
     icon: ShoppingCart,
     href: '/pricing'
-  },
-  {
-    id: 'mobile',
-    title: 'نصب اپلیکیشن موبایل',
-    icon: Smartphone,
-    href: '/mobile-app'
   }
 ];
 
@@ -248,6 +250,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                   key={index}
                   href={sub.href}
                   onClick={() => {
+                    setActiveSubmenuId(null);
                     if (onClose) onClose();
                   }}
                   className={`block px-3 py-2 rounded-xl text-xs transition-all ${

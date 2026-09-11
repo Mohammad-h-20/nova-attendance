@@ -10,7 +10,11 @@ import {
   AttendanceLog,
   RequestItem,
   Holiday,
-  Device
+  Device,
+  UserProfile,
+  FinancialInfo,
+  RolePermission,
+  CustomFieldDefinition
 } from './types';
 import {
   initialWorkplaces,
@@ -36,6 +40,10 @@ interface AppState {
   requests: RequestItem[];
   holidays: Holiday[];
   devices: Device[];
+  userProfile?: UserProfile;
+  financialInfo?: FinancialInfo;
+  roles?: RolePermission[];
+  customFields?: CustomFieldDefinition[];
 }
 
 const DATA_FILE = process.env.STORAGE_PATH || path.join(process.cwd(), 'data-storage.json');
@@ -295,5 +303,109 @@ export const dataStore = {
     state.devices = state.devices.filter(d => d.id !== id);
     saveState(state);
     return true;
+  },
+
+  // User Profile (تصویر ۱)
+  getUserProfile(): UserProfile {
+    const state = this.getState();
+    return state.userProfile || {
+      userType: 'حقیقی',
+      fullName: 'Mohammadhossein Mohammadi',
+      nationalCode: '',
+      phone: '',
+      mobile: '09389455894',
+      email: 'mx24mohammad@gmail.com',
+      emailVerified: false,
+      postalCode: '',
+      address: '',
+      referrer: ''
+    };
+  },
+  saveUserProfile(profile: UserProfile): UserProfile {
+    const state = this.getState();
+    state.userProfile = {
+      ...profile,
+      updatedAt: new Date().toISOString()
+    };
+    saveState(state);
+    return state.userProfile;
+  },
+
+  // Financial Info (تصویر ۳)
+  getFinancialInfo(): FinancialInfo {
+    const state = this.getState();
+    return state.financialInfo || {
+      userType: 'حقیقی',
+      fullName: 'Mohammadhossein Mohammadi',
+      nationalCode: '',
+      mobile: '09389455894',
+      province: '',
+      county: '',
+      city: '',
+      postalCode: '',
+      landlinePhone: '',
+      address: '',
+      isLocked: false
+    };
+  },
+  saveFinancialInfo(info: FinancialInfo): FinancialInfo {
+    const state = this.getState();
+    state.financialInfo = {
+      ...info,
+      updatedAt: new Date().toISOString()
+    };
+    saveState(state);
+    return state.financialInfo;
+  },
+
+  // Roles & Permissions (تصویر ۲)
+  getRoles(): RolePermission[] {
+    const state = this.getState();
+    return state.roles || [];
+  },
+  addRole(role: Omit<RolePermission, 'id' | 'createdAt'>): RolePermission {
+    const state = this.getState();
+    if (!state.roles) state.roles = [];
+    const newRole: RolePermission = {
+      ...role,
+      id: `role-${Date.now()}`,
+      createdAt: '1405/06/19'
+    };
+    state.roles.unshift(newRole);
+    saveState(state);
+    return newRole;
+  },
+  deleteRole(id: string): boolean {
+    const state = this.getState();
+    if (!state.roles) return true;
+    state.roles = state.roles.filter(r => r.id !== id);
+    saveState(state);
+    return true;
+  },
+
+  // Custom Personnel Fields
+  getCustomFields(): CustomFieldDefinition[] {
+    const state = this.getState();
+    return state.customFields || [];
+  },
+  addCustomField(field: Omit<CustomFieldDefinition, 'id'>): CustomFieldDefinition {
+    const state = this.getState();
+    if (!state.customFields) state.customFields = [];
+    const newField: CustomFieldDefinition = {
+      ...field,
+      id: `cf-${Date.now()}`
+    };
+    state.customFields.push(newField);
+    saveState(state);
+    return newField;
+  },
+  deleteCustomField(id: string): boolean {
+    const state = this.getState();
+    if (!state.customFields) return true;
+    state.customFields = state.customFields.filter(f => f.id !== id);
+    saveState(state);
+    return true;
   }
 };
+
+export const store = dataStore;

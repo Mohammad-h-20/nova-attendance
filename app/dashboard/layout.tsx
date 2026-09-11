@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Sidebar from '@/components/Sidebar';
 import DashboardHeader from '@/components/DashboardHeader';
+import LicenseGuard from '@/components/LicenseGuard';
 import { MessageSquareText } from 'lucide-react';
 
 export default function DashboardLayout({
@@ -14,7 +15,8 @@ export default function DashboardLayout({
   const [quickHelpOpen, setQuickHelpOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] dark:bg-slate-950 flex flex-col transition-colors">
+    <LicenseGuard>
+      <div className="min-h-screen bg-[#f8fafc] dark:bg-slate-950 flex flex-col transition-colors">
       
       {/* 2-tier Sidebar */}
       <Sidebar
@@ -80,6 +82,7 @@ export default function DashboardLayout({
         )}
       </div>
 
-    </div>
+      </div>
+    </LicenseGuard>
   );
 }

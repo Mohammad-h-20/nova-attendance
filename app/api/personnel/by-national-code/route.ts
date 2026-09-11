@@ -1,0 +1,20 @@
+import { NextResponse } from 'next/server';
+import { store } from '@/lib/store';
+
+export async function GET(req: Request) {
+  try {
+    const { searchParams } = new URL(req.url);
+    const code = searchParams.get('code');
+    if (!code) {
+      return NextResponse.json({ success: false, error: 'کد ملی وارد نشده است.' }, { status: 400 });
+    }
+    const cleanCode = code.trim();
+    const personnel = store.getPersonnel().find(p => p.nationalCode === cleanCode);
+    if (!personnel) {
+      return NextResponse.json({ success: false, message: 'پرسنلی با این کد ملی یافت نشد.' }, { status: 404 });
+    }
+    return NextResponse.json({ success: true, personnel });
+  } catch (error: any) {
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+}

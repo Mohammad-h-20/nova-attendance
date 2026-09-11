@@ -59,3 +59,16 @@ body {
   transition-property: background-color, border-color;
   transition-duration: 150ms;
 }
+
+/* Protected App: Anti-copying & Selection protection */
+.protected-app {
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
+
+input, textarea, select {
+  user-select: text !important;
+  -webkit-user-select: text !important;
+}

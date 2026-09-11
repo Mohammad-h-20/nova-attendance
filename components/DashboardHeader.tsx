@@ -14,8 +14,14 @@ import {
   LogOut,
   Settings,
   HelpCircle,
-  Menu
+  Menu,
+  CreditCard,
+  KeyRound,
+  ShieldCheck
 } from 'lucide-react';
+import UserProfileModal from '@/components/UserProfileModal';
+import FinancialInfoModal from '@/components/FinancialInfoModal';
+import LicenseModal from '@/components/LicenseModal';
 
 interface DashboardHeaderProps {
   onToggleSidebar?: () => void;
@@ -27,6 +33,9 @@ export default function DashboardHeader({ onToggleSidebar, title = 'داشبور
   const [profileOpen, setProfileOpen] = useState(false);
   const [supportModalOpen, setSupportModalOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [userProfileModalOpen, setUserProfileModalOpen] = useState(false);
+  const [financialModalOpen, setFinancialModalOpen] = useState(false);
+  const [licenseModalOpen, setLicenseModalOpen] = useState(false);
 
   return (
     <>
@@ -123,14 +132,55 @@ export default function DashboardHeader({ onToggleSidebar, title = 'داشبور
                   <div className="text-xs font-bold text-slate-800 dark:text-white">مدیر سیستم</div>
                   <div className="text-[11px] text-slate-500 dark:text-slate-400">مدیر ارشد سامانه نوا</div>
                 </div>
-                <Link
-                  href="/dashboard/personnel"
-                  onClick={() => setProfileOpen(false)}
-                  className="flex items-center gap-2.5 px-4 py-2 text-xs text-slate-700 dark:text-slate-200 hover:bg-purple-50 dark:hover:bg-purple-950/40"
+
+                {/* اطلاعات کاربری (تصویر ۱) */}
+                <button
+                  onClick={() => {
+                    setProfileOpen(false);
+                    setUserProfileModalOpen(true);
+                  }}
+                  className="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-slate-700 dark:text-slate-200 hover:bg-purple-50 dark:hover:bg-purple-950/40 text-right transition"
                 >
-                  <User className="w-3.5 h-3.5 text-slate-400" />
-                  <span>پروفایل و پرسنل</span>
+                  <User className="w-3.5 h-3.5 text-blue-500" />
+                  <span>اطلاعات کاربری (پروفایل)</span>
+                </button>
+
+                {/* اطلاعات مالی (تصویر ۳) */}
+                <button
+                  onClick={() => {
+                    setProfileOpen(false);
+                    setFinancialModalOpen(true);
+                  }}
+                  className="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-slate-700 dark:text-slate-200 hover:bg-purple-50 dark:hover:bg-purple-950/40 text-right transition"
+                >
+                  <CreditCard className="w-3.5 h-3.5 text-emerald-500" />
+                  <span>اطلاعات مالی و فاکتور</span>
+                </button>
+
+                {/* نقش‌ها و دسترسی‌ها (تصویر ۲) */}
+                <Link
+                  href="/dashboard/roles"
+                  onClick={() => setProfileOpen(false)}
+                  className="flex items-center gap-2.5 px-4 py-2 text-xs text-slate-700 dark:text-slate-200 hover:bg-purple-50 dark:hover:bg-purple-950/40 transition"
+                >
+                  <KeyRound className="w-3.5 h-3.5 text-purple-500" />
+                  <span>نقش‌ها و سطوح دسترسی</span>
                 </Link>
+
+                {/* مدیریت لایسنس */}
+                <button
+                  onClick={() => {
+                    setProfileOpen(false);
+                    setLicenseModalOpen(true);
+                  }}
+                  className="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-slate-700 dark:text-slate-200 hover:bg-purple-50 dark:hover:bg-purple-950/40 text-right transition"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5 text-amber-500" />
+                  <span>مدیریت لایسنس نرم‌افزار</span>
+                </button>
+
+                <div className="border-t border-slate-100 dark:border-slate-700 my-1"></div>
+
                 <Link
                   href="/dashboard/settings/work-policies"
                   onClick={() => setProfileOpen(false)}
@@ -194,6 +244,24 @@ export default function DashboardHeader({ onToggleSidebar, title = 'داشبور
           </div>
         </div>
       )}
+
+      {/* User Profile Modal (تصویر ۱) */}
+      <UserProfileModal
+        isOpen={userProfileModalOpen}
+        onClose={() => setUserProfileModalOpen(false)}
+      />
+
+      {/* Financial Info Modal (تصویر ۳) */}
+      <FinancialInfoModal
+        isOpen={financialModalOpen}
+        onClose={() => setFinancialModalOpen(false)}
+      />
+
+      {/* License Manager Modal */}
+      <LicenseModal
+        isOpen={licenseModalOpen}
+        onClose={() => setLicenseModalOpen(false)}
+      />
     </>
   );
 }

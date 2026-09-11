@@ -18,9 +18,15 @@ import {
   ChevronUp,
   ArrowRight,
   Upload,
-  CheckCircle2
+  CheckCircle2,
+  AlertTriangle,
+  Plus,
+  Trash2,
+  Sliders,
+  Settings2,
+  X
 } from 'lucide-react';
-import { Workplace, Shift, WorkPolicy, DepartmentGroup } from '@/lib/types';
+import { Workplace, Shift, WorkPolicy, DepartmentGroup, CustomFieldDefinition } from '@/lib/types';
 
 export default function NewPersonnelPage() {
   const router = useRouter();
@@ -30,6 +36,7 @@ export default function NewPersonnelPage() {
   const [shifts, setShifts] = useState<Shift[]>([]);
   const [policies, setPolicies] = useState<WorkPolicy[]>([]);
   const [groups, setGroups] = useState<DepartmentGroup[]>([]);
+  const [customFieldDefs, setCustomFieldDefs] = useState<CustomFieldDefinition[]>([]);
 
   // 1. حساب کاربری
   const [username, setUsername] = useState('');
@@ -39,6 +46,7 @@ export default function NewPersonnelPage() {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [nationalCode, setNationalCode] = useState('');
+  const [nationalCodeError, setNationalCodeError] = useState('');
   const [phone, setPhone] = useState('');
   const [avatar, setAvatar] = useState('');
 
@@ -55,46 +63,142 @@ export default function NewPersonnelPage() {
   const [shiftStartDate, setShiftStartDate] = useState('1405/01/01');
   const [shiftEndDate, setShiftEndDate] = useState('1405/12/29');
 
-  // 5. روش‌های تردد (Checkboxes)
+  // 5. روش‌های تردد
   const [authGps, setAuthGps] = useState(true);
   const [authWifi, setAuthWifi] = useState(false);
   const [authDeviceLimit, setAuthDeviceLimit] = useState(true);
+
+  // 6. مقادیر فیلدهای سفارشی (Item 12)
+  const [customFieldValues, setCustomFieldValues] = useState<Record<string, any>>({});
+  
+  // Custom Field Creator Modal
+  const [customFieldModalOpen, setCustomFieldModalOpen] = useState(false);
+  const [newFieldLabel, setNewFieldLabel] = useState('');
+  const [newFieldType, setNewFieldType] = useState<'TEXT' | 'NUMBER' | 'DROPDOWN' | 'BOOLEAN'>('TEXT');
+  const [newFieldRequired, setNewFieldRequired] = useState(false);
+  const [newFieldOptions, setNewFieldOptions] = useState('');
 
   const [saving, setSaving] = useState(false);
   const [success, setSuccess] = useState('');
 
   useEffect(() => {
-    // Load existing workplaces, shifts, policies, groups
+    // Load existing workplaces, shifts, policies, groups, and custom fields
     Promise.all([
       fetch('/api/workplaces').then(r => r.json()),
       fetch('/api/shifts').then(r => r.json()),
       fetch('/api/policies').then(r => r.json()),
-      fetch('/api/groups').then(r => r.json())
-    ]).then(([wpRes, shRes, polRes, grpRes]) => {
-      if (wpRes.success && wpRes.data.length > 0) {
+      fetch('/api/groups').then(r => r.json()),
+      fetch('/api/custom-fields').then(r => r.json())
+    ]).then(([wpRes, shRes, polRes, grpRes, cfRes]) => {
+      if (wpRes.success && wpRes.data) {
         setWorkplaces(wpRes.data);
-        setWorkplaceId(wpRes.data[0].id);
+        if (wpRes.data.length > 0) setWorkplaceId(wpRes.data[0].id);
       }
-      if (shRes.success && shRes.data.length > 0) {
+      if (shRes.success && shRes.data) {
         setShifts(shRes.data);
-        setShiftId(shRes.data[0].id);
+        if (shRes.data.length > 0) setShiftId(shRes.data[0].id);
       }
-      if (polRes.success && polRes.data.length > 0) {
+      if (polRes.success && polRes.data) {
         setPolicies(polRes.data);
-        setWorkPolicyId(polRes.data[0].id);
+        if (polRes.data.length > 0) setWorkPolicyId(polRes.data[0].id);
       }
-      if (grpRes.success && grpRes.data.length > 0) {
+      if (grpRes.success && grpRes.data) {
         setGroups(grpRes.data);
-        setGroupId(grpRes.data[0].id);
+        if (grpRes.data.length > 0) setGroupId(grpRes.data[0].id);
+      }
+      if (cfRes.success && cfRes.customFields) {
+        setCustomFieldDefs(cfRes.customFields);
       }
     });
   }, []);
 
+  // Enter key navigation handler (مورد ۱۱: فشردن اینتر فوکوس را به فیلد بعدی منتقل کند)
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
+    if (e.key === 'Enter') {
+      const target = e.target as HTMLElement;
+      if (target.tagName === 'TEXTAREA' || (target as HTMLInputElement).type === 'submit') {
+        return;
+      }
+      e.preventDefault();
+      const form = e.currentTarget;
+      const elements = Array.from(
+        form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
+          'input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled])'
+        )
+      );
+      const index = elements.indexOf(target as any);
+      if (index > -1 && index + 1 < elements.length) {
+        elements[index + 1].focus();
+      }
+    }
+  };
+
+  // Check national code for duplicates (مورد ۶)
+  const handleNationalCodeBlur = async () => {
+    if (nationalCode.trim().length >= 10) {
+      try {
+        const res = await fetch(`/api/personnel/by-national-code?code=${nationalCode.trim()}`);
+        const data = await res.json();
+        if (data.success && data.personnel) {
+          setNationalCodeError(`هشدار: پرسنلی با نام ${data.personnel.firstName} ${data.personnel.lastName} و کد پرسنلی ${data.personnel.personnelCode} قبلاً با این کد ملی ثبت شده است!`);
+        } else {
+          setNationalCodeError('');
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+  };
+
+  const handleAddCustomField = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newFieldLabel.trim()) return;
+
+    try {
+      const optionsArray = newFieldType === 'DROPDOWN' && newFieldOptions.trim()
+        ? newFieldOptions.split(',').map(o => o.trim()).filter(Boolean)
+        : undefined;
+
+      const res = await fetch('/api/custom-fields', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          label: newFieldLabel.trim(),
+          type: newFieldType,
+          required: newFieldRequired,
+          options: optionsArray
+        })
+      });
+      const data = await res.json();
+      if (data.success && data.field) {
+        setCustomFieldDefs([...customFieldDefs, data.field]);
+        setCustomFieldModalOpen(false);
+        setNewFieldLabel('');
+        setNewFieldOptions('');
+      }
+    } catch (err) {
+      alert('خطا در افزودن فیلد سفارشی');
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (workplaces.length === 0 || shifts.length === 0) {
+      alert('هشدار پیش‌نیاز: برای ثبت پرسنل، باید حداقل یک محل کار و یک شیفت در سیستم تعریف شده باشد.');
+      return;
+    }
+
     if (!firstName || !lastName || !nationalCode || !phone) {
       alert('لطفاً تمام فیلدهای ستاره‌دار الزامی را تکمیل کنید');
       return;
+    }
+
+    // Check required custom fields
+    for (const cf of customFieldDefs) {
+      if (cf.required && !customFieldValues[cf.id]) {
+        alert(`فیلد سفارشی "${cf.label}" الزامی است.`);
+        return;
+      }
     }
 
     setSaving(true);
@@ -120,265 +224,265 @@ export default function NewPersonnelPage() {
           shiftEndDate,
           authGps,
           authWifi,
-          authDeviceLimit
+          authDeviceLimit,
+          customFields: customFieldValues
         })
       });
-
       const data = await res.json();
       if (data.success) {
-        setSuccess('پرسنل با موفقیت در سیستم ثبت گردید!');
+        setSuccess('پرسنل جدید با موفقیت در پایگاه داده ثبت شد!');
         setTimeout(() => {
           router.push('/dashboard/personnel');
-        }, 1000);
+        }, 1200);
       } else {
         alert(data.error || 'خطا در ثبت پرسنل');
       }
     } catch (e) {
-      console.error(e);
-      alert('خطا در ارتباط با سرور');
+      alert('خطا در ثبت اطلاعات پرسنل');
     } finally {
       setSaving(false);
     }
   };
 
+  const hasPrerequisites = workplaces.length > 0 && shifts.length > 0;
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-w-5xl mx-auto pb-12" dir="rtl">
       
-      {/* Top Header & Breadcrumb */}
-      <div className="flex items-center justify-between bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-        <div className="flex items-center gap-2">
-          <Link href="/dashboard/personnel" className="text-xs text-slate-400 hover:text-purple-600">
-            پرسنل
-          </Link>
-          <span className="text-xs text-slate-400">/</span>
-          <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
-            افزودن پرسنل جدید
-          </span>
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
+            <User className="w-6 h-6 text-purple-700 dark:text-purple-400" />
+            <span>تعریف پرسنل جدید</span>
+          </h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            ثبت اطلاعات شناسنامه‌ای، شغلی، انتساب شیفت کاری و روش‌های مجاز احراز هویت
+          </p>
         </div>
         <Link
           href="/dashboard/personnel"
-          className="text-xs font-bold text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 flex items-center gap-1"
+          className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition"
         >
-          <span>انصراف و بازگشت</span>
-          <ArrowRight className="w-3.5 h-3.5" />
+          <ArrowRight className="w-4 h-4" />
+          <span>بازگشت به لیست پرسنل</span>
         </Link>
       </div>
 
+      {/* Prerequisite Alert Banner (مورد ۳: پیش‌نیازهای محل کار و شیفت) */}
+      {!hasPrerequisites && (
+        <div className="p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-2xl space-y-2 text-xs text-amber-800 dark:text-amber-300">
+          <div className="flex items-center gap-2 font-bold text-sm">
+            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0" />
+            <span>پیش‌نیازهای ثبت پرسنل تکمیل نشده است</span>
+          </div>
+          <p className="text-[11px] leading-relaxed">
+            برای انتساب صحیح پرسنل، تعریف حداقل یک «محل کار» و یک «شیفت کاری» الزامی است. لطفاً ابتدا مراحل زیر را تکمیل نمایید:
+          </p>
+          <div className="flex flex-wrap gap-3 pt-2">
+            {workplaces.length === 0 && (
+              <Link
+                href="/dashboard/workplaces/new"
+                className="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg transition text-xs flex items-center gap-1.5"
+              >
+                <Building2 className="w-3.5 h-3.5" />
+                تعریف محل کار
+              </Link>
+            )}
+            {shifts.length === 0 && (
+              <Link
+                href="/dashboard/shifts?create=1"
+                className="px-3.5 py-1.5 bg-purple-700 hover:bg-purple-800 text-white font-bold rounded-lg transition text-xs flex items-center gap-1.5"
+              >
+                <Calendar className="w-3.5 h-3.5" />
+                تعریف شیفت کاری
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
+
       {success && (
-        <div className="p-4 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 rounded-2xl text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-2">
+        <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-2 animate-in fade-in">
           <CheckCircle2 className="w-5 h-5" />
           <span>{success}</span>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form 
+        onSubmit={handleSubmit} 
+        onKeyDown={handleKeyDown}
+        className="space-y-6"
+      >
         
-        {/* بخش ۱: حساب کاربری سامانه */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
-          <div className="flex items-center gap-2 font-bold text-sm text-slate-800 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-3">
+        {/* ۱. اطلاعات حساب کاربری */}
+        <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <h2 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
             <Lock className="w-4 h-4 text-purple-600" />
-            <span>اطلاعات حساب کاربری و احراز هویت پرسنل</span>
-          </div>
-
+            <span>۱. حساب کاربری (ورود به پورتال موبایل و پنل)</span>
+          </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                نام کاربری جهت ورود پرسنل
+                نام کاربری (پیش‌فرض کد ملی پرسنل)
               </label>
               <input
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="مثال: ali.rezai (در صورت خالی بودن کدملی تنظیم می‌شود)"
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-white"
+                placeholder="اختیاری - در صورت خالی ماندن از کد ملی استفاده می‌شود"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono focus:outline-none focus:ring-1 focus:ring-purple-600"
               />
             </div>
-
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                کلمه عبور پرسنل
+                کلمه عبور
               </label>
               <input
-                type="text"
+                type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="حداقل ۶ کاراکتر"
-                required
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-slate-800 dark:text-white"
+                placeholder="رمز عبور ورود به سامانه"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono focus:outline-none focus:ring-1 focus:ring-purple-600"
               />
             </div>
           </div>
         </div>
 
-        {/* بخش ۲: اطلاعات پرسنلی و هویتی */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
-          <div className="flex items-center gap-2 font-bold text-sm text-slate-800 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-3">
+        {/* ۲. اطلاعات هویتی و پرسنلی */}
+        <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <h2 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
             <User className="w-4 h-4 text-purple-600" />
-            <span>اطلاعات فردی پرسنل</span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+            <span>۲. مشخصات هویتی و فردی</span>
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                 نام <span className="text-rose-500">*</span>
               </label>
               <input
                 type="text"
+                required
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
                 placeholder="مثال: علی"
-                required
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-white"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-purple-600"
               />
             </div>
-
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                 نام خانوادگی <span className="text-rose-500">*</span>
               </label>
               <input
                 type="text"
+                required
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
                 placeholder="مثال: رضایی"
-                required
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-white"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-purple-600"
               />
             </div>
-
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                کد ملی <span className="text-rose-500">*</span>
+                کد ملی ۱۰ رقمی <span className="text-rose-500">*</span>
               </label>
               <input
                 type="text"
+                required
                 value={nationalCode}
                 onChange={(e) => setNationalCode(e.target.value)}
-                placeholder="۱۰ رقم بدون خط تیره"
+                onBlur={handleNationalCodeBlur}
                 maxLength={10}
-                required
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-slate-800 dark:text-white"
+                placeholder="0012345678"
+                dir="ltr"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono text-center focus:outline-none focus:ring-1 focus:ring-purple-600"
               />
             </div>
-
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                شماره موبایل <span className="text-rose-500">*</span>
+                شماره تلفن همراه <span className="text-rose-500">*</span>
               </label>
               <input
                 type="tel"
+                required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="0912..."
-                required
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-slate-800 dark:text-white"
+                placeholder="09120000000"
+                dir="ltr"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono text-center focus:outline-none focus:ring-1 focus:ring-purple-600"
               />
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">
-              عکس پرسنلی (اختیاری)
-            </label>
-            <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800 border-2 border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center text-slate-400">
-                <Upload className="w-6 h-6" />
-              </div>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={() => alert('عکس پرسنلی انتخاب شد')}
-                className="text-xs text-slate-500"
-              />
+          {nationalCodeError && (
+            <div className="p-3 bg-amber-50 text-amber-800 border border-amber-200 rounded-xl text-xs flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600" />
+              <span>{nationalCodeError}</span>
             </div>
-          </div>
+          )}
         </div>
 
-        {/* بخش ۳: اطلاعات شغلی و سازمانی */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
-          <div className="flex items-center gap-2 font-bold text-sm text-slate-800 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-3">
+        {/* ۳. اطلاعات سازمانی و شغلی */}
+        <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <h2 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
             <Briefcase className="w-4 h-4 text-purple-600" />
-            <span>اطلاعات شغلی و سازمانی</span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+            <span>۳. مشخصات شغلی و واحد سازمانی</span>
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                کد پرسنلی <span className="text-rose-500">*</span>
+                کد پرسنلی اختصاصی <span className="text-rose-500">*</span>
               </label>
               <input
                 type="text"
+                required
                 value={personnelCode}
                 onChange={(e) => setPersonnelCode(e.target.value)}
-                required
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold text-purple-700 dark:text-purple-300"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono text-center font-bold focus:outline-none focus:ring-1 focus:ring-purple-600"
               />
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-                  محل کار
-                </label>
-                {workplaces.length === 0 && (
-                  <Link href="/dashboard/workplaces/new" className="text-[10px] text-purple-600 hover:underline">
-                    + ثبت محل کار
-                  </Link>
-                )}
-              </div>
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                محل کار مجاز <span className="text-rose-500">*</span>
+              </label>
               <select
                 value={workplaceId}
                 onChange={(e) => setWorkplaceId(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold"
+                required
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-purple-600"
               >
-                <option value="">{workplaces.length > 0 ? 'انتخاب محل کار...' : 'محل کاری ثبت نشده (اختیاری)'}</option>
-                {workplaces.map((w) => (
+                {workplaces.map(w => (
                   <option key={w.id} value={w.id}>{w.name}</option>
                 ))}
+                {workplaces.length === 0 && <option value="">هیچ محل کاری تعریف نشده است</option>}
               </select>
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-                  سیاست کاری
-                </label>
-                {policies.length === 0 && (
-                  <Link href="/dashboard/settings/work-policies/new" className="text-[10px] text-purple-600 hover:underline">
-                    + ثبت سیاست
-                  </Link>
-                )}
-              </div>
-              <select
-                value={workPolicyId}
-                onChange={(e) => setWorkPolicyId(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold"
-              >
-                <option value="">{policies.length > 0 ? 'انتخاب سیاست کاری...' : 'سیاست پیش‌فرض'}</option>
-                {policies.map((pol) => (
-                  <option key={pol.id} value={pol.id}>{pol.name}</option>
-                ))}
-              </select>
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                عنوان شغلی / سمت
+              </label>
+              <input
+                type="text"
+                value={jobTitle}
+                onChange={(e) => setJobTitle(e.target.value)}
+                placeholder="مثال: مدیر فنی، کارشناس فروش..."
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-purple-600"
+              />
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-                  گروه شغلی
-                </label>
-                {groups.length === 0 && (
-                  <Link href="/dashboard/settings/groups" className="text-[10px] text-purple-600 hover:underline">
-                    + گروه جدید
-                  </Link>
-                )}
-              </div>
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                گروه سازمانی
+              </label>
               <select
                 value={groupId}
                 onChange={(e) => setGroupId(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-purple-600"
               >
-                <option value="">{groups.length > 0 ? 'انتخاب گروه شغلی...' : 'عمومی'}</option>
-                {groups.map((g) => (
+                <option value="">عمومی / فاقد گروه</option>
+                {groups.map(g => (
                   <option key={g.id} value={g.id}>{g.name}</option>
                 ))}
               </select>
@@ -386,178 +490,308 @@ export default function NewPersonnelPage() {
 
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                عنوان شغلی
+                سیاست کاری و مرخصی
               </label>
-              <input
-                type="text"
-                value={jobTitle}
-                onChange={(e) => setJobTitle(e.target.value)}
-                placeholder="مثال: کارشناس ارشد مالی"
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"
-              />
+              <select
+                value={workPolicyId}
+                onChange={(e) => setWorkPolicyId(e.target.value)}
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-purple-600"
+              >
+                {policies.map(p => (
+                  <option key={p.id} value={p.id}>{p.name}</option>
+                ))}
+                {policies.length === 0 && <option value="">سیاست پیش‌فرض سیستم</option>}
+              </select>
             </div>
           </div>
         </div>
 
-        {/* بخش ۴: اطلاعات شیفت (به شکل کشوی بازشونده درخواستی کاربر) */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+        {/* ۴. کشوی انتساب شیفت */}
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
           <button
             type="button"
             onClick={() => setShiftDrawerOpen(!shiftDrawerOpen)}
-            className="w-full p-6 flex items-center justify-between bg-purple-50/50 dark:bg-purple-950/20 hover:bg-purple-50 transition-colors"
+            className="w-full p-6 flex items-center justify-between text-right"
           >
-            <div className="flex items-center gap-2 font-bold text-sm text-purple-900 dark:text-purple-200">
+            <div className="flex items-center gap-2">
               <Calendar className="w-4 h-4 text-purple-600" />
-              <span>کشوی تخصیص شیفت کاری و بازه زمانی</span>
+              <h2 className="text-sm font-bold text-slate-800 dark:text-white">
+                ۴. انتساب شیفت کاری و تقویم حضور <span className="text-rose-500">*</span>
+              </h2>
             </div>
-            {shiftDrawerOpen ? <ChevronUp className="w-5 h-5 text-purple-600" /> : <ChevronDown className="w-5 h-5 text-purple-600" />}
+            {shiftDrawerOpen ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
           </button>
 
           {shiftDrawerOpen && (
-            <div className="p-6 border-t border-purple-100 dark:border-slate-800 space-y-4 animate-in slide-in-from-top-2">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-                      انتخاب شیفت کاری
-                    </label>
-                    {shifts.length === 0 && (
-                      <Link href="/dashboard/shifts?create=1" className="text-[10px] text-purple-600 hover:underline">
-                        + تعریف شیفت
-                      </Link>
-                    )}
-                  </div>
-                  <select
-                    value={shiftId}
-                    onChange={(e) => setShiftId(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold"
-                  >
-                    <option value="">{shifts.length > 0 ? 'انتخاب شیفت کاری...' : 'شیفتی ثبت نشده (اختیاری)'}</option>
-                    {shifts.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.name} ({s.startTime} الی {s.endTime})
-                      </option>
-                    ))}
-                  </select>
-                </div>
+            <div className="px-6 pb-6 pt-2 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  انتخاب شیفت کاری <span className="text-rose-500">*</span>
+                </label>
+                <select
+                  value={shiftId}
+                  onChange={(e) => setShiftId(e.target.value)}
+                  required
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-purple-600"
+                >
+                  {shifts.map(s => (
+                    <option key={s.id} value={s.id}>{s.name} ({s.startTime} تا {s.endTime})</option>
+                  ))}
+                  {shifts.length === 0 && <option value="">هیچ شیفتی تعریف نشده است</option>}
+                </select>
+              </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                    تاریخ شروع شیفت
-                  </label>
-                  <input
-                    type="text"
-                    value={shiftStartDate}
-                    onChange={(e) => setShiftStartDate(e.target.value)}
-                    placeholder="1405/01/01"
-                    className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-center"
-                  />
-                </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  تاریخ شروع اعمال شیفت
+                </label>
+                <input
+                  type="text"
+                  value={shiftStartDate}
+                  onChange={(e) => setShiftStartDate(e.target.value)}
+                  placeholder="1405/01/01"
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono text-center"
+                />
+              </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                    تاریخ پایان شیفت
-                  </label>
-                  <input
-                    type="text"
-                    value={shiftEndDate}
-                    onChange={(e) => setShiftEndDate(e.target.value)}
-                    placeholder="1405/12/29"
-                    className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-center"
-                  />
-                </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  تاریخ پایان اعمال شیفت
+                </label>
+                <input
+                  type="text"
+                  value={shiftEndDate}
+                  onChange={(e) => setShiftEndDate(e.target.value)}
+                  placeholder="1405/12/29"
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono text-center"
+                />
               </div>
             </div>
           )}
         </div>
 
-        {/* بخش ۵: روش‌های مجاز ثبت تردد (چک‌باکس‌های درخواستی کاربر) */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
-          <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
-            <h4 className="font-bold text-sm text-slate-800 dark:text-white">روش‌های مجاز ثبت تردد و سیاست‌های امنیتی</h4>
-            <p className="text-xs text-slate-400 mt-1">روش‌هایی که این پرسنل اجازه دارد ورود و خروج خود را ثبت نماید را تیک بزنید:</p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            
-            {/* روش ۱: موقعیت مکانی GPS */}
-            <label className={`p-4 rounded-2xl border-2 cursor-pointer transition-all flex items-start gap-3 ${
-              authGps ? 'border-purple-600 bg-purple-50/50 dark:bg-purple-950/30' : 'border-slate-200 dark:border-slate-700'
-            }`}>
+        {/* ۵. روش‌های مجاز احراز هویت */}
+        <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <h2 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <Smartphone className="w-4 h-4 text-purple-600" />
+            <span>۵. روش‌های مجاز ثبت تردد توسط پرسنل</span>
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <label className="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer">
               <input
                 type="checkbox"
                 checked={authGps}
                 onChange={(e) => setAuthGps(e.target.checked)}
-                className="w-4 h-4 mt-1 rounded text-purple-600"
+                className="w-4 h-4 text-purple-600 rounded"
               />
-              <div>
-                <div className="flex items-center gap-1.5 font-bold text-xs text-slate-900 dark:text-white">
-                  <MapPin className="w-4 h-4 text-emerald-500" />
-                  <span>موقعیت مکانی (GPS)</span>
-                </div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                  ثبت تردد با موقعیت جغرافیایی و شعاع مجاز تعریف‌شده برای محل کار.
-                </p>
-              </div>
+              <MapPin className="w-4 h-4 text-emerald-500 shrink-0" />
+              <span className="text-xs font-bold text-slate-700 dark:text-slate-300">موقعیت مکانی (GPS)</span>
             </label>
 
-            {/* روش ۲: سیگنال وای‌فای */}
-            <label className={`p-4 rounded-2xl border-2 cursor-pointer transition-all flex items-start gap-3 ${
-              authWifi ? 'border-purple-600 bg-purple-50/50 dark:bg-purple-950/30' : 'border-slate-200 dark:border-slate-700'
-            }`}>
+            <label className="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer">
               <input
                 type="checkbox"
                 checked={authWifi}
                 onChange={(e) => setAuthWifi(e.target.checked)}
-                className="w-4 h-4 mt-1 rounded text-purple-600"
+                className="w-4 h-4 text-purple-600 rounded"
               />
-              <div>
-                <div className="flex items-center gap-1.5 font-bold text-xs text-slate-900 dark:text-white">
-                  <Wifi className="w-4 h-4 text-sky-500" />
-                  <span>سیگنال وای‌فای (BSSID)</span>
-                </div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                  ثبت تردد در صورت حضور در محدوده آنتن‌دهی مودم‌های تایید شده شرکت.
-                </p>
-              </div>
+              <Wifi className="w-4 h-4 text-sky-500 shrink-0" />
+              <span className="text-xs font-bold text-slate-700 dark:text-slate-300">وای‌فای سازمانی (BSSID)</span>
             </label>
 
-            {/* روش ۳: محدود کردن دستگاه */}
-            <label className={`p-4 rounded-2xl border-2 cursor-pointer transition-all flex items-start gap-3 ${
-              authDeviceLimit ? 'border-purple-600 bg-purple-50/50 dark:bg-purple-950/30' : 'border-slate-200 dark:border-slate-700'
-            }`}>
+            <label className="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer">
               <input
                 type="checkbox"
                 checked={authDeviceLimit}
                 onChange={(e) => setAuthDeviceLimit(e.target.checked)}
-                className="w-4 h-4 mt-1 rounded text-purple-600"
+                className="w-4 h-4 text-purple-600 rounded"
               />
-              <div>
-                <div className="flex items-center gap-1.5 font-bold text-xs text-slate-900 dark:text-white">
-                  <Smartphone className="w-4 h-4 text-purple-600" />
-                  <span>محدود کردن دستگاه تردد (Device Lock)</span>
-                </div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                  قفل سخت‌افزاری بر روی گوشی همراه اختصاصی کاربر برای ممانعت از تقلب.
-                </p>
-              </div>
+              <Smartphone className="w-4 h-4 text-purple-500 shrink-0" />
+              <span className="text-xs font-bold text-slate-700 dark:text-slate-300">محدودیت تک‌دستگاه مجاز</span>
             </label>
-
           </div>
         </div>
 
-        {/* Submit */}
-        <div className="flex justify-end pt-4">
-          <button
-            type="submit"
-            disabled={saving}
-            className="px-10 py-3.5 bg-purple-700 hover:bg-purple-800 text-white font-black text-sm rounded-2xl shadow-lg shadow-purple-600/25 active:scale-95 transition-all disabled:opacity-50"
-          >
-            {saving ? 'در حال ثبت در دیتابیس...' : 'ثبت نهایی پرسنل'}
-          </button>
+        {/* ۶. فیلدهای سفارشی داینامیک پرسنل (مورد ۱۲) */}
+        <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+            <h2 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
+              <Settings2 className="w-4 h-4 text-purple-600" />
+              <span>۶. فیلدهای اختصاصی پرسنلی (داینامیک)</span>
+            </h2>
+            <button
+              type="button"
+              onClick={() => setCustomFieldModalOpen(true)}
+              className="text-xs font-bold text-purple-600 hover:text-purple-700 dark:text-purple-400 flex items-center gap-1"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              افزودن فیلد اختصاصی جدید به فرم
+            </button>
+          </div>
+
+          {customFieldDefs.length === 0 ? (
+            <p className="text-xs text-slate-400 py-2">
+              هنوز فیلد سفارشی تعریف نشده است. با استفاده از دکمه بالا می‌توانید فیلدهایی نظیر «شماره بیمه»، «مدرک تحصیلی»، «نام پدر» و... تعریف نمایید.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {customFieldDefs.map(cf => (
+                <div key={cf.id}>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                    {cf.label} {cf.required && <span className="text-rose-500">*</span>}
+                  </label>
+                  {cf.type === 'TEXT' && (
+                    <input
+                      type="text"
+                      required={cf.required}
+                      value={customFieldValues[cf.id] || ''}
+                      onChange={(e) => setCustomFieldValues({ ...customFieldValues, [cf.id]: e.target.value })}
+                      placeholder={cf.label}
+                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs"
+                    />
+                  )}
+                  {cf.type === 'NUMBER' && (
+                    <input
+                      type="number"
+                      required={cf.required}
+                      value={customFieldValues[cf.id] || ''}
+                      onChange={(e) => setCustomFieldValues({ ...customFieldValues, [cf.id]: e.target.value })}
+                      placeholder="عدد"
+                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono"
+                    />
+                  )}
+                  {cf.type === 'DROPDOWN' && (
+                    <select
+                      required={cf.required}
+                      value={customFieldValues[cf.id] || ''}
+                      onChange={(e) => setCustomFieldValues({ ...customFieldValues, [cf.id]: e.target.value })}
+                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs"
+                    >
+                      <option value="">-- انتخاب کنید --</option>
+                      {cf.options?.map((opt, i) => (
+                        <option key={i} value={opt}>{opt}</option>
+                      ))}
+                    </select>
+                  )}
+                  {cf.type === 'BOOLEAN' && (
+                    <label className="flex items-center gap-2 mt-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(customFieldValues[cf.id])}
+                        onChange={(e) => setCustomFieldValues({ ...customFieldValues, [cf.id]: e.target.checked })}
+                        className="w-4 h-4 text-purple-600 rounded"
+                      />
+                      <span className="text-xs text-slate-700 dark:text-slate-300">فعال / تایید شده</span>
+                    </label>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
+        {/* دکمه نهایی ثبت پرسنل */}
+        <div className="pt-2 flex justify-end">
+          <button
+            type="submit"
+            disabled={saving || !hasPrerequisites}
+            className="px-8 py-3 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-bold shadow-lg shadow-purple-600/20 active:scale-95 transition-all disabled:opacity-50 flex items-center gap-2"
+          >
+            {saving ? 'در حال ثبت...' : 'ثبت نهایی پرسنل در سیستم'}
+          </button>
+        </div>
       </form>
+
+      {/* Modal for Creating Dynamic Custom Field */}
+      {customFieldModalOpen && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-700 animate-in zoom-in-95 text-right" dir="rtl">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700 mb-4">
+              <h3 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                <Sliders className="w-4 h-4 text-purple-600" />
+                تعریف فیلد اختصاصی جدید
+              </h3>
+              <button onClick={() => setCustomFieldModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleAddCustomField} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  عنوان فیلد *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={newFieldLabel}
+                  onChange={(e) => setNewFieldLabel(e.target.value)}
+                  placeholder="مثال: شماره بیمه، مدرک تحصیلی، نام پدر..."
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-xs"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  نوع فیلد
+                </label>
+                <select
+                  value={newFieldType}
+                  onChange={(e: any) => setNewFieldType(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-xs"
+                >
+                  <option value="TEXT">متنی (Text)</option>
+                  <option value="NUMBER">عددی (Number)</option>
+                  <option value="DROPDOWN">لیست انتخابی کشویی (Dropdown)</option>
+                  <option value="BOOLEAN">بله / خیر (Checkbox)</option>
+                </select>
+              </div>
+
+              {newFieldType === 'DROPDOWN' && (
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    گزینه‌های انتخابی (با کاما جدا کنید)
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={newFieldOptions}
+                    onChange={(e) => setNewFieldOptions(e.target.value)}
+                    placeholder="دیپلم, کارشناسی, کارشناسی ارشد, دکتری"
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-xs"
+                  />
+                </div>
+              )}
+
+              <label className="flex items-center gap-2 cursor-pointer pt-1">
+                <input
+                  type="checkbox"
+                  checked={newFieldRequired}
+                  onChange={(e) => setNewFieldRequired(e.target.checked)}
+                  className="w-4 h-4 text-purple-600 rounded"
+                />
+                <span className="text-xs text-slate-700 dark:text-slate-300 font-bold">تکمیل این فیلد الزامی است</span>
+              </label>
+
+              <div className="pt-2 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setCustomFieldModalOpen(false)}
+                  className="px-4 py-2 border rounded-xl text-xs text-slate-500"
+                >
+                  انصراف
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 bg-purple-700 text-white rounded-xl text-xs font-bold hover:bg-purple-800 shadow-md"
+                >
+                  ذخیره فیلد
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
     </div>
   );

@@ -25,9 +25,19 @@ export async function POST(req: Request) {
       hasSecondPeriod: Boolean(body.hasSecondPeriod),
       secondStartTime: body.secondStartTime,
       secondEndTime: body.secondEndTime,
+      hasThirdPeriod: Boolean(body.hasThirdPeriod),
+      thirdStartTime: body.thirdStartTime,
+      thirdEndTime: body.thirdEndTime,
       breakMinutes: Number(body.breakMinutes) || 30,
       floatingMinutes: Number(body.floatingMinutes) || 15,
-      calendarConfigJson: body.calendarConfigJson
+      calendarConfigJson: body.calendarConfigJson,
+      // تنظیمات پیشرفته (تصویر ۴)
+      overtimeStartMinutes: Number(body.overtimeStartMinutes) || 0,
+      overtimeMidMinutes: Number(body.overtimeMidMinutes) || 0,
+      overtimeEndMinutes: Number(body.overtimeEndMinutes) || 0,
+      allowedDelayMinutes: Number(body.allowedDelayMinutes) || 10,
+      allowedEarlyLeaveMinutes: Number(body.allowedEarlyLeaveMinutes) || 5,
+      floatingPreShiftMinutes: Number(body.floatingPreShiftMinutes) || 15
     });
     return NextResponse.json({ success: true, data: created });
   } catch (error: any) {
