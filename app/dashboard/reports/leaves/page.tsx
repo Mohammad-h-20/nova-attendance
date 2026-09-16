@@ -45,20 +45,52 @@ export default function LeavesReportPage() {
       filteredPersonnel = filteredPersonnel.filter(p => p.groupName === selectedGroup || p.groupId === selectedGroup);
     }
 
-    const approvedLeaves = requests.filter(r => r.type === 'مرخصی' && (r.status === 'تایید شده' || r.status === 'تایید'));
+    const approvedLeaves = requests.filter(r => 
+      (r.type?.includes('مرخصی') || r.category === 'LEAVE') && 
+      (r.status === 'تایید شده' || r.status === 'تایید')
+    );
 
     const list = filteredPersonnel.map((p) => {
       const pLeaves = approvedLeaves.filter(r => r.personnelId === p.id);
-      const leaveCount = pLeaves.length;
+      
+      // محاسبه دقیق ساعات مرخصی (ساعتی یا روزانه)
+      let totalMinutes = 0;
+      pLeaves.forEach(l => {
+        if (l.type?.includes('ساعتی') && l.startTime && l.endTime) {
+          const [sh, sm] = l.startTime.split(':').map(Number);
+          const [eh, em] = l.endTime.split(':').map(Number);
+          const diff = (eh * 60 + em) - (sh * 60 + sm);
+          totalMinutes += Math.max(0, diff);
+        } else {
+          // مرخصی روزانه = ۸ ساعت استاندارد
+          totalMinutes += 8 * 60;
+        }
+      });
+
+      const usedHours = Math.floor(totalMinutes / 60);
+      const usedMins = totalMinutes % 60;
+      const formattedUsed = `${String(usedHours).padStart(2, '0')}:${String(usedMins).padStart(2, '0')}`;
+      
+      const remainingMonthlyMinutes = Math.max(0, 16 * 60 - totalMinutes);
+      const remMHours = Math.floor(remainingMonthlyMinutes / 60);
+      const remMMins = remainingMonthlyMinutes % 60;
+      const formattedMonthlyRemaining = `${String(remMHours).padStart(2, '0')}:${String(remMMins).padStart(2, '0')}`;
+
+      const remainingYearlyMinutes = Math.max(0, 192 * 60 - totalMinutes);
+      const remYHours = Math.floor(remainingYearlyMinutes / 60);
+      const remYMins = remainingYearlyMinutes % 60;
+      const formattedYearlyRemaining = `${String(remYHours).padStart(2, '0')}:${String(remYMins).padStart(2, '0')}`;
+
       return {
+        id: p.id,
         code: p.personnelCode,
         name: `${p.firstName} ${p.lastName}`,
-        monthlyUsed: leaveCount > 0 ? `${leaveCount * 8}:۰۰` : '۰۰:۰۰',
-        yearlyUsed: leaveCount > 0 ? `${leaveCount * 8}:۰۰` : '۰۰:۰۰',
-        monthlyCount: leaveCount,
-        yearlyCount: leaveCount,
-        monthlyRemaining: '۱۶:۰۰',
-        yearlyRemaining: leaveCount > 0 ? `${Math.max(0, 192 - leaveCount * 8)}:۰۰` : '۱۹۲:۰۰',
+        monthlyUsed: formattedUsed,
+        yearlyUsed: formattedUsed,
+        monthlyCount: pLeaves.length,
+        yearlyCount: pLeaves.length,
+        monthlyRemaining: formattedMonthlyRemaining,
+        yearlyRemaining: formattedYearlyRemaining,
         jobTitle: p.jobTitle,
         group: p.groupName || 'واحد عمومی'
       };
@@ -110,7 +142,7 @@ export default function LeavesReportPage() {
             <select
               value={year}
               onChange={(e) => setYear(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold font-mono text-center"
+              className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center"
             >
               <option value="1405">۱۴۰۵</option>
               <option value="1404">۱۴۰۴</option>
@@ -195,7 +227,7 @@ export default function LeavesReportPage() {
                 <th className="py-3.5 px-4 font-bold text-center">جزییات مرخصی</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-mono">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-bold">
               {records.length === 0 ? (
                 <tr>
                   <td colSpan={9} className="py-12 text-center text-slate-400 font-sans">
@@ -240,19 +272,19 @@ export default function LeavesReportPage() {
             <div className="space-y-2 text-xs">
               <div className="flex justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-750">
                 <span>استفاده در ماه {month}:</span>
-                <span className="font-mono font-bold text-amber-600">{detailModal.monthlyUsed} ساعت</span>
+                <span className="font-bold text-amber-600">{detailModal.monthlyUsed} ساعت</span>
               </div>
               <div className="flex justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-750">
                 <span>مانده مرخصی تا پایان ماه:</span>
-                <span className="font-mono font-bold text-emerald-600">{detailModal.monthlyRemaining} ساعت</span>
+                <span className="font-bold text-emerald-600">{detailModal.monthlyRemaining} ساعت</span>
               </div>
               <div className="flex justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-750">
                 <span>کل مرخصی استفاده شده سال:</span>
-                <span className="font-mono font-bold text-purple-600">{detailModal.yearlyUsed} ساعت</span>
+                <span className="font-bold text-purple-600">{detailModal.yearlyUsed} ساعت</span>
               </div>
               <div className="flex justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-750">
                 <span>مانده کل مرخصی سال ۱۴۰۵:</span>
-                <span className="font-mono font-bold text-sky-600">{detailModal.yearlyRemaining} ساعت</span>
+                <span className="font-bold text-sky-600">{detailModal.yearlyRemaining} ساعت</span>
               </div>
             </div>
           </div>

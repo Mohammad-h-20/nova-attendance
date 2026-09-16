@@ -132,7 +132,7 @@ export default function HolidaysPage() {
               onChange={(e) => setDate(e.target.value)}
               placeholder="1405/06/25"
               required
-              className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold text-center"
+              className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center"
             />
           </div>
 
@@ -184,7 +184,7 @@ export default function HolidaysPage() {
               <select
                 value={filterYear}
                 onChange={(e) => setFilterYear(e.target.value)}
-                className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold font-mono"
+                className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold"
               >
                 <option value="1405">۱۴۰۵</option>
                 <option value="1404">۱۴۰۴</option>
@@ -213,7 +213,7 @@ export default function HolidaysPage() {
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
               {holidays.map((h) => (
                 <tr key={h.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
-                  <td className="py-3.5 px-4 font-mono font-bold text-purple-700 dark:text-purple-300">
+                  <td className="py-3.5 px-4 font-bold text-purple-700 dark:text-purple-300">
                     {h.date}
                   </td>
                   <td className="py-3.5 px-4 font-bold text-slate-900 dark:text-white">

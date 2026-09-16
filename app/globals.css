@@ -6,26 +6,23 @@
 @tailwind utilities;
 
 :root {
-  --font-vazir: 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  --font-vazir: 'Vazirmatn', Tahoma, 'Segoe UI', sans-serif;
+}
+
+/* اعمال سراسری فونت وزیرمتن و تبدیل نرم تمامی ارقام به اعداد زیبای فارسی */
+html, body, input, select, textarea, button, table, th, td, div, span, p, h1, h2, h3, h4, h5, h6, label, a {
+  font-family: var(--font-vazir), 'Vazirmatn', Tahoma, -apple-system, sans-serif !important;
+  font-feature-settings: "ss01" 1, "cv01" 1;
+  -webkit-font-feature-settings: "ss01" 1, "cv01" 1;
+  -moz-font-feature-settings: "ss01" 1, "cv01" 1;
 }
 
 body {
-  font-family: var(--font-vazir);
   direction: rtl;
   text-align: right;
   overflow-x: hidden;
   background-color: #f8fafc;
   color: #1e293b;
-  font-feature-settings: "ss01" 1;
-  -webkit-font-feature-settings: "ss01" 1;
-  -moz-font-feature-settings: "ss01" 1;
-}
-
-input, textarea, select, button, table {
-  font-family: inherit;
-  font-feature-settings: "ss01" 1;
-  -webkit-font-feature-settings: "ss01" 1;
-  -moz-font-feature-settings: "ss01" 1;
 }
 
 .font-latin, input[type="password"], input[type="email"], .code-font {

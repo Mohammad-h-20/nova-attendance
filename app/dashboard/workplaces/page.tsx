@@ -124,13 +124,13 @@ export default function WorkplacesListPage() {
               <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2 text-xs">
                 <div className="flex items-center justify-between text-slate-500">
                   <span>مختصات جغرافیایی:</span>
-                  <span className="font-mono text-purple-700 dark:text-purple-300 dir-ltr">{wp.latitude.toFixed(4)}, {wp.longitude.toFixed(4)}</span>
+                  <span className="font-bold text-purple-700 dark:text-purple-300 dir-ltr">{wp.latitude.toFixed(4)}, {wp.longitude.toFixed(4)}</span>
                 </div>
 
                 {wp.wifiBssids && wp.wifiBssids.length > 0 && (
                   <div className="flex items-center justify-between text-slate-500">
                     <span className="flex items-center gap-1"><Wifi className="w-3.5 h-3.5 text-sky-500" /> وای‌فای مجاز:</span>
-                    <span className="font-mono text-[11px] text-slate-700 dark:text-slate-300">{wp.wifiBssids.length} سیگنال</span>
+                    <span className="font-bold text-[11px] text-slate-700 dark:text-slate-300">{wp.wifiBssids.length} سیگنال</span>
                   </div>
                 )}
 

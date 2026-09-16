@@ -139,7 +139,7 @@ export default function TrafficReportPage() {
               type="text"
               value={fromDate}
               onChange={(e) => setFromDate(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold text-center"
+              className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center"
             />
           </div>
 
@@ -151,7 +151,7 @@ export default function TrafficReportPage() {
               type="text"
               value={toDate}
               onChange={(e) => setToDate(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold text-center"
+              className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center"
             />
           </div>
 
@@ -187,7 +187,7 @@ export default function TrafficReportPage() {
                 <th className="py-3.5 px-3 font-bold">مازاد حضور</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-mono">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-bold">
               {records.length === 0 ? (
                 <tr>
                   <td colSpan={11} className="py-12 text-center text-slate-400 font-sans">

@@ -103,7 +103,7 @@ export default function TrackingReportPage() {
             type="text"
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold text-center"
+            className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center"
           />
         </div>
 
@@ -140,7 +140,7 @@ export default function TrackingReportPage() {
                     <td className="py-3.5 px-4 font-bold text-slate-900 dark:text-white">
                       {r.name}
                     </td>
-                    <td className="py-3.5 px-4 font-mono font-bold text-purple-700 dark:text-purple-300">
+                    <td className="py-3.5 px-4 font-bold text-purple-700 dark:text-purple-300">
                       {r.totalPresence} ساعت
                     </td>
                     <td className="py-3.5 px-4 text-center">

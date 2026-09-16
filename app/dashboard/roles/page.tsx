@@ -356,11 +356,11 @@ export default function RolesPage() {
                         <span className="w-2 h-2 rounded-full bg-emerald-500" />
                         {role.title}
                       </td>
-                      <td className="p-3.5 text-slate-600 dark:text-slate-300 font-mono" dir="ltr">{role.mobile}</td>
+                      <td className="p-3.5 text-slate-600 dark:text-slate-300 font-medium" dir="ltr">{role.mobile}</td>
                       <td className="p-3.5 text-slate-600 dark:text-slate-300">{role.groupName || 'عمومی'}</td>
                       <td className="p-3.5 text-slate-600 dark:text-slate-300">
                         {role.expiresAt ? (
-                          <span className="px-2 py-0.5 bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 rounded-md font-mono text-[11px]">
+                          <span className="px-2 py-0.5 bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 rounded-md font-bold text-[11px]">
                             {role.expiresAt}
                           </span>
                         ) : (

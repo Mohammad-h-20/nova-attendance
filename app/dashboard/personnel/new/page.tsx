@@ -450,7 +450,7 @@ export default function NewPersonnelPage() {
                 required
                 value={personnelCode}
                 onChange={(e) => setPersonnelCode(e.target.value)}
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono text-center font-bold focus:outline-none focus:ring-1 focus:ring-purple-600"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-center font-bold focus:outline-none focus:ring-1 focus:ring-purple-600"
               />
             </div>
 
@@ -562,7 +562,7 @@ export default function NewPersonnelPage() {
                   value={shiftStartDate}
                   onChange={(e) => setShiftStartDate(e.target.value)}
                   placeholder="1405/01/01"
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono text-center"
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-center"
                 />
               </div>
 
@@ -575,7 +575,7 @@ export default function NewPersonnelPage() {
                   value={shiftEndDate}
                   onChange={(e) => setShiftEndDate(e.target.value)}
                   placeholder="1405/12/29"
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono text-center"
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-center"
                 />
               </div>
             </div>

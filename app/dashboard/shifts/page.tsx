@@ -23,15 +23,14 @@ import {
 } from 'lucide-react';
 import { Shift } from '@/lib/types';
 
-// ۲۴ ساعته اختصاصی بدون وابستگی به مرورگر و بدون AM/PM (مورد ۲ درخواست کاربر)
-function Time24Selector({
+function TimePicker24({
+  label,
   value,
-  onChange,
-  label
+  onChange
 }: {
+  label: string;
   value: string;
   onChange: (val: string) => void;
-  label: string;
 }) {
   const parts = (value || '08:00').split(':');
   const h = parts[0] ? parts[0].padStart(2, '0') : '08';
@@ -42,13 +41,13 @@ function Time24Selector({
       <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
         {label}
       </label>
-      <div className="flex items-center justify-center gap-2 bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-xl p-2.5" dir="ltr">
-        {/* ساعت: 00 تا 23 (فرمت ۲۴ ساعته واقعی بدون AM/PM) */}
+      <div className="flex items-center justify-center gap-3 bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-xl p-2.5" dir="rtl">
+        {/* ستون اول سمت راست: ساعت ۰۰ تا ۲۳ */}
         <div className="flex items-center gap-1.5">
           <select
             value={h}
             onChange={(e) => onChange(`${e.target.value.padStart(2, '0')}:${m}`)}
-            className="px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg text-xs font-mono font-bold text-purple-700 dark:text-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-600 cursor-pointer text-center"
+            className="px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg text-xs font-bold text-purple-700 dark:text-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-600 cursor-pointer text-center"
           >
             {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map((hour) => (
               <option key={hour} value={hour}>
@@ -59,14 +58,14 @@ function Time24Selector({
           <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">ساعت</span>
         </div>
 
-        <span className="text-base font-bold text-slate-400 font-mono">:</span>
+        <span className="text-base font-bold text-slate-400">:</span>
 
-        {/* دقیقه: 00 تا 59 */}
+        {/* ستون دوم سمت چپ: دقیقه ۰۰ تا ۵۹ */}
         <div className="flex items-center gap-1.5">
           <select
             value={m}
             onChange={(e) => onChange(`${h}:${e.target.value.padStart(2, '0')}`)}
-            className="px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg text-xs font-mono font-bold text-purple-700 dark:text-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-600 cursor-pointer text-center"
+            className="px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg text-xs font-bold text-purple-700 dark:text-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-600 cursor-pointer text-center"
           >
             {Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0')).map((min) => (
               <option key={min} value={min}>
@@ -80,6 +79,8 @@ function Time24Selector({
     </div>
   );
 }
+
+const Time24Selector = TimePicker24;
 
 // سلکتور زمان فشرده داخل سلول‌های جدول شیفت هفتگی (دقیقاً مطابق تصویر ۱)
 function CellTimeInput({
@@ -103,13 +104,15 @@ function CellTimeInput({
           : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-600 hover:border-purple-400 focus-within:ring-2 focus-within:ring-purple-600 shadow-sm'
       }`}
     >
-      <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0 ml-1.5" />
-      <div className="flex items-center gap-1 font-mono text-xs font-bold" dir="ltr">
+      <Clock className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0 ml-1.5" />
+      <div className="flex items-center gap-1 text-xs font-bold" dir="rtl">
+        {/* راست: ساعت */}
         <select
           disabled={disabled}
           value={h}
           onChange={(e) => onChange(`${e.target.value.padStart(2, '0')}:${m}`)}
           className="bg-transparent text-purple-700 dark:text-purple-300 focus:outline-none cursor-pointer p-0 text-center font-bold"
+          title="ساعت (۰ تا ۲۳)"
         >
           {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map((hour) => (
             <option key={hour} value={hour} className="dark:bg-slate-800 text-slate-900 dark:text-white">
@@ -118,11 +121,13 @@ function CellTimeInput({
           ))}
         </select>
         <span className="text-slate-400">:</span>
+        {/* چپ: دقیقه */}
         <select
           disabled={disabled}
           value={m}
           onChange={(e) => onChange(`${h}:${e.target.value.padStart(2, '0')}`)}
           className="bg-transparent text-purple-700 dark:text-purple-300 focus:outline-none cursor-pointer p-0 text-center font-bold"
+          title="دقیقه"
         >
           {['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55'].map((min) => (
             <option key={min} value={min} className="dark:bg-slate-800 text-slate-900 dark:text-white">
@@ -404,7 +409,7 @@ function ShiftsContent() {
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
               {filteredShifts.map((sh, idx) => (
                 <tr key={sh.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
-                  <td className="py-4 px-4 font-bold text-slate-400 font-mono">
+                  <td className="py-4 px-4 font-bold text-slate-400">
                     {idx + 1}
                   </td>
                   <td className="py-4 px-4 font-bold text-slate-900 dark:text-white">
@@ -419,7 +424,7 @@ function ShiftsContent() {
                       {sh.type === 'CUSTOM' ? 'سفارشی (تقویمی)' : 'ساده (هفتگی)'}
                     </span>
                   </td>
-                  <td className="py-4 px-4 font-mono font-bold text-purple-700 dark:text-purple-300">
+                  <td className="py-4 px-4 font-bold text-purple-700 dark:text-purple-300">
                     <div>پارت ۱: {sh.startTime} الی {sh.endTime}</div>
                     {sh.hasSecondPeriod && (
                       <div className="text-slate-500 font-normal text-[11px] mt-0.5">
@@ -917,7 +922,7 @@ function ShiftsContent() {
                             key={d}
                             type="button"
                             onClick={() => toggleCustomDay(d)}
-                            className={`py-2 rounded-xl font-mono text-xs font-bold transition-all ${
+                            className={`py-2 rounded-xl text-xs font-bold transition-all ${
                               active
                                 ? 'bg-purple-700 text-white shadow-sm'
                                 : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-purple-50'

@@ -116,7 +116,7 @@ export default function PersonnelListPage() {
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
               {filtered.map((p) => (
                 <tr key={p.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
-                  <td className="py-3.5 px-4 font-mono font-bold text-slate-700 dark:text-slate-300">
+                  <td className="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">
                     {p.personnelCode}
                   </td>
                   <td className="py-3.5 px-4">
@@ -126,7 +126,7 @@ export default function PersonnelListPage() {
                       </div>
                       <div>
                         <div className="font-bold text-slate-900 dark:text-white">{p.firstName} {p.lastName}</div>
-                        <div className="text-[10px] text-slate-400 font-mono">{p.phone}</div>
+                        <div className="text-[10px] text-slate-400 font-medium">{p.phone}</div>
                       </div>
                     </div>
                   </td>

@@ -58,6 +58,8 @@ export default function WorkSummaryReportPage() {
   const [columnModalOpen, setColumnModalOpen] = useState(false);
   const [columns, setColumns] = useState<ColumnConfig[]>(DEFAULT_COLUMNS);
 
+  const [requests, setRequests] = useState<any[]>([]);
+
   useEffect(() => {
     fetch('/api/personnel').then(r => r.json()).then(d => {
       if (d.success) setPersonnelList(d.data);
@@ -67,6 +69,9 @@ export default function WorkSummaryReportPage() {
     });
     fetch('/api/attendance').then(r => r.json()).then(d => {
       if (d.success) setAttendanceLogs(d.data);
+    });
+    fetch('/api/requests').then(r => r.json()).then(d => {
+      if (d.success) setRequests(d.data);
     });
   }, []);
 
@@ -87,24 +92,80 @@ export default function WorkSummaryReportPage() {
     const data = filtered.map((p) => {
       const pLogs = attendanceLogs.filter(l => l.personnelId === p.id);
       const daysCount = pLogs.filter(l => l.type === 'CHECK_IN').length;
+
+      const pRequests = requests.filter(r => r.personnelId === p.id && (r.status === 'تایید شده' || r.status === 'تایید'));
+
+      // مرخصی استحقاقی
+      let estehgaghiMins = 0;
+      pRequests.filter(r => r.type?.includes('استحقاقی')).forEach(r => {
+        if (r.type?.includes('ساعتی') && r.startTime && r.endTime) {
+          const [sh, sm] = r.startTime.split(':').map(Number);
+          const [eh, em] = r.endTime.split(':').map(Number);
+          estehgaghiMins += Math.max(0, (eh * 60 + em) - (sh * 60 + sm));
+        } else {
+          estehgaghiMins += 8 * 60;
+        }
+      });
+
+      // مرخصی استعلاجی
+      let estelajiMins = 0;
+      pRequests.filter(r => r.type?.includes('استعلاجی')).forEach(r => {
+        estelajiMins += 8 * 60;
+      });
+
+      // مرخصی بدون حقوق
+      let unpaidMins = 0;
+      pRequests.filter(r => r.type?.includes('بدون حقوق')).forEach(r => {
+        unpaidMins += 8 * 60;
+      });
+
+      // ماموریت
+      let missionMins = 0;
+      pRequests.filter(r => r.type?.includes('ماموریت')).forEach(r => {
+        if (r.type?.includes('ساعتی') && r.startTime && r.endTime) {
+          const [sh, sm] = r.startTime.split(':').map(Number);
+          const [eh, em] = r.endTime.split(':').map(Number);
+          missionMins += Math.max(0, (eh * 60 + em) - (sh * 60 + sm));
+        } else {
+          missionMins += 8 * 60;
+        }
+      });
+
+      // اضافه کاری، تاخیر و تعجیل
+      let overtimeMins = 0;
+      let delayMins = 0;
+      let earlyLeaveMins = 0;
+
+      pLogs.forEach(l => {
+        if (l.status === 'OVERTIME') overtimeMins += 45;
+        if (l.status === 'LATE') delayMins += 15;
+        if (l.status === 'EARLY_LEAVE') earlyLeaveMins += 30;
+      });
+
+      const formatHM = (mins: number) => {
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      };
+
       return {
         id: p.id,
         code: p.personnelCode,
         name: `${p.firstName} ${p.lastName}`,
         shiftPresence: daysCount > 0 ? `${daysCount * 8}:۰۰` : '۰۰:۰۰',
-        absenceAndShortage: '۰۰:۰۰',
-        overtime: '۰۰:۰۰',
-        mission: '۰۰:۰۰',
-        estehgaghiLeave: '۰۰:۰۰',
-        estelajiLeave: '۰۰:۰۰',
-        unpaidLeave: '۰۰:۰۰',
-        extraPresence: '۰۰:۰۰',
+        absenceAndShortage: delayMins + earlyLeaveMins > 0 ? formatHM(delayMins + earlyLeaveMins) : '۰۰:۰۰',
+        overtime: overtimeMins > 0 ? formatHM(overtimeMins) : '۰۰:۰۰',
+        mission: missionMins > 0 ? formatHM(missionMins) : '۰۰:۰۰',
+        estehgaghiLeave: estehgaghiMins > 0 ? formatHM(estehgaghiMins) : '۰۰:۰۰',
+        estelajiLeave: estelajiMins > 0 ? formatHM(estelajiMins) : '۰۰:۰۰',
+        unpaidLeave: unpaidMins > 0 ? formatHM(unpaidMins) : '۰۰:۰۰',
+        extraPresence: overtimeMins > 0 ? formatHM(overtimeMins) : '۰۰:۰۰',
         workingDays: daysCount,
-        absence: '۰۰:۰۰',
-        nightShift: '۰۰:۰۰',
+        absence: daysCount === 0 ? '۱ روز' : '۰۰:۰۰',
+        nightShift: p.shiftName?.includes('شب') ? '۰۸:۰۰' : '۰۰:۰۰',
         obligatory: daysCount > 0 ? `${daysCount * 8}:۰۰` : '۰۰:۰۰',
-        delay: '۰۰:۰۰',
-        earlyLeave: '۰۰:۰۰',
+        delay: delayMins > 0 ? formatHM(delayMins) : '۰۰:۰۰',
+        earlyLeave: earlyLeaveMins > 0 ? formatHM(earlyLeaveMins) : '۰۰:۰۰',
       };
     });
     setRecords(data);
@@ -112,7 +173,7 @@ export default function WorkSummaryReportPage() {
 
   useEffect(() => {
     generateReport();
-  }, [personnelList, attendanceLogs, selectedPersonnel, selectedGroup]);
+  }, [personnelList, attendanceLogs, requests, selectedPersonnel, selectedGroup]);
 
   const toggleColumn = (colId: string) => {
     setColumns(cols => cols.map(c => c.id === colId ? { ...c, enabled: !c.enabled } : c));
@@ -347,7 +408,7 @@ export default function WorkSummaryReportPage() {
                     <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
                       {col.label}
                     </span>
-                    <span className="text-xs text-slate-400 font-bold font-mono">
+                    <span className="text-xs text-slate-400 font-bold">
                       .{col.order}
                     </span>
                     <GripVertical className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600" />

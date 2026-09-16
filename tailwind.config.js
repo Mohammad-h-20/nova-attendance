@@ -37,7 +37,8 @@ module.exports = {
         }
       },
       fontFamily: {
-        sans: ['Vazirmatn', 'Tahoma', 'sans-serif'],
+        sans: ['var(--font-vazir)', 'Vazirmatn', 'Tahoma', 'sans-serif'],
+        mono: ['var(--font-vazir)', 'Vazirmatn', 'Tahoma', 'monospace'],
       },
     },
   },

@@ -124,28 +124,28 @@ export default function WorkPoliciesListPage() {
               <div className="grid grid-cols-2 gap-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
                 <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl">
                   <span className="text-[11px] text-slate-400 block">سقف سالانه مرخصی</span>
-                  <span className="font-mono font-bold text-slate-800 dark:text-white mt-1 block">
+                  <span className="font-bold text-slate-800 dark:text-white mt-1 block">
                     {pol.yearlyLeaveCapHours} ساعت
                   </span>
                 </div>
 
                 <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl">
                   <span className="text-[11px] text-slate-400 block">سقف ماهانه مرخصی</span>
-                  <span className="font-mono font-bold text-slate-800 dark:text-white mt-1 block">
+                  <span className="font-bold text-slate-800 dark:text-white mt-1 block">
                     {pol.monthlyLeaveCapHours} ساعت
                   </span>
                 </div>
 
                 <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl">
                   <span className="text-[11px] text-slate-400 block">انتقال به سال بعد</span>
-                  <span className="font-mono font-bold text-slate-800 dark:text-white mt-1 block">
+                  <span className="font-bold text-slate-800 dark:text-white mt-1 block">
                     {pol.transferableLeaveHours} ساعت
                   </span>
                 </div>
 
                 <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl">
                   <span className="text-[11px] text-slate-400 block">سقف ساعتی ماهانه</span>
-                  <span className="font-mono font-bold text-purple-700 dark:text-purple-300 mt-1 block">
+                  <span className="font-bold text-purple-700 dark:text-purple-300 mt-1 block">
                     {pol.monthlyMaxHourlyRequests} درخواست
                   </span>
                 </div>

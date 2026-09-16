@@ -142,7 +142,7 @@ export default function ProjectsReportPage() {
               type="text"
               value={fromDate}
               onChange={(e) => setFromDate(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold text-center"
+              className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center"
             />
           </div>
 
@@ -154,7 +154,7 @@ export default function ProjectsReportPage() {
               type="text"
               value={toDate}
               onChange={(e) => setToDate(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold text-center"
+              className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center"
             />
           </div>
 
@@ -224,8 +224,8 @@ export default function ProjectsReportPage() {
               ) : (
                 records.map((r, idx) => (
                   <tr key={idx} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
-                    <td className="py-3.5 px-4 font-mono font-bold text-slate-900 dark:text-white">{r.date}</td>
-                    <td className="py-3.5 px-4 font-mono font-bold text-purple-700 dark:text-purple-300">{r.time}</td>
+                    <td className="py-3.5 px-4 font-bold text-slate-900 dark:text-white">{r.date}</td>
+                    <td className="py-3.5 px-4 font-bold text-purple-700 dark:text-purple-300">{r.time}</td>
                     <td className="py-3.5 px-4 text-slate-700 dark:text-slate-300 leading-relaxed">
                       <span className="font-bold text-purple-700 dark:text-purple-400 ml-1">[{r.project}]</span>
                       <span>{r.details}</span>

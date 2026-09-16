@@ -255,7 +255,7 @@ export default function NewWorkPolicyPage() {
                   <select
                     value={year}
                     onChange={(e) => setYear(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold text-center"
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center"
                   >
                     <option value="1405">۱۴۰۵</option>
                     <option value="1404">۱۴۰۴</option>
@@ -277,7 +277,7 @@ export default function NewWorkPolicyPage() {
                       value={transferableMinutes}
                       onChange={(e) => setTransferableMinutes(Number(e.target.value))}
                       placeholder="دقیقه"
-                      className="w-1/2 px-2 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-center"
+                      className="w-1/2 px-2 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center"
                     />
                     <span className="text-slate-400">:</span>
                     <input
@@ -285,7 +285,7 @@ export default function NewWorkPolicyPage() {
                       value={transferableHours}
                       onChange={(e) => setTransferableHours(Number(e.target.value))}
                       placeholder="ساعت"
-                      className="w-1/2 px-2 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-center"
+                      className="w-1/2 px-2 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center"
                     />
                   </div>
                 </div>
@@ -301,7 +301,7 @@ export default function NewWorkPolicyPage() {
                       value={monthlyCapMinutes}
                       onChange={(e) => setMonthlyCapMinutes(Number(e.target.value))}
                       placeholder="دقیقه"
-                      className="w-1/2 px-2 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-center"
+                      className="w-1/2 px-2 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center"
                     />
                     <span className="text-slate-400">:</span>
                     <input
@@ -309,7 +309,7 @@ export default function NewWorkPolicyPage() {
                       value={monthlyCapHours}
                       onChange={(e) => setMonthlyCapHours(Number(e.target.value))}
                       placeholder="ساعت"
-                      className="w-1/2 px-2 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-center"
+                      className="w-1/2 px-2 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center"
                     />
                   </div>
                   <label className="flex items-center gap-1.5 cursor-pointer pt-1">
@@ -336,7 +336,7 @@ export default function NewWorkPolicyPage() {
                       value={yearlyCapMinutes}
                       onChange={(e) => setYearlyCapMinutes(Number(e.target.value))}
                       placeholder="دقیقه"
-                      className="w-1/2 px-2 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-center"
+                      className="w-1/2 px-2 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center"
                     />
                     <span className="text-slate-400">:</span>
                     <input
@@ -344,7 +344,7 @@ export default function NewWorkPolicyPage() {
                       value={yearlyCapHours}
                       onChange={(e) => setYearlyCapHours(Number(e.target.value))}
                       placeholder="ساعت"
-                      className="w-1/2 px-2 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-center"
+                      className="w-1/2 px-2 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center"
                     />
                   </div>
                   <label className="flex items-center gap-1.5 cursor-pointer pt-1">
@@ -406,7 +406,7 @@ export default function NewWorkPolicyPage() {
                     value={monthlyMaxHourly}
                     onChange={(e) => setMonthlyMaxHourly(Number(e.target.value))}
                     placeholder="تعداد"
-                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-center"
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center"
                   />
                 </div>
 
@@ -419,7 +419,7 @@ export default function NewWorkPolicyPage() {
                     value={yearlyMaxHourly}
                     onChange={(e) => setYearlyMaxHourly(Number(e.target.value))}
                     placeholder="تعداد"
-                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-center"
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center"
                   />
                 </div>
               </div>
@@ -433,7 +433,7 @@ export default function NewWorkPolicyPage() {
                     type="number"
                     value={deadlineDaysAfter}
                     onChange={(e) => setDeadlineDaysAfter(Number(e.target.value))}
-                    className="w-16 px-2 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-center"
+                    className="w-16 px-2 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center"
                   />
                   <span className="text-xs text-slate-500">روز بعد از</span>
                   <select className="px-2 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 text-xs font-bold">
@@ -455,7 +455,7 @@ export default function NewWorkPolicyPage() {
                     type="number"
                     value={deadlineDaysBefore}
                     onChange={(e) => setDeadlineDaysBefore(Number(e.target.value))}
-                    className="w-16 px-2 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-center"
+                    className="w-16 px-2 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center"
                   />
                   <span className="text-xs text-slate-500">روز قبل</span>
                   <input
@@ -482,7 +482,7 @@ export default function NewWorkPolicyPage() {
                       value={maxMinutes}
                       onChange={(e) => setMaxMinutes(Number(e.target.value))}
                       placeholder="دقیقه"
-                      className="w-1/2 px-2 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-center"
+                      className="w-1/2 px-2 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center"
                     />
                     <span className="text-slate-400">:</span>
                     <input
@@ -490,7 +490,7 @@ export default function NewWorkPolicyPage() {
                       value={maxHours}
                       onChange={(e) => setMaxHours(Number(e.target.value))}
                       placeholder="ساعت"
-                      className="w-1/2 px-2 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-center"
+                      className="w-1/2 px-2 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center"
                     />
                   </div>
                 </div>
@@ -505,7 +505,7 @@ export default function NewWorkPolicyPage() {
                       value={minMinutes}
                       onChange={(e) => setMinMinutes(Number(e.target.value))}
                       placeholder="دقیقه"
-                      className="w-1/2 px-2 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-center"
+                      className="w-1/2 px-2 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center"
                     />
                     <span className="text-slate-400">:</span>
                     <input
@@ -513,7 +513,7 @@ export default function NewWorkPolicyPage() {
                       value={minHours}
                       onChange={(e) => setMinHours(Number(e.target.value))}
                       placeholder="ساعت"
-                      className="w-1/2 px-2 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-center"
+                      className="w-1/2 px-2 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center"
                     />
                   </div>
                 </div>

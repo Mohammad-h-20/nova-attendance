@@ -513,10 +513,10 @@ export default function DashboardPage() {
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
                   {stats.presentList.map((item, idx) => (
                     <tr key={idx} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
-                      <td className="py-3 px-3 font-mono text-slate-600 dark:text-slate-300 font-bold">{item.personnelCode}</td>
+                      <td className="py-3 px-3 text-slate-600 dark:text-slate-300 font-bold">{item.personnelCode}</td>
                       <td className="py-3 px-3 font-bold text-slate-900 dark:text-white">{item.name}</td>
                       <td className="py-3 px-3 text-slate-600 dark:text-slate-400">{item.workplace}</td>
-                      <td className="py-3 px-3 font-mono font-bold text-purple-700 dark:text-purple-300">{item.checkInTime}</td>
+                      <td className="py-3 px-3 font-bold text-purple-700 dark:text-purple-300">{item.checkInTime}</td>
                       <td className="py-3 px-3">
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
                           {item.method === 'GPS' ? <MapPin className="w-3 h-3 text-emerald-500" /> : item.method === 'WIFI' ? <Wifi className="w-3 h-3 text-sky-500" /> : <Smartphone className="w-3 h-3 text-purple-500" />}
@@ -570,7 +570,7 @@ export default function DashboardPage() {
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
                   {stats.absentList.map((item, idx) => (
                     <tr key={idx} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
-                      <td className="py-3 px-3 font-mono text-slate-600 dark:text-slate-300 font-bold">{item.personnelCode}</td>
+                      <td className="py-3 px-3 text-slate-600 dark:text-slate-300 font-bold">{item.personnelCode}</td>
                       <td className="py-3 px-3 font-bold text-slate-900 dark:text-white">{item.name}</td>
                       <td className="py-3 px-3 text-slate-500 dark:text-slate-400">{item.group}</td>
                     </tr>
@@ -626,14 +626,14 @@ export default function DashboardPage() {
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
                   {stats.leaveList.map((item, idx) => (
                     <tr key={idx} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
-                      <td className="py-3 px-3 font-mono text-slate-600 dark:text-slate-300 font-bold">{item.personnelCode}</td>
+                      <td className="py-3 px-3 text-slate-600 dark:text-slate-300 font-bold">{item.personnelCode}</td>
                       <td className="py-3 px-3 font-bold text-slate-900 dark:text-white">{item.name}</td>
                       <td className="py-3 px-3">
                         <span className="px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 text-[11px] font-semibold">
                           {item.type}
                         </span>
                       </td>
-                      <td className="py-3 px-3 font-mono text-slate-600 dark:text-slate-300">{item.duration}</td>
+                      <td className="py-3 px-3 font-bold text-slate-600 dark:text-slate-300">{item.duration}</td>
                       <td className="py-3 px-3 text-slate-500 dark:text-slate-400">{item.reason}</td>
                     </tr>
                   ))}
@@ -683,14 +683,14 @@ export default function DashboardPage() {
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
                   {stats.missionList.map((item, idx) => (
                     <tr key={idx} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
-                      <td className="py-3 px-3 font-mono text-slate-600 dark:text-slate-300 font-bold">{item.personnelCode}</td>
+                      <td className="py-3 px-3 text-slate-600 dark:text-slate-300 font-bold">{item.personnelCode}</td>
                       <td className="py-3 px-3 font-bold text-slate-900 dark:text-white">{item.name}</td>
                       <td className="py-3 px-3">
                         <span className="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 text-[11px] font-semibold">
                           {item.type}
                         </span>
                       </td>
-                      <td className="py-3 px-3 font-mono text-slate-600 dark:text-slate-300">{item.duration}</td>
+                      <td className="py-3 px-3 font-bold text-slate-600 dark:text-slate-300">{item.duration}</td>
                       <td className="py-3 px-3 text-slate-500 dark:text-slate-400">{item.reason}</td>
                     </tr>
                   ))}

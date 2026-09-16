@@ -34,7 +34,7 @@ export default function MessagesPage() {
           <div key={idx} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-2 shadow-sm">
             <div className="flex items-center justify-between">
               <span className="font-bold text-sm text-slate-800 dark:text-white">{m.title}</span>
-              <span className="text-[11px] font-mono text-slate-400">{m.date}</span>
+              <span className="text-[11px] font-bold text-slate-400">{m.date}</span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{m.text}</p>
             <div className="text-[11px] text-purple-600 dark:text-purple-400 font-bold pt-1">ارسال کننده: {m.sender}</div>

@@ -126,7 +126,7 @@ export default function IncompleteTrafficReportPage() {
               type="text"
               value={fromDate}
               onChange={(e) => setFromDate(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold text-center"
+              className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center"
             />
           </div>
 
@@ -138,7 +138,7 @@ export default function IncompleteTrafficReportPage() {
               type="text"
               value={toDate}
               onChange={(e) => setToDate(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold text-center"
+              className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center"
             />
           </div>
 
@@ -209,7 +209,7 @@ export default function IncompleteTrafficReportPage() {
               ) : (
                 records.map((r, idx) => (
                   <tr key={idx} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
-                    <td className="py-3.5 px-4 font-mono font-bold text-slate-700 dark:text-slate-300">
+                    <td className="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">
                       {r.personnelCode}
                     </td>
                     <td className="py-3.5 px-4 font-bold text-slate-900 dark:text-white">

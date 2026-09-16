@@ -279,7 +279,7 @@ export default function MobilePortalPage() {
                   </option>
                 ))}
               </select>
-              <div className="text-[10px] text-slate-500 font-mono">
+              <div className="text-[10px] text-slate-500 font-medium">
                 کد پرسنلی: {selectedPersonnel?.personnelCode} | محل: {selectedPersonnel?.workplaceName || 'دفتر مرکزی'}
               </div>
             </div>
@@ -570,26 +570,38 @@ export default function MobilePortalPage() {
                 <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                   ساعت تردد (۲۴ ساعته بدون AM/PM)
                 </label>
-                <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2 dir-ltr justify-center">
-                  <select
-                    value={manualTime.split(':')[0] || '08'}
-                    onChange={(e) => setManualTime(`${e.target.value.padStart(2, '0')}:${manualTime.split(':')[1] || '00'}`)}
-                    className="bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg px-2 py-1 text-xs font-bold"
-                  >
-                    {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map(h => (
-                      <option key={h} value={h}>{h}</option>
-                    ))}
-                  </select>
+                <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2 justify-center" dir="rtl">
+                  {/* راست: ساعت */}
+                  <div className="flex items-center gap-1">
+                    <select
+                      value={manualTime.split(':')[0] || '08'}
+                      onChange={(e) => setManualTime(`${e.target.value.padStart(2, '0')}:${manualTime.split(':')[1] || '00'}`)}
+                      className="bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg px-2 py-1 text-xs font-bold text-purple-700 dark:text-purple-300 text-center"
+                      title="ساعت (۰ تا ۲۳)"
+                    >
+                      {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map(h => (
+                        <option key={h} value={h}>{h}</option>
+                      ))}
+                    </select>
+                    <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">ساعت</span>
+                  </div>
+
                   <span className="font-black text-slate-400">:</span>
-                  <select
-                    value={manualTime.split(':')[1] || '00'}
-                    onChange={(e) => setManualTime(`${manualTime.split(':')[0] || '08'}:${e.target.value.padStart(2, '0')}`)}
-                    className="bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg px-2 py-1 text-xs font-bold"
-                  >
-                    {Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0')).map(m => (
-                      <option key={m} value={m}>{m}</option>
-                    ))}
-                  </select>
+
+                  {/* چپ: دقیقه */}
+                  <div className="flex items-center gap-1">
+                    <select
+                      value={manualTime.split(':')[1] || '00'}
+                      onChange={(e) => setManualTime(`${manualTime.split(':')[0] || '08'}:${e.target.value.padStart(2, '0')}`)}
+                      className="bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg px-2 py-1 text-xs font-bold text-purple-700 dark:text-purple-300 text-center"
+                      title="دقیقه"
+                    >
+                      {Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0')).map(m => (
+                        <option key={m} value={m}>{m}</option>
+                      ))}
+                    </select>
+                    <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">دقیقه</span>
+                  </div>
                 </div>
               </div>
 
@@ -663,50 +675,74 @@ export default function MobilePortalPage() {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">از ساعت (۲۴ ساعته)</label>
-                    <div className="flex items-center gap-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-1.5 dir-ltr justify-center">
-                      <select
-                        value={reqStartTime.split(':')[0] || '09'}
-                        onChange={(e) => setReqStartTime(`${e.target.value.padStart(2, '0')}:${reqStartTime.split(':')[1] || '00'}`)}
-                        className="bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded px-1.5 py-0.5 text-xs font-mono font-bold"
-                      >
-                        {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map(h => (
-                          <option key={h} value={h}>{h}</option>
-                        ))}
-                      </select>
-                      <span className="font-bold">:</span>
-                      <select
-                        value={reqStartTime.split(':')[1] || '00'}
-                        onChange={(e) => setReqStartTime(`${reqStartTime.split(':')[0] || '09'}:${e.target.value.padStart(2, '0')}`)}
-                        className="bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded px-1.5 py-0.5 text-xs font-mono font-bold"
-                      >
-                        {Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0')).map(m => (
-                          <option key={m} value={m}>{m}</option>
-                        ))}
-                      </select>
+                    <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-1.5 justify-center" dir="rtl">
+                      {/* راست: ساعت */}
+                      <div className="flex items-center gap-1">
+                        <select
+                          value={reqStartTime.split(':')[0] || '09'}
+                          onChange={(e) => setReqStartTime(`${e.target.value.padStart(2, '0')}:${reqStartTime.split(':')[1] || '00'}`)}
+                          className="bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded px-1.5 py-0.5 text-xs font-bold text-purple-700 dark:text-purple-300 text-center"
+                          title="ساعت"
+                        >
+                          {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map(h => (
+                            <option key={h} value={h}>{h}</option>
+                          ))}
+                        </select>
+                        <span className="text-[10px] font-bold text-slate-500">ساعت</span>
+                      </div>
+
+                      <span className="font-bold text-slate-400">:</span>
+
+                      {/* چپ: دقیقه */}
+                      <div className="flex items-center gap-1">
+                        <select
+                          value={reqStartTime.split(':')[1] || '00'}
+                          onChange={(e) => setReqStartTime(`${reqStartTime.split(':')[0] || '09'}:${e.target.value.padStart(2, '0')}`)}
+                          className="bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded px-1.5 py-0.5 text-xs font-bold text-purple-700 dark:text-purple-300 text-center"
+                          title="دقیقه"
+                        >
+                          {Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0')).map(m => (
+                            <option key={m} value={m}>{m}</option>
+                          ))}
+                        </select>
+                        <span className="text-[10px] font-bold text-slate-500">دقیقه</span>
+                      </div>
                     </div>
                   </div>
                   <div>
                     <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">تا ساعت (۲۴ ساعته)</label>
-                    <div className="flex items-center gap-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-1.5 dir-ltr justify-center">
-                      <select
-                        value={reqEndTime.split(':')[0] || '12'}
-                        onChange={(e) => setReqEndTime(`${e.target.value.padStart(2, '0')}:${reqEndTime.split(':')[1] || '00'}`)}
-                        className="bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded px-1.5 py-0.5 text-xs font-mono font-bold"
-                      >
-                        {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map(h => (
-                          <option key={h} value={h}>{h}</option>
-                        ))}
-                      </select>
-                      <span className="font-bold">:</span>
-                      <select
-                        value={reqEndTime.split(':')[1] || '00'}
-                        onChange={(e) => setReqEndTime(`${reqEndTime.split(':')[0] || '12'}:${e.target.value.padStart(2, '0')}`)}
-                        className="bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded px-1.5 py-0.5 text-xs font-mono font-bold"
-                      >
-                        {Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0')).map(m => (
-                          <option key={m} value={m}>{m}</option>
-                        ))}
-                      </select>
+                    <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-1.5 justify-center" dir="rtl">
+                      {/* راست: ساعت */}
+                      <div className="flex items-center gap-1">
+                        <select
+                          value={reqEndTime.split(':')[0] || '12'}
+                          onChange={(e) => setReqEndTime(`${e.target.value.padStart(2, '0')}:${reqEndTime.split(':')[1] || '00'}`)}
+                          className="bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded px-1.5 py-0.5 text-xs font-bold text-purple-700 dark:text-purple-300 text-center"
+                          title="ساعت"
+                        >
+                          {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map(h => (
+                            <option key={h} value={h}>{h}</option>
+                          ))}
+                        </select>
+                        <span className="text-[10px] font-bold text-slate-500">ساعت</span>
+                      </div>
+
+                      <span className="font-bold text-slate-400">:</span>
+
+                      {/* چپ: دقیقه */}
+                      <div className="flex items-center gap-1">
+                        <select
+                          value={reqEndTime.split(':')[1] || '00'}
+                          onChange={(e) => setReqEndTime(`${reqEndTime.split(':')[0] || '12'}:${e.target.value.padStart(2, '0')}`)}
+                          className="bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded px-1.5 py-0.5 text-xs font-bold text-purple-700 dark:text-purple-300 text-center"
+                          title="دقیقه"
+                        >
+                          {Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0')).map(m => (
+                            <option key={m} value={m}>{m}</option>
+                          ))}
+                        </select>
+                        <span className="text-[10px] font-bold text-slate-500">دقیقه</span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -774,7 +810,7 @@ export default function MobilePortalPage() {
                   </p>
                   <div className="flex items-center justify-between pt-1 text-[10px] text-slate-400">
                     <span>ارسال‌کننده: {msg.sender}</span>
-                    <span className="font-mono">{msg.date}</span>
+                    <span className="font-bold">{msg.date}</span>
                   </div>
                 </div>
               ))}
@@ -790,19 +826,19 @@ export default function MobilePortalPage() {
               <div className="grid grid-cols-2 gap-3 pt-2">
                 <div className="bg-white dark:bg-slate-800 p-2.5 rounded-xl border border-slate-100 dark:border-slate-700">
                   <span className="text-slate-400 block text-[10px]">ساعات حضور مفید:</span>
-                  <span className="text-base font-black text-slate-800 dark:text-white font-mono">۱۶۲ ساعت</span>
+                  <span className="text-base font-black text-slate-800 dark:text-white">۱۶۲ ساعت</span>
                 </div>
                 <div className="bg-white dark:bg-slate-800 p-2.5 rounded-xl border border-slate-100 dark:border-slate-700">
                   <span className="text-slate-400 block text-[10px]">اضافه کاری:</span>
-                  <span className="text-base font-black text-emerald-600 font-mono">+ ۱۸ ساعت</span>
+                  <span className="text-base font-black text-emerald-600">+ ۱۸ ساعت</span>
                 </div>
                 <div className="bg-white dark:bg-slate-800 p-2.5 rounded-xl border border-slate-100 dark:border-slate-700">
                   <span className="text-slate-400 block text-[10px]">کسر کار / تاخیر:</span>
-                  <span className="text-base font-black text-rose-600 font-mono">۰ ساعت</span>
+                  <span className="text-base font-black text-rose-600">۰ ساعت</span>
                 </div>
                 <div className="bg-white dark:bg-slate-800 p-2.5 rounded-xl border border-slate-100 dark:border-slate-700">
                   <span className="text-slate-400 block text-[10px]">مانده مرخصی:</span>
-                  <span className="text-base font-black text-indigo-600 font-mono">۲۲ روز</span>
+                  <span className="text-base font-black text-indigo-600">۲۲ روز</span>
                 </div>
               </div>
             </div>

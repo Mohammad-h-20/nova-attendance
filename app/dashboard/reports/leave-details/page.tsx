@@ -46,18 +46,43 @@ export default function LeaveDetailsReportPage() {
       (r.type?.includes('مرخصی') || r.category === 'LEAVE' || r.type === 'مرخصی استحقاقی' || r.type === 'مرخصی ساعتی' || r.type === 'مرخصی استعلاجی')
     );
     const approvedLeaves = userLeaves.filter(r => r.status === 'تایید شده' || r.status === 'تایید');
-    const leaveHours = approvedLeaves.length * 8;
+
+    let totalMinutes = 0;
+    approvedLeaves.forEach(l => {
+      if (l.type?.includes('ساعتی') && l.startTime && l.endTime) {
+        const [sh, sm] = l.startTime.split(':').map(Number);
+        const [eh, em] = l.endTime.split(':').map(Number);
+        const diff = (eh * 60 + em) - (sh * 60 + sm);
+        totalMinutes += Math.max(0, diff);
+      } else {
+        totalMinutes += 8 * 60;
+      }
+    });
+
+    const usedHours = Math.floor(totalMinutes / 60);
+    const usedMins = totalMinutes % 60;
+    const formattedUsed = `${String(usedHours).padStart(2, '0')}:${String(usedMins).padStart(2, '0')}`;
+
+    const remainingMonthlyMinutes = Math.max(0, 16 * 60 - totalMinutes);
+    const remMHours = Math.floor(remainingMonthlyMinutes / 60);
+    const remMMins = remainingMonthlyMinutes % 60;
+    const formattedMonthlyRemaining = `${String(remMHours).padStart(2, '0')}:${String(remMMins).padStart(2, '0')}`;
+
+    const remainingYearlyMinutes = Math.max(0, 192 * 60 - totalMinutes);
+    const remYHours = Math.floor(remainingYearlyMinutes / 60);
+    const remYMins = remainingYearlyMinutes % 60;
+    const formattedYearlyRemaining = `${String(remYHours).padStart(2, '0')}:${String(remYMins).padStart(2, '0')}`;
 
     setPolicyData({
       personnelName: `${target.firstName} ${target.lastName}`,
       personnelCode: target.personnelCode,
-      workPolicyName: target.workPolicyName || 'سیاست کاری استاندارد',
+      workPolicyName: target.workPolicyName || 'سیاست کاری استاندارد وزارت کار (۴۴ ساعت)',
       allowedMonth: '۱۶:۰۰',
-      usedMonth: leaveHours > 0 ? `${leaveHours}:۰۰` : '۰۰:۰۰',
-      remainingMonth: `${Math.max(0, 16 - leaveHours)}:۰۰`,
+      usedMonth: formattedUsed,
+      remainingMonth: formattedMonthlyRemaining,
       allowedYear: '۱۹۲:۰۰',
-      usedYear: leaveHours > 0 ? `${leaveHours}:۰۰` : '۰۰:۰۰',
-      remainingYear: `${Math.max(0, 192 - leaveHours)}:۰۰`,
+      usedYear: formattedUsed,
+      remainingYear: formattedYearlyRemaining,
       history: userLeaves
     });
   };
@@ -110,7 +135,7 @@ export default function LeaveDetailsReportPage() {
             <select
               value={year}
               onChange={(e) => setYear(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold font-mono text-center"
+              className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center"
             >
               <option value="1405">۱۴۰۵</option>
               <option value="1404">۱۴۰۴</option>
@@ -172,7 +197,7 @@ export default function LeaveDetailsReportPage() {
               </div>
             </div>
 
-            <span className="text-xs font-mono font-bold bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full text-slate-600 dark:text-slate-300">
+            <span className="text-xs font-bold bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full text-slate-600 dark:text-slate-300">
               {month} {year}
             </span>
           </div>
@@ -183,7 +208,7 @@ export default function LeaveDetailsReportPage() {
             {/* ۱. مرخصی مجاز در ماه */}
             <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
               <span className="text-xs text-slate-500 dark:text-slate-400 font-bold">مرخصی مجاز در ماه</span>
-              <div className="mt-3 font-mono font-black text-2xl text-slate-800 dark:text-white">
+              <div className="mt-3 font-black text-2xl text-slate-800 dark:text-white">
                 {policyData.allowedMonth}
               </div>
             </div>
@@ -191,7 +216,7 @@ export default function LeaveDetailsReportPage() {
             {/* ۲. مرخصی استفاده شده در ماه */}
             <div className="p-5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 flex flex-col justify-between">
               <span className="text-xs text-amber-700 dark:text-amber-300 font-bold">مرخصی استفاده شده در ماه</span>
-              <div className="mt-3 font-mono font-black text-2xl text-amber-900 dark:text-amber-100">
+              <div className="mt-3 font-black text-2xl text-amber-900 dark:text-amber-100">
                 {policyData.usedMonth}
               </div>
             </div>
@@ -199,7 +224,7 @@ export default function LeaveDetailsReportPage() {
             {/* ۳. مانده مرخصی در ماه */}
             <div className="p-5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 flex flex-col justify-between">
               <span className="text-xs text-emerald-700 dark:text-emerald-300 font-bold">مانده مرخصی در ماه</span>
-              <div className="mt-3 font-mono font-black text-2xl text-emerald-900 dark:text-emerald-100">
+              <div className="mt-3 font-black text-2xl text-emerald-900 dark:text-emerald-100">
                 {policyData.remainingMonth}
               </div>
             </div>
@@ -207,7 +232,7 @@ export default function LeaveDetailsReportPage() {
             {/* ۴. مرخصی مجاز در سال */}
             <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
               <span className="text-xs text-slate-500 dark:text-slate-400 font-bold">مرخصی مجاز در سال</span>
-              <div className="mt-3 font-mono font-black text-2xl text-slate-800 dark:text-white">
+              <div className="mt-3 font-black text-2xl text-slate-800 dark:text-white">
                 {policyData.allowedYear}
               </div>
             </div>
@@ -215,7 +240,7 @@ export default function LeaveDetailsReportPage() {
             {/* ۵. مرخصی استفاده شده در سال */}
             <div className="p-5 rounded-2xl bg-purple-50/70 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-900/60 flex flex-col justify-between">
               <span className="text-xs text-purple-700 dark:text-purple-300 font-bold">مرخصی استفاده شده در سال</span>
-              <div className="mt-3 font-mono font-black text-2xl text-purple-900 dark:text-purple-100">
+              <div className="mt-3 font-black text-2xl text-purple-900 dark:text-purple-100">
                 {policyData.usedYear}
               </div>
             </div>
@@ -223,7 +248,7 @@ export default function LeaveDetailsReportPage() {
             {/* ۶. مانده مرخصی در سال */}
             <div className="p-5 rounded-2xl bg-sky-50/70 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-900/60 flex flex-col justify-between">
               <span className="text-xs text-sky-700 dark:text-sky-300 font-bold">مانده مرخصی در سال</span>
-              <div className="mt-3 font-mono font-black text-2xl text-sky-900 dark:text-sky-100">
+              <div className="mt-3 font-black text-2xl text-sky-900 dark:text-sky-100">
                 {policyData.remainingYear}
               </div>
             </div>
@@ -270,8 +295,8 @@ export default function LeaveDetailsReportPage() {
                         </td>
                         <td className="py-3 px-4">{h.startDate || '---'}</td>
                         <td className="py-3 px-4">{h.endDate || '---'}</td>
-                        <td className="py-3 px-4 font-mono">{h.startTime || '---'}</td>
-                        <td className="py-3 px-4 font-mono">{h.endTime || '---'}</td>
+                        <td className="py-3 px-4 font-bold text-slate-800 dark:text-slate-200">{h.startTime || '---'}</td>
+                        <td className="py-3 px-4 font-bold text-slate-800 dark:text-slate-200">{h.endTime || '---'}</td>
                         <td className="py-3 px-4 text-slate-600 dark:text-slate-400">{h.reason || 'بدون توضیحات'}</td>
                         <td className="py-3 px-4 text-center">
                           <span className={`px-2.5 py-1 rounded-lg text-[10px] font-bold ${

@@ -113,7 +113,7 @@ function ProjectsContent() {
                   <Briefcase className="w-5 h-5" />
                 </div>
                 {prj.code && (
-                  <span className="text-[11px] font-mono font-bold bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg text-slate-700 dark:text-slate-300">
+                  <span className="text-[11px] font-bold bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg text-slate-700 dark:text-slate-300">
                     {prj.code}
                   </span>
                 )}
@@ -184,7 +184,7 @@ function ProjectsContent() {
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
                   placeholder="PRJ-401"
-                  className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-xs font-mono text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-xs text-slate-900 dark:text-white"
                 />
               </div>
 
