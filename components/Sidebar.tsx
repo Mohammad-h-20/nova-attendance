@@ -133,7 +133,15 @@ const menuItems: MenuItem[] = [
     id: 'pricing',
     title: 'خرید پکیج',
     icon: ShoppingCart,
-    href: '/pricing'
+    submenus: [
+      { title: 'تعرفه ها', href: '/pricing?tab=plans' },
+      { title: 'سوابق خرید', href: '/pricing?tab=history' },
+      { title: 'پرسنل اضافه', href: '/pricing?tab=extra-personnel' },
+      { title: 'فضای ذخیره‌سازی', href: '/pricing?tab=storage' },
+      { title: 'ماژول رهگیری', href: '/pricing?tab=tracking' },
+      { title: 'ماژول API', href: '/pricing?tab=api' },
+      { title: 'پنل پیامک', href: '/pricing?tab=sms' }
+    ]
   }
 ];
 

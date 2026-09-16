@@ -106,8 +106,8 @@ export default function LandingPage() {
                   <div className="w-3 h-3 rounded-full bg-amber-400" />
                   <div className="w-3 h-3 rounded-full bg-emerald-400" />
                 </div>
-                <div className="text-xs font-mono font-medium text-slate-400 bg-slate-100 dark:bg-slate-800 px-4 py-1 rounded-full">
-                  attendance.nova.ir / dashboard
+                <div className="text-xs font-bold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/60 px-4 py-1 rounded-full border border-purple-200 dark:border-purple-800">
+                  سامانه مدیریت هوشمند حضور و غیاب نوا
                 </div>
                 <div className="text-xs font-bold text-purple-600">سامانه فعال</div>
               </div>

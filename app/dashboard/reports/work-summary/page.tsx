@@ -1,19 +1,50 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   FileSpreadsheet,
   Search,
   Download,
   Calendar,
   Filter,
-  Eye
+  Eye,
+  Settings,
+  X,
+  Check,
+  GripVertical,
+  ExternalLink
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
 
+interface ColumnConfig {
+  id: string;
+  order: number;
+  label: string;
+  enabled: boolean;
+}
+
+const DEFAULT_COLUMNS: ColumnConfig[] = [
+  { id: 'shiftPresence', order: 1, label: 'حضور در شیفت', enabled: true },
+  { id: 'overtime', order: 2, label: 'اضافه کاری', enabled: true },
+  { id: 'mission', order: 3, label: 'ماموریت', enabled: true },
+  { id: 'estehgaghiLeave', order: 4, label: 'مرخصی استحقاقی', enabled: true },
+  { id: 'absenceAndShortage', order: 5, label: 'کسری کار', enabled: false },
+  { id: 'estelajiLeave', order: 6, label: 'مرخصی استعلاجی', enabled: true },
+  { id: 'unpaidLeave', order: 7, label: 'مرخصی بدون حقوق', enabled: true },
+  { id: 'extraPresence', order: 8, label: 'مازاد حضور', enabled: true },
+  { id: 'workingDays', order: 9, label: 'روز کارکرد', enabled: true },
+  { id: 'absence', order: 10, label: 'غیبت', enabled: false },
+  { id: 'nightShift', order: 11, label: 'شب کاری', enabled: false },
+  { id: 'obligatory', order: 12, label: 'موظفی', enabled: false },
+  { id: 'delay', order: 13, label: 'تاخیر', enabled: false },
+  { id: 'earlyLeave', order: 14, label: 'تعجیل', enabled: false },
+];
+
 export default function WorkSummaryReportPage() {
-  const [fromDate, setFromDate] = useState('1405-06-01');
-  const [toDate, setToDate] = useState('1405-06-19');
+  const router = useRouter();
+  const [fromDate, setFromDate] = useState('۱۴۰۵-۰۶-۰۱');
+  const [toDate, setToDate] = useState('۱۴۰۵-۰۶-۱۹');
   const [selectedGroup, setSelectedGroup] = useState('همه');
   const [selectedPersonnel, setSelectedPersonnel] = useState('همه');
 
@@ -22,6 +53,10 @@ export default function WorkSummaryReportPage() {
   const [attendanceLogs, setAttendanceLogs] = useState<any[]>([]);
   const [records, setRecords] = useState<any[]>([]);
   const [modalDetails, setModalDetails] = useState<any | null>(null);
+
+  // Column Selector Modal (تصویر ۲ ارسالی کاربر)
+  const [columnModalOpen, setColumnModalOpen] = useState(false);
+  const [columns, setColumns] = useState<ColumnConfig[]>(DEFAULT_COLUMNS);
 
   useEffect(() => {
     fetch('/api/personnel').then(r => r.json()).then(d => {
@@ -36,11 +71,20 @@ export default function WorkSummaryReportPage() {
   }, []);
 
   const generateReport = () => {
-    if (personnelList.length === 0) {
+    let filtered = [...personnelList];
+    if (selectedPersonnel !== 'همه') {
+      filtered = filtered.filter(p => p.id === selectedPersonnel);
+    }
+    if (selectedGroup !== 'همه') {
+      filtered = filtered.filter(p => p.groupName === selectedGroup || p.groupId === selectedGroup);
+    }
+
+    if (filtered.length === 0) {
       setRecords([]);
       return;
     }
-    const data = personnelList.map((p) => {
+
+    const data = filtered.map((p) => {
       const pLogs = attendanceLogs.filter(l => l.personnelId === p.id);
       const daysCount = pLogs.filter(l => l.type === 'CHECK_IN').length;
       return {
@@ -56,6 +100,11 @@ export default function WorkSummaryReportPage() {
         unpaidLeave: '۰۰:۰۰',
         extraPresence: '۰۰:۰۰',
         workingDays: daysCount,
+        absence: '۰۰:۰۰',
+        nightShift: '۰۰:۰۰',
+        obligatory: daysCount > 0 ? `${daysCount * 8}:۰۰` : '۰۰:۰۰',
+        delay: '۰۰:۰۰',
+        earlyLeave: '۰۰:۰۰',
       };
     });
     setRecords(data);
@@ -63,39 +112,70 @@ export default function WorkSummaryReportPage() {
 
   useEffect(() => {
     generateReport();
-  }, [personnelList, attendanceLogs]);
+  }, [personnelList, attendanceLogs, selectedPersonnel, selectedGroup]);
+
+  const toggleColumn = (colId: string) => {
+    setColumns(cols => cols.map(c => c.id === colId ? { ...c, enabled: !c.enabled } : c));
+  };
 
   const exportExcel = () => {
-    const ws = XLSX.utils.json_to_sheet(records);
+    const activeCols = columns.filter(c => c.enabled);
+    const exportData = records.map(r => {
+      const rowObj: Record<string, any> = { 'نام': r.name, 'کد پرسنلی': r.code };
+      activeCols.forEach(col => {
+        rowObj[col.label] = (r as any)[col.id];
+      });
+      return rowObj;
+    });
+
+    const ws = XLSX.utils.json_to_sheet(exportData);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'گزارش کارکرد');
     XLSX.writeFile(wb, `گزارش_کارکرد_${fromDate}_تا_${toDate}.xlsx`);
   };
 
+  const handleDetailsClick = (r: any) => {
+    // مورد ۱۰: کلیک روی جزئیات مستقیماً هدایت به گزارش تردد با فیلتر پرسنل انتخابی
+    router.push(`/dashboard/reports/traffic?personnelId=${r.id}`);
+  };
+
+  const enabledColumns = columns.filter(c => c.enabled);
+
   return (
     <div className="space-y-6">
       
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
         <div>
-          <div className="text-xs text-slate-400 mb-1">گزارشات / کارکرد</div>
+          <div className="text-xs text-slate-400 mb-1">گزارشات / گزارش کارکرد پرسنل</div>
           <h1 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
             <FileSpreadsheet className="w-5 h-5 text-purple-600" />
             <span>گزارش جامع کارکرد پرسنل</span>
           </h1>
         </div>
 
-        <button
-          onClick={exportExcel}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs shadow-md shadow-emerald-600/20 active:scale-95 transition-all"
-        >
-          <Download className="w-4 h-4" />
-          <span>دانلود اکسل گزارش</span>
-        </button>
+        {/* دکمه‌های دانلود گزارش و چرخ‌دنده تنظیم ستون‌ها (مطابق تصویر ۲) */}
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setColumnModalOpen(true)}
+            className="p-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl transition-all border border-slate-200 dark:border-slate-700 shadow-sm"
+            title="انتخاب ستون های گزارش"
+          >
+            <Settings className="w-4 h-4" />
+          </button>
+          
+          <button
+            onClick={exportExcel}
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-bold text-xs shadow-md shadow-purple-600/20 active:scale-95 transition-all"
+          >
+            <Download className="w-4 h-4" />
+            <span>دانلود گزارش</span>
+          </button>
+        </div>
       </div>
 
-      {/* Filter Bar (عناصر درخواستی: از تاریخ، تا تاریخ، گروه، پرسنل و باتن مشاهده گزارش) */}
-      <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+      {/* Filter Bar (از تاریخ، تا تاریخ، گروه، پرسنل و باتن مشاهده گزارش کارکرد) */}
+      <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4 shadow-sm">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
           
           <div>
@@ -106,7 +186,7 @@ export default function WorkSummaryReportPage() {
               type="text"
               value={fromDate}
               onChange={(e) => setFromDate(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold text-center"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-purple-600"
             />
           </div>
 
@@ -118,7 +198,7 @@ export default function WorkSummaryReportPage() {
               type="text"
               value={toDate}
               onChange={(e) => setToDate(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold text-center"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-purple-600"
             />
           </div>
 
@@ -129,7 +209,7 @@ export default function WorkSummaryReportPage() {
             <select
               value={selectedGroup}
               onChange={(e) => setSelectedGroup(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-purple-600"
             >
               <option value="همه">همه گروه‌ها</option>
               {groups.map((g) => (
@@ -140,16 +220,16 @@ export default function WorkSummaryReportPage() {
 
           <div>
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-              پرسنل
+              پرسنل (مورد ۸: انتخاب پرسنل خاص)
             </label>
             <select
               value={selectedPersonnel}
               onChange={(e) => setSelectedPersonnel(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-purple-600"
             >
               <option value="همه">همه پرسنل</option>
               {personnelList.map((p) => (
-                <option key={p.id} value={p.id}>{p.firstName} {p.lastName}</option>
+                <option key={p.id} value={p.id}>{p.firstName} {p.lastName} ({p.personnelCode})</option>
               ))}
             </select>
           </div>
@@ -162,57 +242,63 @@ export default function WorkSummaryReportPage() {
             className="px-8 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-bold text-xs shadow-md shadow-purple-600/20 active:scale-95 transition-all flex items-center gap-2"
           >
             <Search className="w-4 h-4" />
-            <span>مشاهده گزارش</span>
+            <span>مشاهده گزارش کارکرد</span>
           </button>
         </div>
       </div>
 
-      {/* Table (ستون‌های دقیق درخواستی: نام | حضور در شیفت | جمع غیبت و کسری کار | اضافه کاری | ماموریت | مرخصی استحقاقی | مرخصی استعلاجی | مرخصی بدون حقوق | مازاد حضور | روز کارکرد | جزییات) */}
+      {/* Table (ستون‌ها به طور داینامیک بر اساس انتخابگر چرخ‌دنده نمایش داده می‌شوند) */}
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-right whitespace-nowrap">
             <thead>
-              <tr className="border-b border-slate-100 dark:border-slate-800 text-slate-500 dark:text-slate-400 bg-slate-50/60 dark:bg-slate-800/40">
-                <th className="py-3.5 px-3 font-bold">نام</th>
-                <th className="py-3.5 px-3 font-bold">حضور در شیفت</th>
-                <th className="py-3.5 px-3 font-bold">جمع غیبت و کسری کار</th>
-                <th className="py-3.5 px-3 font-bold">اضافه کاری</th>
-                <th className="py-3.5 px-3 font-bold">ماموریت</th>
-                <th className="py-3.5 px-3 font-bold">مرخصی استحقاقی</th>
-                <th className="py-3.5 px-3 font-bold">مرخصی استعلاجی</th>
-                <th className="py-3.5 px-3 font-bold">مرخصی بدون حقوق</th>
-                <th className="py-3.5 px-3 font-bold">مازاد حضور</th>
-                <th className="py-3.5 px-3 font-bold text-center">روز کارکرد</th>
-                <th className="py-3.5 px-3 font-bold text-center">جزییات</th>
+              <tr className="border-b border-slate-100 dark:border-slate-800 text-slate-600 dark:text-slate-300 bg-slate-50/70 dark:bg-slate-800/40">
+                <th className="py-3.5 px-4 font-bold">نام</th>
+                {enabledColumns.map(col => (
+                  <th key={col.id} className="py-3.5 px-3 font-bold text-center">
+                    {col.label}
+                  </th>
+                ))}
+                <th className="py-3.5 px-4 font-bold text-center">جزییات تردد</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-mono">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-bold">
               {records.length === 0 ? (
                 <tr>
-                  <td colSpan={11} className="py-12 text-center text-slate-400 font-sans">
+                  <td colSpan={enabledColumns.length + 2} className="py-12 text-center text-slate-400 font-normal">
                     داده‌ای برای نمایش در این بازه زمانی وجود ندارد (هیچ پرسنل یا ترددی ثبت نشده است).
                   </td>
                 </tr>
               ) : (
                 records.map((r, idx) => (
                   <tr key={idx} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
-                    <td className="py-3.5 px-3 font-sans font-bold text-slate-900 dark:text-white">{r.name}</td>
-                    <td className="py-3.5 px-3 text-purple-700 dark:text-purple-300 font-bold">{r.shiftPresence}</td>
-                    <td className="py-3.5 px-3 text-rose-600 font-bold">{r.absenceAndShortage}</td>
-                    <td className="py-3.5 px-3 text-emerald-600 font-bold">{r.overtime}</td>
-                    <td className="py-3.5 px-3 text-blue-600">{r.mission}</td>
-                    <td className="py-3.5 px-3 text-amber-600">{r.estehgaghiLeave}</td>
-                    <td className="py-3.5 px-3 text-slate-500">{r.estelajiLeave}</td>
-                    <td className="py-3.5 px-3 text-slate-500">{r.unpaidLeave}</td>
-                    <td className="py-3.5 px-3 text-indigo-600">{r.extraPresence}</td>
-                    <td className="py-3.5 px-3 text-center font-bold text-slate-800 dark:text-slate-200">{r.workingDays} روز</td>
-                    <td className="py-3.5 px-3 text-center font-sans">
+                    <td className="py-3.5 px-4 font-bold text-slate-900 dark:text-white">{r.name}</td>
+                    
+                    {enabledColumns.map(col => {
+                      const val = (r as any)[col.id];
+                      let colorClass = 'text-slate-700 dark:text-slate-200';
+                      if (col.id === 'shiftPresence') colorClass = 'text-purple-700 dark:text-purple-300 font-black';
+                      if (col.id === 'overtime') colorClass = 'text-emerald-600 font-black';
+                      if (col.id === 'absenceAndShortage' || col.id === 'absence') colorClass = 'text-rose-600 font-black';
+                      if (col.id === 'mission') colorClass = 'text-blue-600';
+                      if (col.id === 'workingDays') colorClass = 'text-slate-900 dark:text-white font-black';
+
+                      return (
+                        <td key={col.id} className={`py-3.5 px-3 text-center ${colorClass}`}>
+                          {col.id === 'workingDays' ? `${val} روز` : val}
+                        </td>
+                      );
+                    })}
+
+                    {/* دکمه جزییات تردد (مورد ۱۰: هدایت به گزارش تردد پرسنل) */}
+                    <td className="py-3.5 px-4 text-center">
                       <button
-                        onClick={() => setModalDetails(r)}
-                        className="p-1.5 text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950 rounded-lg transition-colors"
-                        title="مشاهده جزئیات کامل"
+                        onClick={() => handleDetailsClick(r)}
+                        className="inline-flex items-center gap-1 px-3 py-1 bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/60 dark:hover:bg-purple-900/60 text-purple-700 dark:text-purple-300 rounded-lg text-[11px] font-bold transition-colors"
+                        title="مشاهده لاگ‌های دقیق تردد این پرسنل"
                       >
-                        <Eye className="w-4 h-4" />
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        <span>جزییات تردد</span>
                       </button>
                     </td>
                   </tr>
@@ -223,28 +309,63 @@ export default function WorkSummaryReportPage() {
         </div>
       </div>
 
-      {/* Details Modal */}
-      {modalDetails && (
+      {/* Modal انتخاب ستون های گزارش (دقیقاً مطابق تصویر ۲ ارسالی کاربر) */}
+      {columnModalOpen && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-800 rounded-3xl p-6 max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-700 animate-in zoom-in-95">
+          <div className="bg-white dark:bg-slate-800 rounded-3xl p-6 max-w-lg w-full shadow-2xl border border-slate-200 dark:border-slate-700 animate-in zoom-in-95 text-right" dir="rtl">
+            
+            {/* Modal Header */}
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700 mb-4">
-              <span className="font-bold text-sm text-slate-900 dark:text-white">ریز کارکرد: {modalDetails.name}</span>
-              <button onClick={() => setModalDetails(null)} className="text-slate-400">✕</button>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                انتخاب ستون های گزارش
+              </h3>
+              <button
+                onClick={() => setColumnModalOpen(false)}
+                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
-            <div className="space-y-2 text-xs">
-              <div className="flex justify-between p-2 rounded bg-slate-50 dark:bg-slate-750">
-                <span>حضور در شیفت:</span>
-                <span className="font-mono font-bold text-purple-600">{modalDetails.shiftPresence}</span>
-              </div>
-              <div className="flex justify-between p-2 rounded bg-slate-50 dark:bg-slate-750">
-                <span>اضافه کاری محاسبه شده:</span>
-                <span className="font-mono font-bold text-emerald-600">{modalDetails.overtime}</span>
-              </div>
-              <div className="flex justify-between p-2 rounded bg-slate-50 dark:bg-slate-750">
-                <span>غیبت و کسری کار:</span>
-                <span className="font-mono font-bold text-rose-600">{modalDetails.absenceAndShortage}</span>
-              </div>
+
+            {/* List of Columns with Switches (مطابق تصویر ۲) */}
+            <div className="space-y-2 max-h-[60vh] overflow-y-auto pl-1 pr-1">
+              {columns.map((col) => (
+                <div
+                  key={col.id}
+                  onClick={() => toggleColumn(col.id)}
+                  className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-750/50 hover:bg-purple-50/50 dark:hover:bg-slate-700 border border-slate-100 dark:border-slate-700 cursor-pointer transition-all"
+                >
+                  {/* Purple Switch Toggle */}
+                  <div className="relative inline-flex items-center cursor-pointer">
+                    <div className={`w-11 h-6 rounded-full transition-colors ${col.enabled ? 'bg-[#7e22ce]' : 'bg-slate-300 dark:bg-slate-600'}`}>
+                      <div className={`w-5 h-5 rounded-full bg-white shadow-md transform transition-transform duration-200 mt-0.5 mr-0.5 ${col.enabled ? '-translate-x-5' : 'translate-x-0'}`} />
+                    </div>
+                  </div>
+
+                  {/* Label & Number */}
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                      {col.label}
+                    </span>
+                    <span className="text-xs text-slate-400 font-bold font-mono">
+                      .{col.order}
+                    </span>
+                    <GripVertical className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600" />
+                  </div>
+                </div>
+              ))}
             </div>
+
+            {/* Bottom Button (مطابق تصویر ۲: تایید با رنگ بنفش) */}
+            <div className="pt-4 mt-2 border-t border-slate-100 dark:border-slate-700 flex justify-end">
+              <button
+                onClick={() => setColumnModalOpen(false)}
+                className="w-full sm:w-auto px-8 py-2.5 bg-[#7e22ce] hover:bg-purple-800 text-white rounded-xl font-bold text-xs shadow-md shadow-purple-600/30 active:scale-95 transition-all"
+              >
+                تایید
+              </button>
+            </div>
+
           </div>
         </div>
       )}

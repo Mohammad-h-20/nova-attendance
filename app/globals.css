@@ -16,11 +16,27 @@ body {
   overflow-x: hidden;
   background-color: #f8fafc;
   color: #1e293b;
+  font-feature-settings: "ss01" 1;
+  -webkit-font-feature-settings: "ss01" 1;
+  -moz-font-feature-settings: "ss01" 1;
+}
+
+input, textarea, select, button, table {
+  font-family: inherit;
+  font-feature-settings: "ss01" 1;
+  -webkit-font-feature-settings: "ss01" 1;
+  -moz-font-feature-settings: "ss01" 1;
+}
+
+.font-latin, input[type="password"], input[type="email"], .code-font {
+  font-feature-settings: normal !important;
+  -webkit-font-feature-settings: normal !important;
+  -moz-font-feature-settings: normal !important;
 }
 
 .dark body {
-  background-color: #0f172a;
-  color: #f1f5f9;
+  background-color: #0b1120;
+  color: #f8fafc;
 }
 
 /* Custom Scrollbar */

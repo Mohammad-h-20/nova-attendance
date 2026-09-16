@@ -41,10 +41,15 @@ export async function POST(req: Request) {
       type: body.type || 'مرخصی استحقاقی',
       status: 'در دست بررسی',
       startDate: body.startDate || '1405-06-20',
-      endDate: body.endDate || '1405-06-21',
+      endDate: body.endDate || body.startDate || '1405-06-20',
       startTime: body.startTime,
       endTime: body.endTime,
-      reason: body.reason || 'امور شخصی'
+      reason: body.reason || 'امور شخصی',
+      trafficType: body.trafficType,
+      workplaceId: body.workplaceId,
+      workplaceName: body.workplaceName,
+      destination: body.destination,
+      replacementName: body.replacementName
     });
 
     return NextResponse.json({ success: true, data: created });

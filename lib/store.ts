@@ -193,6 +193,25 @@ export const dataStore = {
     if (!item) return null;
     item.status = status;
     item.reviewedBy = 'مدیریت منابع انسانی';
+
+    // When manual traffic request is approved, insert into attendance logs
+    if (status === 'تایید شده' && (item.type === 'تردد دستی' || item.trafficType)) {
+      state.attendanceLogs.unshift({
+        id: `log-man-${Date.now()}`,
+        personnelId: item.personnelId,
+        personnelName: item.personnelName,
+        personnelCode: item.personnelCode,
+        date: item.startDate,
+        time: item.startTime || '08:00',
+        type: item.trafficType || 'CHECK_IN',
+        method: 'MANUAL',
+        workplaceId: item.workplaceId,
+        workplaceName: item.workplaceName || 'دفتر مرکزی',
+        status: 'ON_TIME',
+        details: `ثبت تردد دستی تایید شده: ${item.reason || 'ثبت فراموش شده'}`
+      });
+    }
+
     saveState(state);
     return item;
   },

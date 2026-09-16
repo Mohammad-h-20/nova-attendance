@@ -155,6 +155,9 @@ export interface RequestItem {
   reviewComment?: string;
   destination?: string; // برای ماموریت
   replacementName?: string; // برای مرخصی جانشین
+  trafficType?: 'CHECK_IN' | 'CHECK_OUT';
+  workplaceId?: string;
+  workplaceName?: string;
 }
 
 export interface Holiday {

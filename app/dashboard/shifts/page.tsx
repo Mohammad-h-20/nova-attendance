@@ -81,6 +81,60 @@ function Time24Selector({
   );
 }
 
+// سلکتور زمان فشرده داخل سلول‌های جدول شیفت هفتگی (دقیقاً مطابق تصویر ۱)
+function CellTimeInput({
+  value,
+  onChange,
+  disabled
+}: {
+  value: string;
+  onChange: (val: string) => void;
+  disabled?: boolean;
+}) {
+  const parts = (value || '08:00').split(':');
+  const h = parts[0] ? parts[0].padStart(2, '0') : '08';
+  const m = parts[1] ? parts[1].padStart(2, '0') : '00';
+
+  return (
+    <div
+      className={`relative flex items-center justify-between px-2.5 py-1.5 rounded-xl border transition-all ${
+        disabled
+          ? 'bg-slate-100 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 opacity-40 cursor-not-allowed'
+          : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-600 hover:border-purple-400 focus-within:ring-2 focus-within:ring-purple-600 shadow-sm'
+      }`}
+    >
+      <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0 ml-1.5" />
+      <div className="flex items-center gap-1 font-mono text-xs font-bold" dir="ltr">
+        <select
+          disabled={disabled}
+          value={h}
+          onChange={(e) => onChange(`${e.target.value.padStart(2, '0')}:${m}`)}
+          className="bg-transparent text-purple-700 dark:text-purple-300 focus:outline-none cursor-pointer p-0 text-center font-bold"
+        >
+          {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map((hour) => (
+            <option key={hour} value={hour} className="dark:bg-slate-800 text-slate-900 dark:text-white">
+              {hour}
+            </option>
+          ))}
+        </select>
+        <span className="text-slate-400">:</span>
+        <select
+          disabled={disabled}
+          value={m}
+          onChange={(e) => onChange(`${h}:${e.target.value.padStart(2, '0')}`)}
+          className="bg-transparent text-purple-700 dark:text-purple-300 focus:outline-none cursor-pointer p-0 text-center font-bold"
+        >
+          {['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55'].map((min) => (
+            <option key={min} value={min} className="dark:bg-slate-800 text-slate-900 dark:text-white">
+              {min}
+            </option>
+          ))}
+        </select>
+      </div>
+    </div>
+  );
+}
+
 function ShiftsContent() {
   const searchParams = useSearchParams();
   const [shifts, setShifts] = useState<Shift[]>([]);
@@ -95,6 +149,22 @@ function ShiftsContent() {
 
   // Form fields
   const [shiftName, setShiftName] = useState('');
+  const [shiftYear, setShiftYear] = useState('۱۴۰۵');
+  const [dailyOvertimeLimitMinutes, setDailyOvertimeLimitMinutes] = useState(120);
+  const [seasonalMode, setSeasonalMode] = useState<'ALL' | 'H1' | 'H2' | 'CUSTOM'>('ALL');
+  const [seasonalFromMonth, setSeasonalFromMonth] = useState('فروردین');
+  const [seasonalToMonth, setSeasonalToMonth] = useState('شهریور');
+
+  const [weeklySchedule, setWeeklySchedule] = useState([
+    { day: 'شنبه', active: true, startTime: '08:00', endTime: '16:30', hasSecond: false, secondStartTime: '17:00', secondEndTime: '20:30' },
+    { day: 'یکشنبه', active: true, startTime: '08:00', endTime: '16:30', hasSecond: false, secondStartTime: '17:00', secondEndTime: '20:30' },
+    { day: 'دوشنبه', active: true, startTime: '08:00', endTime: '16:30', hasSecond: false, secondStartTime: '17:00', secondEndTime: '20:30' },
+    { day: 'سه شنبه', active: true, startTime: '08:00', endTime: '16:30', hasSecond: false, secondStartTime: '17:00', secondEndTime: '20:30' },
+    { day: 'چهارشنبه', active: true, startTime: '08:00', endTime: '16:30', hasSecond: false, secondStartTime: '17:00', secondEndTime: '20:30' },
+    { day: 'پنج‌شنبه', active: true, startTime: '08:00', endTime: '13:00', hasSecond: false, secondStartTime: '14:00', secondEndTime: '17:00' },
+    { day: 'جمعه', active: false, startTime: '08:00', endTime: '16:30', hasSecond: false, secondStartTime: '17:00', secondEndTime: '20:30' },
+  ]);
+
   const [selectedDays, setSelectedDays] = useState<string[]>(['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه']);
   const [startTime, setStartTime] = useState('08:00');
   const [endTime, setEndTime] = useState('16:30');
@@ -113,7 +183,7 @@ function ShiftsContent() {
   const [floatingMinutes, setFloatingMinutes] = useState(15);
   const [customDays, setCustomDays] = useState<number[]>([1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 15, 16, 17, 18, 19]);
 
-  // Advanced Shift Settings (تصویر ۴)
+  // Advanced Shift Settings (تصویر ۴ و تصویر ۱)
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [overtimeStartMinutes, setOvertimeStartMinutes] = useState(0);
   const [overtimeMidMinutes, setOvertimeMidMinutes] = useState(0);
@@ -123,6 +193,7 @@ function ShiftsContent() {
   const [floatingPreShiftMinutes, setFloatingPreShiftMinutes] = useState(15);
 
   const daysOfWeek = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه'];
+  const allMonths = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
 
   const fetchShifts = async () => {
     setLoading(true);
@@ -192,6 +263,8 @@ function ShiftsContent() {
       return;
     }
 
+    const activeDays = weeklySchedule.filter(w => w.active).map(w => w.day);
+
     try {
       const res = await fetch('/api/shifts', {
         method: 'POST',
@@ -199,21 +272,29 @@ function ShiftsContent() {
         body: JSON.stringify({
           name: shiftName,
           type: shiftType,
-          daysOfWeek: selectedDays,
-          startTime,
-          endTime,
-          hasSecondPeriod,
-          secondStartTime: hasSecondPeriod ? secondStartTime : undefined,
-          secondEndTime: hasSecondPeriod ? secondEndTime : undefined,
+          daysOfWeek: shiftType === 'SIMPLE' ? activeDays : selectedDays,
+          startTime: weeklySchedule[0]?.startTime || startTime,
+          endTime: weeklySchedule[0]?.endTime || endTime,
+          hasSecondPeriod: weeklySchedule.some(w => w.hasSecond),
+          secondStartTime: weeklySchedule.find(w => w.hasSecond)?.secondStartTime || secondStartTime,
+          secondEndTime: weeklySchedule.find(w => w.hasSecond)?.secondEndTime || secondEndTime,
           hasThirdPeriod,
           thirdStartTime: hasThirdPeriod ? thirdStartTime : undefined,
           thirdEndTime: hasThirdPeriod ? thirdEndTime : undefined,
           breakMinutes,
           floatingMinutes,
-          calendarConfigJson: shiftType === 'CUSTOM' ? JSON.stringify({ customDays }) : undefined,
+          calendarConfigJson: JSON.stringify({
+            shiftYear,
+            seasonalMode,
+            seasonalFromMonth,
+            seasonalToMonth,
+            dailyOvertimeLimitMinutes,
+            weeklySchedule,
+            customDays: shiftType === 'CUSTOM' ? customDays : undefined
+          }),
           overtimeStartMinutes,
           overtimeMidMinutes,
-          overtimeEndMinutes,
+          overtimeEndMinutes: dailyOvertimeLimitMinutes || overtimeEndMinutes,
           allowedDelayMinutes,
           allowedEarlyLeaveMinutes,
           floatingPreShiftMinutes
@@ -387,8 +468,8 @@ function ShiftsContent() {
 
       {/* Modal for Adding Shift */}
       {modalOpen && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-800 rounded-3xl p-6 md:p-8 max-w-2xl w-full shadow-2xl border border-slate-200 dark:border-slate-700 animate-in zoom-in-95 max-h-[90vh] overflow-y-auto" dir="rtl">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5">
+          <div className="bg-white dark:bg-slate-800 rounded-3xl p-5 sm:p-8 max-w-5xl w-full shadow-2xl border border-slate-200 dark:border-slate-700 animate-in zoom-in-95 max-h-[92vh] overflow-y-auto" dir="rtl">
             
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-700 mb-6">
@@ -476,127 +557,354 @@ function ShiftsContent() {
               </div>
             )}
 
-            {/* Step 2: جزئیات شیفت و تنظیمات پیشرفته با فرمت ۲۴ ساعته واقعی (00 تا 23) */}
+            {/* Step 2: جزئیات شیفت و تنظیمات پیشرفته (مطابق دقیق تصویر ۱ ارسالی کاربر) */}
             {modalStep === 2 && (
-              <form onSubmit={handleSaveShift} className="space-y-5">
+              <form onSubmit={handleSaveShift} className="space-y-6">
                 
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                    نام شیفت <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={shiftName}
-                    onChange={(e) => setShiftName(e.target.value)}
-                    placeholder="مثال: شیفت اداری دفتر مرکزی، شیفت انبار..."
-                    required
-                    className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600"
-                  />
+                {/* ردیف بالایی: نام شیفت، سال شیفت، زمان شناوری، سقف اضافه کاری روزانه (مطابق تصویر ۱) */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end bg-slate-50/60 dark:bg-slate-750/30 p-4 rounded-2xl border border-slate-100 dark:border-slate-700">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                      نام شیفت <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={shiftName}
+                      onChange={(e) => setShiftName(e.target.value)}
+                      placeholder="مثال: شیفت اداری مرکزی"
+                      required
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600 shadow-sm"
+                    />
+                  </div>
+
+                  {/* سال شیفت (تصویر ۱ - ستون راست) */}
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                      سال شیفت
+                    </label>
+                    <select
+                      value={shiftYear}
+                      onChange={(e) => setShiftYear(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600 shadow-sm text-center"
+                    >
+                      <option value="۱۴۰۴">۱۴۰۴</option>
+                      <option value="۱۴۰۵">۱۴۰۵</option>
+                      <option value="۱۴۰۶">۱۴۰۶</option>
+                      <option value="۱۴۰۷">۱۴۰۷</option>
+                    </select>
+                  </div>
+
+                  {/* زمان شناوری (تصویر ۱ - ستون وسط) */}
+                  <div>
+                    <div className="flex items-center gap-1 mb-1.5">
+                      <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                        زمان شناوری
+                      </label>
+                      <span className="text-[11px] text-slate-400 cursor-help" title="میزان انعطاف در ساعت ورود و خروج">
+                        ❓
+                      </span>
+                    </div>
+                    <div className="relative">
+                      <input
+                        type="number"
+                        value={floatingMinutes}
+                        onChange={(e) => setFloatingMinutes(Number(e.target.value))}
+                        className="w-full pl-12 pr-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600 shadow-sm text-center"
+                      />
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 font-bold pointer-events-none">
+                        دقیقه
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* سقف اضافه کاری روزانه (تصویر ۱ - ستون چپ) */}
+                  <div>
+                    <div className="flex items-center gap-1 mb-1.5">
+                      <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                        سقف اضافه کاری روزانه
+                      </label>
+                      <span className="text-[11px] text-slate-400 cursor-help" title="حداکثر دقیقه مجاز اضافه کاری در طول روز">
+                        ❓
+                      </span>
+                    </div>
+                    <div className="relative">
+                      <input
+                        type="number"
+                        value={dailyOvertimeLimitMinutes}
+                        onChange={(e) => setDailyOvertimeLimitMinutes(Number(e.target.value))}
+                        className="w-full pl-12 pr-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600 shadow-sm text-center"
+                      />
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 font-bold pointer-events-none">
+                        دقیقه
+                      </span>
+                    </div>
+                  </div>
                 </div>
 
-                {shiftType === 'SIMPLE' ? (
-                  <>
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
-                        روزهای هفته فعال
-                      </label>
-                      <div className="flex flex-wrap gap-2">
-                        {daysOfWeek.map((day) => {
-                          const active = selectedDays.includes(day);
-                          return (
-                            <button
-                              key={day}
-                              type="button"
-                              onClick={() => toggleDay(day)}
-                              className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
-                                active
-                                  ? 'bg-purple-700 text-white border-purple-700 shadow-sm'
-                                  : 'bg-slate-50 dark:bg-slate-700 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-600'
-                              }`}
-                            >
-                              {day}
-                            </button>
-                          );
-                        })}
+                {/* دکمه بازشونده تنظیمات پیشرفته (مطابق تصویر ۱: + تنظیمات پیشرفته) */}
+                <div className="pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setShowAdvanced(!showAdvanced)}
+                    className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 flex items-center gap-1.5 transition-colors"
+                  >
+                    <Plus className="w-4 h-4 rounded-full bg-blue-100 dark:bg-blue-900/60 p-0.5" />
+                    <span>تنظیمات پیشرفته {showAdvanced ? '(بستن)' : ''}</span>
+                  </button>
+
+                  {showAdvanced && (
+                    <div className="mt-3 p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-4 animate-in fade-in">
+                      {/* بازه فصلی شیفت (مورد ۳ درخواست کاربر: مشخص کردن از چه ماه تا چه ماهی) */}
+                      <div>
+                        <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-2">
+                          دوره و فصول اعمال شیفت کاری (شیفت‌های فصلی یا ۶ ماهه)
+                        </label>
+                        <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+                          <button
+                            type="button"
+                            onClick={() => setSeasonalMode('ALL')}
+                            className={`p-2.5 rounded-xl font-bold border transition-all text-center ${
+                              seasonalMode === 'ALL'
+                                ? 'bg-purple-700 text-white border-purple-700 shadow-sm'
+                                : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                            }`}
+                          >
+                            تمام طول سال (۱۲ ماه)
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSeasonalMode('H1');
+                              setSeasonalFromMonth('فروردین');
+                              setSeasonalToMonth('شهریور');
+                            }}
+                            className={`p-2.5 rounded-xl font-bold border transition-all text-center ${
+                              seasonalMode === 'H1'
+                                ? 'bg-purple-700 text-white border-purple-700 shadow-sm'
+                                : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                            }`}
+                          >
+                            ۶ ماه اول (بهار و تابستان)
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSeasonalMode('H2');
+                              setSeasonalFromMonth('مهر');
+                              setSeasonalToMonth('اسفند');
+                            }}
+                            className={`p-2.5 rounded-xl font-bold border transition-all text-center ${
+                              seasonalMode === 'H2'
+                                ? 'bg-purple-700 text-white border-purple-700 shadow-sm'
+                                : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                            }`}
+                          >
+                            ۶ ماه دوم (پاییز و زمستان)
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setSeasonalMode('CUSTOM')}
+                            className={`p-2.5 rounded-xl font-bold border transition-all text-center ${
+                              seasonalMode === 'CUSTOM'
+                                ? 'bg-purple-700 text-white border-purple-700 shadow-sm'
+                                : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                            }`}
+                          >
+                            بازه دلخواه ماه‌ها
+                          </button>
+                        </div>
+
+                        {seasonalMode === 'CUSTOM' && (
+                          <div className="grid grid-cols-2 gap-3 mt-3 p-3 bg-white dark:bg-slate-850 rounded-xl border border-slate-200 dark:border-slate-700">
+                            <div>
+                              <span className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1">از ماه:</span>
+                              <select
+                                value={seasonalFromMonth}
+                                onChange={(e) => setSeasonalFromMonth(e.target.value)}
+                                className="w-full p-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-xs font-bold border"
+                              >
+                                {allMonths.map(m => <option key={m} value={m}>{m}</option>)}
+                              </select>
+                            </div>
+                            <div>
+                              <span className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1">تا ماه:</span>
+                              <select
+                                value={seasonalToMonth}
+                                onChange={(e) => setSeasonalToMonth(e.target.value)}
+                                className="w-full p-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-xs font-bold border"
+                              >
+                                {allMonths.map(m => <option key={m} value={m}>{m}</option>)}
+                              </select>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* سایر تنظیمات تلرانس و ناهار */}
+                      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-200 dark:border-slate-700">
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                            زمان ناهار / استراحت (دقیقه)
+                          </label>
+                          <input
+                            type="number"
+                            value={breakMinutes}
+                            onChange={(e) => setBreakMinutes(Number(e.target.value))}
+                            className="w-full p-2 bg-white dark:bg-slate-800 rounded-xl border text-xs text-center font-bold"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                            تاخیر مجاز ورود (دقیقه)
+                          </label>
+                          <input
+                            type="number"
+                            value={allowedDelayMinutes}
+                            onChange={(e) => setAllowedDelayMinutes(Number(e.target.value))}
+                            className="w-full p-2 bg-white dark:bg-slate-800 rounded-xl border text-xs text-center font-bold"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                            تعجیل مجاز خروج (دقیقه)
+                          </label>
+                          <input
+                            type="number"
+                            value={allowedEarlyLeaveMinutes}
+                            onChange={(e) => setAllowedEarlyLeaveMinutes(Number(e.target.value))}
+                            className="w-full p-2 bg-white dark:bg-slate-800 rounded-xl border text-xs text-center font-bold"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                            شناوری قبل شیفت (دقیقه)
+                          </label>
+                          <input
+                            type="number"
+                            value={floatingPreShiftMinutes}
+                            onChange={(e) => setFloatingPreShiftMinutes(Number(e.target.value))}
+                            className="w-full p-2 bg-white dark:bg-slate-800 rounded-xl border text-xs text-center font-bold"
+                          />
+                        </div>
                       </div>
                     </div>
+                  )}
+                </div>
 
-                    {/* پارت اول با سلکتور ۲۴ ساعته */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <Time24Selector
-                        label="زمان شروع پارت اول (ساعت ۰۰ تا ۲۳)"
-                        value={startTime}
-                        onChange={setStartTime}
-                      />
-                      <Time24Selector
-                        label="زمان پایان پارت اول (ساعت ۰۰ تا ۲۳)"
-                        value={endTime}
-                        onChange={setEndTime}
-                      />
+                {/* جدول شیفت ساده (شنبه تا جمعه) مطابق تصویر ۱ ارسالی */}
+                {shiftType === 'SIMPLE' ? (
+                  <div className="rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-sm">
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-xs text-center whitespace-nowrap">
+                        <thead className="bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 font-bold border-b border-slate-200 dark:border-slate-700">
+                          <tr>
+                            <th className="py-3 px-3 text-right">
+                              <span className="sr-only">انتخاب همه</span>
+                            </th>
+                            <th className="py-3 px-4 text-right">روز کاری</th>
+                            <th className="py-3 px-3 min-w-[120px]">زمان شروع</th>
+                            <th className="py-3 px-3 min-w-[120px]">زمان پایان</th>
+                            <th className="py-3 px-3">قسمت دوم روز</th>
+                            <th className="py-3 px-3 min-w-[120px]">زمان شروع</th>
+                            <th className="py-3 px-3 min-w-[120px]">زمان پایان</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100 dark:divide-slate-700/60 bg-white dark:bg-slate-850">
+                          {weeklySchedule.map((row, idx) => (
+                            <tr key={row.day} className={`hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors ${!row.active ? 'opacity-40 bg-slate-50/40 dark:bg-slate-900/30' : ''}`}>
+                              {/* تیک فعال/غیرفعال بودن روز */}
+                              <td className="py-3 px-3 text-right">
+                                <input
+                                  type="checkbox"
+                                  checked={row.active}
+                                  onChange={(e) => {
+                                    const updated = [...weeklySchedule];
+                                    updated[idx].active = e.target.checked;
+                                    setWeeklySchedule(updated);
+                                  }}
+                                  className="w-4 h-4 rounded text-purple-600 focus:ring-purple-500 cursor-pointer"
+                                />
+                              </td>
+
+                              {/* نام روز کاری */}
+                              <td className="py-3 px-4 font-bold text-slate-800 dark:text-slate-200 text-right">
+                                {row.day}
+                              </td>
+
+                              {/* زمان شروع پارت اول */}
+                              <td className="py-3 px-3">
+                                <CellTimeInput
+                                  disabled={!row.active}
+                                  value={row.startTime}
+                                  onChange={(v) => {
+                                    const updated = [...weeklySchedule];
+                                    updated[idx].startTime = v;
+                                    setWeeklySchedule(updated);
+                                  }}
+                                />
+                              </td>
+
+                              {/* زمان پایان پارت اول */}
+                              <td className="py-3 px-3">
+                                <CellTimeInput
+                                  disabled={!row.active}
+                                  value={row.endTime}
+                                  onChange={(v) => {
+                                    const updated = [...weeklySchedule];
+                                    updated[idx].endTime = v;
+                                    setWeeklySchedule(updated);
+                                  }}
+                                />
+                              </td>
+
+                              {/* چک‌باکس قسمت دوم روز */}
+                              <td className="py-3 px-3">
+                                <input
+                                  type="checkbox"
+                                  disabled={!row.active}
+                                  checked={row.hasSecond}
+                                  onChange={(e) => {
+                                    const updated = [...weeklySchedule];
+                                    updated[idx].hasSecond = e.target.checked;
+                                    setWeeklySchedule(updated);
+                                  }}
+                                  className="w-4 h-4 rounded text-purple-600 focus:ring-purple-500 cursor-pointer disabled:opacity-40"
+                                />
+                              </td>
+
+                              {/* زمان شروع قسمت دوم */}
+                              <td className="py-3 px-3">
+                                <CellTimeInput
+                                  disabled={!row.active || !row.hasSecond}
+                                  value={row.secondStartTime}
+                                  onChange={(v) => {
+                                    const updated = [...weeklySchedule];
+                                    updated[idx].secondStartTime = v;
+                                    setWeeklySchedule(updated);
+                                  }}
+                                />
+                              </td>
+
+                              {/* زمان پایان قسمت دوم */}
+                              <td className="py-3 px-3">
+                                <CellTimeInput
+                                  disabled={!row.active || !row.hasSecond}
+                                  value={row.secondEndTime}
+                                  onChange={(v) => {
+                                    const updated = [...weeklySchedule];
+                                    updated[idx].secondEndTime = v;
+                                    setWeeklySchedule(updated);
+                                  }}
+                                />
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
                     </div>
-
-                    {/* پارت دوم با سلکتور ۲۴ ساعته */}
-                    <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-700/40 border border-slate-200 dark:border-slate-600 space-y-3">
-                      <label className="flex items-center gap-2 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={hasSecondPeriod}
-                          onChange={(e) => setHasSecondPeriod(e.target.checked)}
-                          className="w-4 h-4 rounded text-purple-600"
-                        />
-                        <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                          فعال‌سازی بازه دوم کاری (شیفت دوتکه یا شیفت عصرگاهی)
-                        </span>
-                      </label>
-
-                      {hasSecondPeriod && (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                          <Time24Selector
-                            label="زمان شروع پارت دوم (ساعت ۰۰ تا ۲۳)"
-                            value={secondStartTime}
-                            onChange={setSecondStartTime}
-                          />
-                          <Time24Selector
-                            label="زمان پایان پارت دوم (ساعت ۰۰ تا ۲۳)"
-                            value={secondEndTime}
-                            onChange={setSecondEndTime}
-                          />
-                        </div>
-                      )}
-                    </div>
-
-                    {/* پارت سوم (شیفت شب) با سلکتور ۲۴ ساعته */}
-                    <div className="p-3.5 rounded-2xl bg-indigo-50/50 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-900/50 space-y-3">
-                      <label className="flex items-center gap-2 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={hasThirdPeriod}
-                          onChange={(e) => setHasThirdPeriod(e.target.checked)}
-                          className="w-4 h-4 rounded text-indigo-600"
-                        />
-                        <span className="text-xs font-bold text-indigo-900 dark:text-indigo-200 flex items-center gap-1.5">
-                          <Moon className="w-3.5 h-3.5 text-indigo-600" />
-                          فعال‌سازی بازه سوم (شیفت شب / اضافه کار شبانه)
-                        </span>
-                      </label>
-
-                      {hasThirdPeriod && (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                          <Time24Selector
-                            label="شروع شیفت شب (ساعت ۰۰ تا ۲۳)"
-                            value={thirdStartTime}
-                            onChange={setThirdStartTime}
-                          />
-                          <Time24Selector
-                            label="پایان شیفت شب (صبح روز بعد)"
-                            value={thirdEndTime}
-                            onChange={setThirdEndTime}
-                          />
-                        </div>
-                      )}
-                    </div>
-                  </>
+                  </div>
                 ) : (
+                  /* شیفت تقویمی سفارشی */
                   <div className="space-y-4">
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
                       تقویم انتخاب روزهای کاری ماه (شهریور ۱۴۰۵)
@@ -635,136 +943,20 @@ function ShiftsContent() {
                   </div>
                 )}
 
-                {/* استراحت و شناوری */}
-                <div className="grid grid-cols-2 gap-4 pt-1">
-                  <div>
-                    <label className="block text-xs text-slate-600 dark:text-slate-400 mb-1">
-                      شناوری پیش‌فرض (دقیقه):
-                    </label>
-                    <input
-                      type="number"
-                      value={floatingMinutes}
-                      onChange={(e) => setFloatingMinutes(Number(e.target.value))}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-700 border text-xs font-mono text-center"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs text-slate-600 dark:text-slate-400 mb-1">
-                      زمان ناهار / استراحت (دقیقه):
-                    </label>
-                    <input
-                      type="number"
-                      value={breakMinutes}
-                      onChange={(e) => setBreakMinutes(Number(e.target.value))}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-700 border text-xs font-mono text-center"
-                    />
-                  </div>
-                </div>
-
-                {/* Advanced Shift Settings Accordion (مطابق دقیق تصویر ۴) */}
-                <div className="border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden">
-                  <button
-                    type="button"
-                    onClick={() => setShowAdvanced(!showAdvanced)}
-                    className="w-full p-3.5 bg-slate-50 dark:bg-slate-700/50 flex items-center justify-between text-xs font-bold text-slate-800 dark:text-white hover:bg-slate-100 transition"
-                  >
-                    <div className="flex items-center gap-2">
-                      <Sliders className="w-4 h-4 text-purple-600" />
-                      <span>تنظیمات پیشرفته شیفت (مطابق قوانین وزارت کار و اضافه کار)</span>
-                    </div>
-                    {showAdvanced ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                  </button>
-
-                  {showAdvanced && (
-                    <div className="p-4 bg-white dark:bg-slate-800 space-y-3.5 animate-in fade-in">
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div>
-                          <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
-                            اضافه کار ابتدای شیفت (دقیقه)
-                          </label>
-                          <input
-                            type="number"
-                            value={overtimeStartMinutes}
-                            onChange={(e) => setOvertimeStartMinutes(Number(e.target.value))}
-                            className="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-700 border text-xs font-mono text-center"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
-                            اضافه کار میانه شیفت (دقیقه)
-                          </label>
-                          <input
-                            type="number"
-                            value={overtimeMidMinutes}
-                            onChange={(e) => setOvertimeMidMinutes(Number(e.target.value))}
-                            className="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-700 border text-xs font-mono text-center"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
-                            اضافه کار انتهای شیفت (دقیقه)
-                          </label>
-                          <input
-                            type="number"
-                            value={overtimeEndMinutes}
-                            onChange={(e) => setOvertimeEndMinutes(Number(e.target.value))}
-                            className="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-700 border text-xs font-mono text-center"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 border-t border-slate-100 dark:border-slate-700">
-                        <div>
-                          <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
-                            تاخیر مجاز ورود (دقیقه)
-                          </label>
-                          <input
-                            type="number"
-                            value={allowedDelayMinutes}
-                            onChange={(e) => setAllowedDelayMinutes(Number(e.target.value))}
-                            className="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-700 border text-xs font-mono text-center"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
-                            تعجیل مجاز خروج (دقیقه)
-                          </label>
-                          <input
-                            type="number"
-                            value={allowedEarlyLeaveMinutes}
-                            onChange={(e) => setAllowedEarlyLeaveMinutes(Number(e.target.value))}
-                            className="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-700 border text-xs font-mono text-center"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
-                            شناوری قبل شیفت (دقیقه)
-                          </label>
-                          <input
-                            type="number"
-                            value={floatingPreShiftMinutes}
-                            onChange={(e) => setFloatingPreShiftMinutes(Number(e.target.value))}
-                            className="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-700 border text-xs font-mono text-center"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                <div className="pt-3 flex items-center justify-between border-t border-slate-100 dark:border-slate-700">
+                {/* دکمه‌های پایین فرم (مطابق تصویر ۱: بازگشت | ساختن تقویم) */}
+                <div className="pt-4 flex items-center justify-between border-t border-slate-100 dark:border-slate-700">
                   <button
                     type="button"
                     onClick={() => setModalStep(1)}
-                    className="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700"
+                    className="px-6 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all"
                   >
-                    بازگشت به مرحله قبل
+                    بازگشت
                   </button>
                   <button
                     type="submit"
-                    className="px-8 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-bold text-xs shadow-md shadow-purple-600/20 active:scale-95 transition-all"
+                    className="px-8 py-2.5 bg-[#7e22ce] hover:bg-purple-800 text-white rounded-xl font-bold text-xs shadow-md shadow-purple-600/30 active:scale-95 transition-all"
                   >
-                    ثبت نهایی شیفت در دیتابیس
+                    ساختن تقویم
                   </button>
                 </div>
 

@@ -41,19 +41,24 @@ export default function LeaveDetailsReportPage() {
       return;
     }
 
-    const approvedLeaves = requests.filter(r => r.type === 'مرخصی' && (r.status === 'تایید شده' || r.status === 'تایید') && r.personnelId === target.id);
+    const userLeaves = requests.filter(r => 
+      r.personnelId === target.id && 
+      (r.type?.includes('مرخصی') || r.category === 'LEAVE' || r.type === 'مرخصی استحقاقی' || r.type === 'مرخصی ساعتی' || r.type === 'مرخصی استعلاجی')
+    );
+    const approvedLeaves = userLeaves.filter(r => r.status === 'تایید شده' || r.status === 'تایید');
     const leaveHours = approvedLeaves.length * 8;
 
     setPolicyData({
       personnelName: `${target.firstName} ${target.lastName}`,
       personnelCode: target.personnelCode,
-      workPolicyName: target.workPolicyName || 'سیاست کاری تعریف‌نشده',
+      workPolicyName: target.workPolicyName || 'سیاست کاری استاندارد',
       allowedMonth: '۱۶:۰۰',
       usedMonth: leaveHours > 0 ? `${leaveHours}:۰۰` : '۰۰:۰۰',
       remainingMonth: `${Math.max(0, 16 - leaveHours)}:۰۰`,
       allowedYear: '۱۹۲:۰۰',
       usedYear: leaveHours > 0 ? `${leaveHours}:۰۰` : '۰۰:۰۰',
       remainingYear: `${Math.max(0, 192 - leaveHours)}:۰۰`,
+      history: userLeaves
     });
   };
 
@@ -223,6 +228,68 @@ export default function LeaveDetailsReportPage() {
               </div>
             </div>
 
+          </div>
+
+          {/* تاریخچه و سوابق مرخصی‌های ثبت شده پرسنل (مورد ۱۶) */}
+          <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
+            <div className="flex items-center justify-between">
+              <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <FileText className="w-4 h-4 text-purple-600" />
+                <span>سوابق و ریز درخواست‌های مرخصی ثبت شده</span>
+              </h4>
+              <span className="text-xs text-slate-400">
+                تعداد درخواست‌ها: {policyData.history?.length || 0} مورد
+              </span>
+            </div>
+
+            <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+              <table className="w-full text-xs text-right whitespace-nowrap">
+                <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400">
+                  <tr>
+                    <th className="py-3 px-4">نوع مرخصی</th>
+                    <th className="py-3 px-4">از تاریخ</th>
+                    <th className="py-3 px-4">تا تاریخ</th>
+                    <th className="py-3 px-4">ساعت شروع</th>
+                    <th className="py-3 px-4">ساعت پایان</th>
+                    <th className="py-3 px-4">علت / توضیحات</th>
+                    <th className="py-3 px-4 text-center">وضعیت</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-medium">
+                  {(!policyData.history || policyData.history.length === 0) ? (
+                    <tr>
+                      <td colSpan={7} className="py-8 text-center text-slate-400">
+                        هیچ سابقه مرخصی برای این پرسنل ثبت نشده است.
+                      </td>
+                    </tr>
+                  ) : (
+                    policyData.history.map((h: any, i: number) => (
+                      <tr key={i} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                        <td className="py-3 px-4 font-bold text-purple-700 dark:text-purple-300">
+                          {h.type}
+                        </td>
+                        <td className="py-3 px-4">{h.startDate || '---'}</td>
+                        <td className="py-3 px-4">{h.endDate || '---'}</td>
+                        <td className="py-3 px-4 font-mono">{h.startTime || '---'}</td>
+                        <td className="py-3 px-4 font-mono">{h.endTime || '---'}</td>
+                        <td className="py-3 px-4 text-slate-600 dark:text-slate-400">{h.reason || 'بدون توضیحات'}</td>
+                        <td className="py-3 px-4 text-center">
+                          <span className={`px-2.5 py-1 rounded-lg text-[10px] font-bold ${
+                            h.status === 'تایید شده'
+                              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                              : h.status === 'رد شده'
+                              ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
+                              : 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'
+                          }`}>
+                            {h.status || 'در دست بررسی'}
+                          </span>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
 
         </div>

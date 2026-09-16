@@ -28,7 +28,7 @@ import { Personnel } from '@/lib/types';
 export default function MobilePortalPage() {
   const [personnelList, setPersonnelList] = useState<Personnel[]>([]);
   const [selectedPersonnel, setSelectedPersonnel] = useState<Personnel | null>(null);
-  const [activeTab, setActiveTab] = useState<'ATTENDANCE' | 'REQUESTS' | 'SUMMARY'>('ATTENDANCE');
+  const [activeTab, setActiveTab] = useState<'ATTENDANCE' | 'MANUAL_TRAFFIC' | 'REQUESTS' | 'MESSAGES' | 'SUMMARY'>('ATTENDANCE');
 
   // 2FA state
   const [authMethod2FA, setAuthMethod2FA] = useState<'NONE' | 'FACE' | 'VOICE'>('FACE');
@@ -52,6 +52,45 @@ export default function MobilePortalPage() {
   const [reqStartTime, setReqStartTime] = useState('09:00');
   const [reqEndTime, setReqEndTime] = useState('12:00');
   const [reqSubmitted, setReqSubmitted] = useState(false);
+
+  // Manual Traffic state (Item 17)
+  const [manualTrafficType, setManualTrafficType] = useState<'CHECK_IN' | 'CHECK_OUT'>('CHECK_IN');
+  const [manualDate, setManualDate] = useState('1405-06-20');
+  const [manualTime, setManualTime] = useState('08:30');
+  const [manualWorkplace, setManualWorkplace] = useState('دفتر مرکزی');
+  const [manualReason, setManualReason] = useState('');
+  const [manualSubmitted, setManualSubmitted] = useState(false);
+
+  // Organizational Messages state (Item 17)
+  const [messages, setMessages] = useState([
+    {
+      id: 1,
+      title: 'اطلاعیه تعطیلی رسمی',
+      sender: 'مدیریت اداری و منابع انسانی',
+      date: '1405/06/07',
+      text: 'به اطلاع کلیه همکاران گرامی می‌رساند روز یکشنبه ۸ شهریور به مناسبت میلاد رسول اکرم و امام جعفر صادق (ع) تعطیل رسمی می‌باشد.',
+      important: true,
+      read: false
+    },
+    {
+      id: 2,
+      title: 'ثبت تردد در سامانه جدید ابری',
+      sender: 'واحد کارگزینی و فناوری',
+      date: '1405/06/01',
+      text: 'سامانه ابری حضور و غیاب نوا فعال گردید. در صورت نیاز به ثبت تردد فراموش‌شده می‌توانید از تب "تردد دستی" درخواست خود را ثبت نمایید.',
+      important: false,
+      read: false
+    },
+    {
+      id: 3,
+      title: 'تغییر ساعات کاری پایان فصل تابستان',
+      sender: 'معاونت اداری و مالی',
+      date: '1405/05/28',
+      text: 'ساعات کاری شرکت از ابتدای مهرماه از ساعت ۰۸:۰۰ الی ۱۶:۳۰ مطابق روال اداری مصوب برقرار خواهد بود.',
+      important: false,
+      read: true
+    }
+  ]);
 
   useEffect(() => {
     fetch('/api/personnel')
@@ -155,6 +194,44 @@ export default function MobilePortalPage() {
     }
   };
 
+  const handleManualTrafficSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedPersonnel) return;
+    try {
+      const res = await fetch('/api/requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          personnelId: selectedPersonnel.id,
+          personnelName: `${selectedPersonnel.firstName} ${selectedPersonnel.lastName}`,
+          personnelCode: selectedPersonnel.personnelCode,
+          type: 'تردد دستی',
+          trafficType: manualTrafficType,
+          startDate: manualDate,
+          endDate: manualDate,
+          startTime: manualTime,
+          workplaceName: manualWorkplace,
+          reason: manualReason || 'فراموشی ثبت تردد در موعد مقرر',
+          status: 'در دست بررسی'
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        setManualSubmitted(true);
+        setManualReason('');
+        setTimeout(() => setManualSubmitted(false), 4000);
+      } else {
+        alert(data.error || 'خطا در ثبت تردد دستی');
+      }
+    } catch (err) {
+      alert('خطا در ارتباط با سرور جهت ثبت تردد دستی');
+    }
+  };
+
+  const toggleMessageRead = (id: number) => {
+    setMessages(prev => prev.map(m => m.id === id ? { ...m, read: !m.read } : m));
+  };
+
   return (
     <div className="min-h-screen bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col items-center justify-start py-4 px-3 sm:px-4" dir="rtl">
       
@@ -225,20 +302,30 @@ export default function MobilePortalPage() {
         )}
 
         {/* Navigation Tabs */}
-        <div className="flex border-b border-slate-200 dark:border-slate-800 text-xs font-bold text-center">
+        <div className="flex border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold text-center overflow-x-auto scrollbar-none">
           <button
             onClick={() => setActiveTab('ATTENDANCE')}
-            className={`flex-1 py-3 border-b-2 transition ${
+            className={`flex-1 py-3 px-1 border-b-2 transition whitespace-nowrap ${
               activeTab === 'ATTENDANCE'
                 ? 'border-purple-600 text-purple-700 dark:text-purple-300 bg-purple-50/40 dark:bg-purple-950/20'
                 : 'border-transparent text-slate-500 hover:text-slate-700'
             }`}
           >
-            ثبت تردد
+            ثبت هوشمند
+          </button>
+          <button
+            onClick={() => setActiveTab('MANUAL_TRAFFIC')}
+            className={`flex-1 py-3 px-1 border-b-2 transition whitespace-nowrap ${
+              activeTab === 'MANUAL_TRAFFIC'
+                ? 'border-purple-600 text-purple-700 dark:text-purple-300 bg-purple-50/40 dark:bg-purple-950/20'
+                : 'border-transparent text-slate-500 hover:text-slate-700'
+            }`}
+          >
+            تردد دستی
           </button>
           <button
             onClick={() => setActiveTab('REQUESTS')}
-            className={`flex-1 py-3 border-b-2 transition ${
+            className={`flex-1 py-3 px-1 border-b-2 transition whitespace-nowrap ${
               activeTab === 'REQUESTS'
                 ? 'border-purple-600 text-purple-700 dark:text-purple-300 bg-purple-50/40 dark:bg-purple-950/20'
                 : 'border-transparent text-slate-500 hover:text-slate-700'
@@ -247,8 +334,21 @@ export default function MobilePortalPage() {
             درخواست‌ها
           </button>
           <button
+            onClick={() => setActiveTab('MESSAGES')}
+            className={`flex-1 py-3 px-1 border-b-2 transition whitespace-nowrap relative ${
+              activeTab === 'MESSAGES'
+                ? 'border-purple-600 text-purple-700 dark:text-purple-300 bg-purple-50/40 dark:bg-purple-950/20'
+                : 'border-transparent text-slate-500 hover:text-slate-700'
+            }`}
+          >
+            <span>پیام‌ها</span>
+            {messages.some((m) => !m.read) && (
+              <span className="w-1.5 h-1.5 bg-rose-500 rounded-full inline-block mr-1 align-top" />
+            )}
+          </button>
+          <button
             onClick={() => setActiveTab('SUMMARY')}
-            className={`flex-1 py-3 border-b-2 transition ${
+            className={`flex-1 py-3 px-1 border-b-2 transition whitespace-nowrap ${
               activeTab === 'SUMMARY'
                 ? 'border-purple-600 text-purple-700 dark:text-purple-300 bg-purple-50/40 dark:bg-purple-950/20'
                 : 'border-transparent text-slate-500 hover:text-slate-700'
@@ -406,7 +506,133 @@ export default function MobilePortalPage() {
           </div>
         )}
 
-        {/* Tab 2: درخواست مرخصی / ماموریت */}
+        {/* Tab 2: ثبت تردد دستی (فراموش شده - Item 17) */}
+        {activeTab === 'MANUAL_TRAFFIC' && (
+          <div className="p-4 space-y-4 flex-1 overflow-y-auto">
+            {manualSubmitted && (
+              <div className="p-3 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border border-emerald-200 rounded-2xl text-xs flex items-center gap-2 animate-in fade-in">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>درخواست تردد دستی شما برای بررسی و تایید به کارتابل مدیر ارسال شد.</span>
+              </div>
+            )}
+
+            <form onSubmit={handleManualTrafficSubmit} className="space-y-3.5 text-xs">
+              <div className="p-3 bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/60 rounded-2xl text-[11px] text-purple-900 dark:text-purple-200">
+                در صورتی که به هر دلیل ورود یا خروج خود را با دستگاه یا اسکنر ثبت نکرده‌اید، این فرم را تکمیل کنید تا پس از تایید مدیریت در کارکرد شما اعمال شود.
+              </div>
+
+              {/* نوع تردد: ورود یا خروج */}
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  نوع تردد
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setManualTrafficType('CHECK_IN')}
+                    className={`py-2 rounded-xl font-bold flex items-center justify-center gap-1.5 transition ${
+                      manualTrafficType === 'CHECK_IN'
+                        ? 'bg-emerald-600 text-white shadow-sm'
+                        : 'bg-slate-50 dark:bg-slate-800 text-slate-600 border'
+                    }`}
+                  >
+                    <span>ثبت ورود</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setManualTrafficType('CHECK_OUT')}
+                    className={`py-2 rounded-xl font-bold flex items-center justify-center gap-1.5 transition ${
+                      manualTrafficType === 'CHECK_OUT'
+                        ? 'bg-rose-600 text-white shadow-sm'
+                        : 'bg-slate-50 dark:bg-slate-800 text-slate-600 border'
+                    }`}
+                  >
+                    <span>ثبت خروج</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* تاریخ تردد */}
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  تاریخ تردد
+                </label>
+                <input
+                  type="text"
+                  value={manualDate}
+                  onChange={(e) => setManualDate(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-center font-bold"
+                />
+              </div>
+
+              {/* ساعت تردد خالص ۲۴ ساعته */}
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  ساعت تردد (۲۴ ساعته بدون AM/PM)
+                </label>
+                <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2 dir-ltr justify-center">
+                  <select
+                    value={manualTime.split(':')[0] || '08'}
+                    onChange={(e) => setManualTime(`${e.target.value.padStart(2, '0')}:${manualTime.split(':')[1] || '00'}`)}
+                    className="bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg px-2 py-1 text-xs font-bold"
+                  >
+                    {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map(h => (
+                      <option key={h} value={h}>{h}</option>
+                    ))}
+                  </select>
+                  <span className="font-black text-slate-400">:</span>
+                  <select
+                    value={manualTime.split(':')[1] || '00'}
+                    onChange={(e) => setManualTime(`${manualTime.split(':')[0] || '08'}:${e.target.value.padStart(2, '0')}`)}
+                    className="bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg px-2 py-1 text-xs font-bold"
+                  >
+                    {Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0')).map(m => (
+                      <option key={m} value={m}>{m}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* محل کار */}
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  محل کار
+                </label>
+                <input
+                  type="text"
+                  value={manualWorkplace}
+                  onChange={(e) => setManualWorkplace(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold"
+                />
+              </div>
+
+              {/* علت عدم ثبت */}
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  علت عدم ثبت در موعد *
+                </label>
+                <textarea
+                  required
+                  rows={2}
+                  value={manualReason}
+                  onChange={(e) => setManualReason(e.target.value)}
+                  placeholder="مثال: فراموشی ثبت به دلیل جلسه اضطراری..."
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl resize-none"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="w-full py-2.5 bg-purple-700 hover:bg-purple-800 text-white font-bold rounded-xl shadow-md transition flex items-center justify-center gap-1.5 active:scale-95"
+              >
+                <Send className="w-3.5 h-3.5" />
+                ارسال تردد دستی به مدیریت
+              </button>
+            </form>
+          </div>
+        )}
+
+        {/* Tab 3: درخواست مرخصی / ماموریت */}
         {activeTab === 'REQUESTS' && (
           <div className="p-4 space-y-4 flex-1 overflow-y-auto">
             {reqSubmitted && (
@@ -511,7 +737,52 @@ export default function MobilePortalPage() {
           </div>
         )}
 
-        {/* Tab 3: کارکرد ماه */}
+        {/* Tab 4: پیام‌های سازمانی (Item 17) */}
+        {activeTab === 'MESSAGES' && (
+          <div className="p-4 space-y-3 flex-1 overflow-y-auto text-xs">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
+              <span className="font-bold text-slate-800 dark:text-white">صندوق پیام‌ها و اعلانات سازمانی</span>
+              <span className="text-[10px] text-purple-600 dark:text-purple-400 font-bold">
+                {messages.filter((m) => !m.read).length} پیام جدید
+              </span>
+            </div>
+
+            <div className="space-y-3">
+              {messages.map((msg) => (
+                <div
+                  key={msg.id}
+                  onClick={() => toggleMessageRead(msg.id)}
+                  className={`p-3.5 rounded-2xl border transition cursor-pointer space-y-1.5 ${
+                    !msg.read
+                      ? 'bg-purple-50/70 dark:bg-purple-950/40 border-purple-200 dark:border-purple-800 shadow-xs'
+                      : 'bg-white dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 opacity-80'
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1.5">
+                      {!msg.read && <span className="w-2 h-2 rounded-full bg-purple-600 shrink-0" />}
+                      <span className="font-bold text-slate-900 dark:text-white text-xs">{msg.title}</span>
+                    </div>
+                    {msg.important && (
+                      <span className="text-[9px] font-bold bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 px-2 py-0.5 rounded-full">
+                        فوری و مهم
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {msg.text}
+                  </p>
+                  <div className="flex items-center justify-between pt-1 text-[10px] text-slate-400">
+                    <span>ارسال‌کننده: {msg.sender}</span>
+                    <span className="font-mono">{msg.date}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Tab 5: کارکرد ماه */}
         {activeTab === 'SUMMARY' && (
           <div className="p-4 space-y-4 flex-1 overflow-y-auto text-xs">
             <div className="bg-purple-50 dark:bg-purple-950/40 p-4 rounded-2xl border border-purple-200 dark:border-purple-800 space-y-2">

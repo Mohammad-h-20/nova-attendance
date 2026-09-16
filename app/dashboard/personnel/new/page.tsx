@@ -24,6 +24,7 @@ import {
   Trash2,
   Sliders,
   Settings2,
+  Wrench,
   X
 } from 'lucide-react';
 import { Workplace, Shift, WorkPolicy, DepartmentGroup, CustomFieldDefinition } from '@/lib/types';
@@ -260,13 +261,24 @@ export default function NewPersonnelPage() {
             ثبت اطلاعات شناسنامه‌ای، شغلی، انتساب شیفت کاری و روش‌های مجاز احراز هویت
           </p>
         </div>
-        <Link
-          href="/dashboard/personnel"
-          className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition"
-        >
-          <ArrowRight className="w-4 h-4" />
-          <span>بازگشت به لیست پرسنل</span>
-        </Link>
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setCustomFieldModalOpen(true)}
+            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/60 hover:bg-purple-100 dark:hover:bg-purple-900/60 border border-purple-200 dark:border-purple-800 rounded-xl shadow-sm transition-all"
+            title="تعریف و مدیریت فیلدهای سفارشی سازمانی"
+          >
+            <Wrench className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+            <span>سفارشی‌سازی فیلدها</span>
+          </button>
+          <Link
+            href="/dashboard/personnel"
+            className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition"
+          >
+            <ArrowRight className="w-4 h-4" />
+            <span>بازگشت به لیست پرسنل</span>
+          </Link>
+        </div>
       </div>
 
       {/* Prerequisite Alert Banner (مورد ۳: پیش‌نیازهای محل کار و شیفت) */}
@@ -331,7 +343,7 @@ export default function NewPersonnelPage() {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="اختیاری - در صورت خالی ماندن از کد ملی استفاده می‌شود"
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono focus:outline-none focus:ring-1 focus:ring-purple-600"
+                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-800 dark:text-slate-100 placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-purple-600"
               />
             </div>
             <div>
@@ -343,7 +355,7 @@ export default function NewPersonnelPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="رمز عبور ورود به سامانه"
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono focus:outline-none focus:ring-1 focus:ring-purple-600"
+                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-purple-600"
               />
             </div>
           </div>
@@ -393,9 +405,9 @@ export default function NewPersonnelPage() {
                 onChange={(e) => setNationalCode(e.target.value)}
                 onBlur={handleNationalCodeBlur}
                 maxLength={10}
-                placeholder="0012345678"
+                placeholder="۰۰۱۲۳۴۵۶۷۸"
                 dir="ltr"
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono text-center focus:outline-none focus:ring-1 focus:ring-purple-600"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-center focus:outline-none focus:ring-1 focus:ring-purple-600 tracking-wider"
               />
             </div>
             <div>
@@ -407,9 +419,9 @@ export default function NewPersonnelPage() {
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="09120000000"
+                placeholder="۰۹۱۲۰۰۰۰۰۰۰"
                 dir="ltr"
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono text-center focus:outline-none focus:ring-1 focus:ring-purple-600"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-center focus:outline-none focus:ring-1 focus:ring-purple-600 tracking-wider"
               />
             </div>
           </div>
@@ -612,28 +624,23 @@ export default function NewPersonnelPage() {
           </div>
         </div>
 
-        {/* ۶. فیلدهای سفارشی داینامیک پرسنل (مورد ۱۲) */}
-        <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-            <h2 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
-              <Settings2 className="w-4 h-4 text-purple-600" />
-              <span>۶. فیلدهای اختصاصی پرسنلی (داینامیک)</span>
-            </h2>
-            <button
-              type="button"
-              onClick={() => setCustomFieldModalOpen(true)}
-              className="text-xs font-bold text-purple-600 hover:text-purple-700 dark:text-purple-400 flex items-center gap-1"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              افزودن فیلد اختصاصی جدید به فرم
-            </button>
-          </div>
+        {/* فیلدهای اختصاصی پرسنلی (تنها در صورت تعریف شدن توسط مدیر نمایش داده می‌شوند) */}
+        {customFieldDefs.length > 0 && (
+          <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+              <h2 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                <Wrench className="w-4 h-4 text-purple-600" />
+                <span>فیلدهای سفارشی سازمانی</span>
+              </h2>
+              <button
+                type="button"
+                onClick={() => setCustomFieldModalOpen(true)}
+                className="text-xs font-bold text-purple-600 hover:text-purple-700 dark:text-purple-400 flex items-center gap-1"
+              >
+                مدیریت فیلدها
+              </button>
+            </div>
 
-          {customFieldDefs.length === 0 ? (
-            <p className="text-xs text-slate-400 py-2">
-              هنوز فیلد سفارشی تعریف نشده است. با استفاده از دکمه بالا می‌توانید فیلدهایی نظیر «شماره بیمه»، «مدرک تحصیلی»، «نام پدر» و... تعریف نمایید.
-            </p>
-          ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {customFieldDefs.map(cf => (
                 <div key={cf.id}>
@@ -657,7 +664,7 @@ export default function NewPersonnelPage() {
                       value={customFieldValues[cf.id] || ''}
                       onChange={(e) => setCustomFieldValues({ ...customFieldValues, [cf.id]: e.target.value })}
                       placeholder="عدد"
-                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono"
+                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold"
                     />
                   )}
                   {cf.type === 'DROPDOWN' && (
@@ -687,8 +694,8 @@ export default function NewPersonnelPage() {
                 </div>
               ))}
             </div>
-          )}
-        </div>
+          </div>
+        )}
 
         {/* دکمه نهایی ثبت پرسنل */}
         <div className="pt-2 flex justify-end">
