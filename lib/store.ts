@@ -26,7 +26,11 @@ import {
   initialAttendanceLogs,
   initialRequests,
   initialHolidays,
-  initialDevices
+  initialDevices,
+  initialUserProfile,
+  initialFinancialInfo,
+  initialRoles,
+  initialCustomFields
 } from './mock-data';
 
 interface AppState {
@@ -52,7 +56,25 @@ function loadState(): AppState {
   try {
     if (fs.existsSync(DATA_FILE)) {
       const raw = fs.readFileSync(DATA_FILE, 'utf-8');
-      return JSON.parse(raw);
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        return {
+          workplaces: parsed.workplaces?.length ? parsed.workplaces : initialWorkplaces,
+          shifts: parsed.shifts?.length ? parsed.shifts : initialShifts,
+          workPolicies: parsed.workPolicies?.length ? parsed.workPolicies : initialWorkPolicies,
+          groups: parsed.groups?.length ? parsed.groups : initialGroups,
+          projects: parsed.projects?.length ? parsed.projects : initialProjects,
+          personnel: parsed.personnel?.length ? parsed.personnel : initialPersonnel,
+          attendanceLogs: parsed.attendanceLogs?.length ? parsed.attendanceLogs : initialAttendanceLogs,
+          requests: parsed.requests?.length ? parsed.requests : initialRequests,
+          holidays: parsed.holidays?.length ? parsed.holidays : initialHolidays,
+          devices: parsed.devices?.length ? parsed.devices : initialDevices,
+          userProfile: parsed.userProfile || initialUserProfile,
+          financialInfo: parsed.financialInfo || initialFinancialInfo,
+          roles: parsed.roles?.length ? parsed.roles : initialRoles,
+          customFields: parsed.customFields?.length ? parsed.customFields : initialCustomFields
+        };
+      }
     }
   } catch (err) {
     console.error('Failed reading data-storage.json, resetting to initial', err);
@@ -67,7 +89,11 @@ function loadState(): AppState {
     attendanceLogs: initialAttendanceLogs,
     requests: initialRequests,
     holidays: initialHolidays,
-    devices: initialDevices
+    devices: initialDevices,
+    userProfile: initialUserProfile,
+    financialInfo: initialFinancialInfo,
+    roles: initialRoles,
+    customFields: initialCustomFields
   };
   saveState(initialState);
   return initialState;
