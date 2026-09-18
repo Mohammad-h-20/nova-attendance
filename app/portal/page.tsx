@@ -24,10 +24,14 @@ import {
   Check
 } from 'lucide-react';
 import { Personnel } from '@/lib/types';
+import DatePicker from 'react-multi-date-picker';
+import persian from 'react-date-object/calendars/persian';
+import persian_fa from 'react-date-object/locales/persian_fa';
 
 export default function MobilePortalPage() {
   const [personnelList, setPersonnelList] = useState<Personnel[]>([]);
   const [selectedPersonnel, setSelectedPersonnel] = useState<Personnel | null>(null);
+  const [reqDate, setReqDate] = useState('1405-06-20');
   const [activeTab, setActiveTab] = useState<'ATTENDANCE' | 'MANUAL_TRAFFIC' | 'REQUESTS' | 'MESSAGES' | 'SUMMARY'>('ATTENDANCE');
 
   // 2FA state
@@ -176,7 +180,7 @@ export default function MobilePortalPage() {
           personnelName: `${selectedPersonnel.firstName} ${selectedPersonnel.lastName}`,
           personnelCode: selectedPersonnel.personnelCode,
           type: reqType,
-          date: '1405-06-19',
+          date: reqDate,
           startTime: reqStartTime,
           endTime: reqEndTime,
           reason: reqReason,
@@ -669,6 +673,20 @@ export default function MobilePortalPage() {
                   <option value="ماموریت ساعتی">ماموریت ساعتی</option>
                   <option value="ماموریت روزانه">ماموریت روزانه</option>
                 </select>
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  تاریخ درخواست
+                </label>
+                <DatePicker
+                  value={reqDate}
+                  onChange={(date: any) => setReqDate(date?.format('YYYY-MM-DD') || '')}
+                  calendar={persian}
+                  locale={persian_fa}
+                  calendarPosition="bottom-right"
+                  inputClass="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-center font-bold dark:text-white"
+                />
               </div>
 
               {reqType.includes('ساعتی') && (
