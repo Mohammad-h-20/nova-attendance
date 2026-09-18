@@ -44,3 +44,27 @@ export async function DELETE(req: Request) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }
+
+export async function PATCH(req: Request) {
+  try {
+    const body = await req.json();
+    if (!body.id) {
+      return NextResponse.json({ success: false, error: 'شناسه الزامی است' }, { status: 400 });
+    }
+    const updated = dataStore.updateWorkplace(body.id, {
+      name: body.name,
+      city: body.city,
+      address: body.address,
+      latitude: Number(body.latitude) || 35.6892,
+      longitude: Number(body.longitude) || 51.3890,
+      radiusMeters: Number(body.radiusMeters) || 100,
+      shape: body.shape || 'دایره',
+      wifiBssids: body.wifiBssids || [],
+      devices: body.devices || []
+    });
+    if (!updated) return NextResponse.json({ success: false, error: 'محل کار یافت نشد' }, { status: 404 });
+    return NextResponse.json({ success: true, data: updated });
+  } catch (error: any) {
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+}

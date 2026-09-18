@@ -624,6 +624,20 @@
       "method": "WIFI",
       "workplaceName": "دفتر مرکزی تهران (ونک)",
       "status": "ON_TIME"
+    },
+    {
+      "id": "log-new-1",
+      "personnelId": "per-101",
+      "date": "1405-06-19",
+      "time": "08:00",
+      "type": "CHECK_IN"
+    },
+    {
+      "id": "log-new-2",
+      "personnelId": "per-101",
+      "date": "1405-06-19",
+      "time": "16:30",
+      "type": "CHECK_OUT"
     }
   ],
   "requests": [
@@ -878,6 +892,31 @@
       "reason": "استراحت پس از شیفت فشرده نگهبانی",
       "submitDate": "1405-06-09",
       "reviewedBy": "مریم حسینی"
+    },
+    {
+      "id": "req-new-1",
+      "personnelId": "per-101",
+      "personnelName": "محمدحسین محمدی",
+      "personnelCode": "1001",
+      "type": "مرخصی استحقاقی روزانه",
+      "status": "تایید شده",
+      "startDate": "1405-06-15",
+      "endDate": "1405-06-16",
+      "reason": "امور شخصی",
+      "submitDate": "1405-06-10"
+    },
+    {
+      "id": "req-new-2",
+      "personnelId": "per-102",
+      "personnelName": "سارا کریمی",
+      "personnelCode": "1002",
+      "type": "مرخصی استعلاجی ساعتی",
+      "status": "تایید شده",
+      "startDate": "1405-06-10",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "reason": "مراجعه به پزشک",
+      "submitDate": "1405-06-09"
     }
   ],
   "holidays": [

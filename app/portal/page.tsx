@@ -594,9 +594,9 @@ export default function MobilePortalPage() {
                       value={manualTime.split(':')[1] || '00'}
                       onChange={(e) => setManualTime(`${manualTime.split(':')[0] || '08'}:${e.target.value.padStart(2, '0')}`)}
                       className="bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg px-2 py-1 text-xs font-bold text-purple-700 dark:text-purple-300 text-center"
-                      title="دقیقه (۰۰ تا ۵۵)"
+                      title="دقیقه (۰۰ تا ۵۹)"
                     >
-                      {Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0')).map(m => (
+                      {Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0')).map(m => (
                         <option key={m} value={m}>{m}</option>
                       ))}
                     </select>
@@ -699,9 +699,9 @@ export default function MobilePortalPage() {
                           value={reqStartTime.split(':')[1] || '00'}
                           onChange={(e) => setReqStartTime(`${reqStartTime.split(':')[0] || '09'}:${e.target.value.padStart(2, '0')}`)}
                           className="bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded px-1.5 py-0.5 text-xs font-bold text-purple-700 dark:text-purple-300 text-center"
-                          title="دقیقه (۰۰ تا ۵۵)"
+                          title="دقیقه (۰۰ تا ۵۹)"
                         >
-                          {Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0')).map(m => (
+                          {Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0')).map(m => (
                             <option key={m} value={m}>{m}</option>
                           ))}
                         </select>
@@ -735,9 +735,9 @@ export default function MobilePortalPage() {
                           value={reqEndTime.split(':')[1] || '00'}
                           onChange={(e) => setReqEndTime(`${reqEndTime.split(':')[0] || '12'}:${e.target.value.padStart(2, '0')}`)}
                           className="bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded px-1.5 py-0.5 text-xs font-bold text-purple-700 dark:text-purple-300 text-center"
-                          title="دقیقه (۰۰ تا ۵۵)"
+                          title="دقیقه (۰۰ تا ۵۹)"
                         >
-                          {Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0')).map(m => (
+                          {Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0')).map(m => (
                             <option key={m} value={m}>{m}</option>
                           ))}
                         </select>

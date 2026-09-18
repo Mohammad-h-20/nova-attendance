@@ -135,8 +135,8 @@ export default function LicenseModal({ isOpen, onClose }: LicenseModalProps) {
           {msg && (
             <div className={`p-3 rounded-xl text-sm ${
               msg.type === 'success' 
-                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' 
-                : 'bg-rose-50 text-rose-700 border border-rose-200'
+                ? 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800' 
+                : 'bg-rose-50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800'
             }`}>
               {msg.text}
             </div>
@@ -149,7 +149,7 @@ export default function LicenseModal({ isOpen, onClose }: LicenseModalProps) {
             <div className={`p-4 rounded-2xl border ${
               license?.isActive 
                 ? 'bg-gradient-to-br from-indigo-900/10 via-blue-900/5 to-transparent border-indigo-200 dark:border-indigo-800/50' 
-                : 'bg-rose-50 border-rose-200'
+                : 'bg-rose-50 dark:bg-rose-900/20 border-rose-200 dark:border-rose-800/50'
             }`}>
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">

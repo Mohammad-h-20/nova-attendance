@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useState, useRef, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import {
@@ -27,6 +27,9 @@ const WorkplaceMap = dynamic(() => import('@/components/WorkplaceMap'), {
 
 export default function NewWorkplacePage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const editId = searchParams.get('edit');
+  
   const [name, setName] = useState('');
   const [city, setCity] = useState('');
   const [address, setAddress] = useState('');
@@ -49,6 +52,29 @@ export default function NewWorkplacePage() {
 
   const [saving, setSaving] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
+
+  useEffect(() => {
+    if (editId) {
+      fetch('/api/workplaces')
+        .then(r => r.json())
+        .then(data => {
+          if (data.success && data.data) {
+            const wp = data.data.find((w: any) => w.id === editId);
+            if (wp) {
+              setName(wp.name);
+              setCity(wp.city);
+              setAddress(wp.address);
+              setShape(wp.shape || 'دایره');
+              setRadius(wp.radiusMeters || 100);
+              setLatitude(wp.latitude);
+              setLongitude(wp.longitude);
+              if (wp.wifiBssids) setWifiList(wp.wifiBssids);
+              if (wp.devices) setDeviceList(wp.devices);
+            }
+          }
+        });
+    }
+  }, [editId]);
 
   const handleSearchLocation = async () => {
     if (!searchAddressQuery.trim()) return;
@@ -96,9 +122,10 @@ export default function NewWorkplacePage() {
     setSaving(true);
     try {
       const res = await fetch('/api/workplaces', {
-        method: 'POST',
+        method: editId ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          id: editId || undefined,
           name,
           city,
           address,
@@ -112,7 +139,7 @@ export default function NewWorkplacePage() {
       });
       const data = await res.json();
       if (data.success) {
-        setSuccessMsg('محل کار جدید با موفقیت در دیتابیس ثبت شد!');
+        setSuccessMsg(editId ? 'محل کار با موفقیت بروزرسانی شد!' : 'محل کار جدید با موفقیت در دیتابیس ثبت شد!');
         setTimeout(() => {
           router.push('/dashboard/workplaces');
         }, 1000);
@@ -138,7 +165,7 @@ export default function NewWorkplacePage() {
           </Link>
           <span className="text-xs text-slate-400">/</span>
           <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
-            ثبت محل کار جدید
+            {editId ? 'ویرایش محل کار' : 'ثبت محل کار جدید'}
           </span>
         </div>
         <Link
@@ -460,7 +487,7 @@ export default function NewWorkplacePage() {
             disabled={saving}
             className="px-10 py-3 bg-purple-700 hover:bg-purple-800 text-white font-black text-sm rounded-2xl shadow-lg shadow-purple-600/25 active:scale-95 transition-all disabled:opacity-50"
           >
-            {saving ? 'در حال ثبت در دیتابیس...' : 'ثبت محل کار'}
+            {saving ? 'در حال ثبت در دیتابیس...' : editId ? 'بروزرسانی محل کار' : 'ثبت محل کار'}
           </button>
         </div>
 

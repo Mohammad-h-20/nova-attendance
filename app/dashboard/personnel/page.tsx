@@ -9,6 +9,7 @@ import {
   MapPin,
   Wifi,
   Smartphone,
+  Edit2,
   Trash2,
   CheckCircle2,
   XCircle,
@@ -165,13 +166,22 @@ export default function PersonnelListPage() {
                     </span>
                   </td>
                   <td className="py-3.5 px-4 text-center">
-                    <button
-                      onClick={() => handleDelete(p.id)}
-                      className="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950 rounded-lg transition-colors"
-                      title="حذف پرسنل"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    <div className="flex items-center justify-center gap-1.5">
+                      <Link
+                        href={`/dashboard/personnel/new?edit=${p.id}`}
+                        className="p-1.5 text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950 rounded-lg transition-colors"
+                        title="ویرایش پرسنل"
+                      >
+                        <Edit2 className="w-4 h-4" />
+                      </Link>
+                      <button
+                        onClick={() => handleDelete(p.id)}
+                        className="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950 rounded-lg transition-colors"
+                        title="حذف پرسنل"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}

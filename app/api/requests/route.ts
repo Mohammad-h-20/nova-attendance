@@ -34,14 +34,26 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, error: 'پرسنل یافت نشد' }, { status: 404 });
     }
 
+    const type = body.type || 'مرخصی استحقاقی';
+    const isLeave = type.includes('مرخصی') || body.category === 'LEAVE';
+    const startDate = body.startDate || '1405-06-20';
+
+    if (isLeave) {
+      const holidays = dataStore.getHolidays();
+      const isHoliday = holidays.some(h => h.date === startDate);
+      if (isHoliday) {
+        return NextResponse.json({ success: false, error: 'ثبت درخواست مرخصی در روزهای تعطیل رسمی تقویم امکان‌پذیر نیست.' }, { status: 400 });
+      }
+    }
+
     const created = dataStore.addRequest({
       personnelId: target.id,
       personnelName: `${target.firstName} ${target.lastName}`,
       personnelCode: target.personnelCode,
-      type: body.type || 'مرخصی استحقاقی',
+      type: type,
       status: 'در دست بررسی',
-      startDate: body.startDate || '1405-06-20',
-      endDate: body.endDate || body.startDate || '1405-06-20',
+      startDate: startDate,
+      endDate: body.endDate || startDate,
       startTime: body.startTime,
       endTime: body.endTime,
       reason: body.reason || 'امور شخصی',

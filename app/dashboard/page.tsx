@@ -304,7 +304,10 @@ export default function DashboardPage() {
         </Link>
 
         {/* Card 2: حاضرین */}
-        <div className="p-5 rounded-2xl bg-[#faf5ff] dark:bg-purple-950/40 border border-purple-200/80 dark:border-purple-900/60 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+        <Link
+          href="/dashboard/reports/tracking"
+          className="p-5 rounded-2xl bg-[#faf5ff] dark:bg-purple-950/40 border border-purple-200/80 dark:border-purple-900/60 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group"
+        >
           <div className="flex items-center justify-between">
             <span className="text-base font-black text-purple-700 dark:text-purple-300">حاضرین امروز</span>
             <div className="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-900/60 text-purple-600 dark:text-purple-300 flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -316,11 +319,11 @@ export default function DashboardPage() {
               {stats ? stats.presentToday : '...'}
             </span>
             <div className="flex items-center gap-1 text-xs font-bold text-purple-700 dark:text-purple-300 bg-white/70 dark:bg-purple-900/50 px-2.5 py-1 rounded-lg">
-              <span>نفر</span>
+              <span>مشاهده</span>
               <ArrowLeft className="w-3 h-3" />
             </div>
           </div>
-        </div>
+        </Link>
 
         {/* Card 3: غایبین */}
         <div className="p-5 rounded-2xl bg-[#fff1f2] dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/60 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">

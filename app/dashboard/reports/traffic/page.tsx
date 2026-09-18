@@ -33,9 +33,14 @@ export default function TrafficReportPage() {
     if (isNaN(h1) || isNaN(m1) || isNaN(h2) || isNaN(m2)) return '۰۰:۰۰';
     let diffMin = (h2 * 60 + m2) - (h1 * 60 + m1);
     if (diffMin < 0) diffMin = 0;
+    const toPersian = (str: string | number) => {
+      const f = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+      return String(str).replace(/[0-9]/g, w => f[parseInt(w)]);
+    };
+
     const hours = Math.floor(diffMin / 60).toString().padStart(2, '0');
     const mins = (diffMin % 60).toString().padStart(2, '0');
-    return `${hours}:${mins}`;
+    return toPersian(`${hours}:${mins}`);
   };
 
   const generateReport = async () => {
@@ -51,19 +56,45 @@ export default function TrafficReportPage() {
           if (!fromDate && !toDate) return true;
           return (!fromDate || log.date >= fromDate) && (!toDate || log.date <= toDate);
         });
-        const mapped = filtered.map((log: any) => ({
-          date: log.date,
-          dayOfWeek: 'روز کاری',
-          trafficSummary: `ورود: ${log.checkIn || '--:--'} | خروج: ${log.checkOut || '--:--'}`,
-          shiftPresence: calculateDuration(log.checkIn, log.checkOut),
-          absenceAndShortage: '۰۰:۰۰',
-          overtime: '۰۰:۰۰',
-          mission: '۰۰:۰۰',
-          estehgaghiLeave: '۰۰:۰۰',
-          estelajiLeave: '۰۰:۰۰',
-          unpaidLeave: '۰۰:۰۰',
-          extraPresence: '۰۰:۰۰',
-        }));
+
+        // Group by date
+        const groupedByDate: Record<string, any[]> = {};
+        filtered.forEach((log: any) => {
+          if (!groupedByDate[log.date]) groupedByDate[log.date] = [];
+          groupedByDate[log.date].push(log);
+        });
+
+        const mapped = Object.keys(groupedByDate).map((date) => {
+          const dayLogs = groupedByDate[date];
+          const checkIns = dayLogs.filter(l => l.type === 'CHECK_IN').map(l => l.time).sort();
+          const checkOuts = dayLogs.filter(l => l.type === 'CHECK_OUT').map(l => l.time).sort();
+          
+          const checkIn = checkIns[0] || null;
+          const checkOut = checkOuts[checkOuts.length - 1] || null;
+
+          const toPersian = (str: string | number) => {
+            const f = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+            return String(str).replace(/[0-9]/g, w => f[parseInt(w)]);
+          };
+
+          return {
+            date: toPersian(date),
+            dayOfWeek: 'روز کاری',
+            trafficSummary: `ورود: ${checkIn ? toPersian(checkIn) : '--:--'} | خروج: ${checkOut ? toPersian(checkOut) : '--:--'}`,
+            shiftPresence: calculateDuration(checkIn, checkOut),
+            absenceAndShortage: '۰۰:۰۰',
+            overtime: '۰۰:۰۰',
+            mission: '۰۰:۰۰',
+            estehgaghiLeave: '۰۰:۰۰',
+            estelajiLeave: '۰۰:۰۰',
+            unpaidLeave: '۰۰:۰۰',
+            extraPresence: '۰۰:۰۰',
+          };
+        });
+        
+        // Sort by date descending
+        mapped.sort((a, b) => b.date.localeCompare(a.date));
+        
         setRecords(mapped);
       } else {
         setRecords([]);

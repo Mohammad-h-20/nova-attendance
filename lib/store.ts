@@ -138,6 +138,14 @@ export const dataStore = {
     saveState(state);
     return state.workplaces.length < before;
   },
+  updateWorkplace(id: string, wp: Partial<Workplace>): Workplace | null {
+    const state = this.getState();
+    const index = state.workplaces.findIndex(w => w.id === id);
+    if (index === -1) return null;
+    state.workplaces[index] = { ...state.workplaces[index], ...wp };
+    saveState(state);
+    return state.workplaces[index];
+  },
 
   // Shifts
   getShifts(): Shift[] {
@@ -156,9 +164,18 @@ export const dataStore = {
   },
   deleteShift(id: string): boolean {
     const state = this.getState();
+    const before = state.shifts.length;
     state.shifts = state.shifts.filter(s => s.id !== id);
     saveState(state);
-    return true;
+    return state.shifts.length < before;
+  },
+  updateShift(id: string, sh: Partial<Shift>): Shift | null {
+    const state = this.getState();
+    const index = state.shifts.findIndex(s => s.id === id);
+    if (index === -1) return null;
+    state.shifts[index] = { ...state.shifts[index], ...sh };
+    saveState(state);
+    return state.shifts[index];
   },
 
   // Personnel
@@ -178,9 +195,18 @@ export const dataStore = {
   },
   deletePersonnel(id: string): boolean {
     const state = this.getState();
+    const before = state.personnel.length;
     state.personnel = state.personnel.filter(p => p.id !== id);
     saveState(state);
-    return true;
+    return state.personnel.length < before;
+  },
+  updatePersonnel(id: string, p: Partial<Personnel>): Personnel | null {
+    const state = this.getState();
+    const index = state.personnel.findIndex(x => x.id === id);
+    if (index === -1) return null;
+    state.personnel[index] = { ...state.personnel[index], ...p };
+    saveState(state);
+    return state.personnel[index];
   },
 
   // Attendance
@@ -302,9 +328,18 @@ export const dataStore = {
   },
   deleteGroup(id: string): boolean {
     const state = this.getState();
+    const before = state.groups.length;
     state.groups = state.groups.filter(g => g.id !== id);
     saveState(state);
-    return true;
+    return state.groups.length < before;
+  },
+  updateGroup(id: string, grp: Partial<DepartmentGroup>): DepartmentGroup | null {
+    const state = this.getState();
+    const index = state.groups.findIndex(g => g.id === id);
+    if (index === -1) return null;
+    state.groups[index] = { ...state.groups[index], ...grp };
+    saveState(state);
+    return state.groups[index];
   },
 
   // Projects
@@ -422,10 +457,20 @@ export const dataStore = {
   },
   deleteRole(id: string): boolean {
     const state = this.getState();
-    if (!state.roles) return true;
+    if (!state.roles) return false;
+    const before = state.roles.length;
     state.roles = state.roles.filter(r => r.id !== id);
     saveState(state);
-    return true;
+    return state.roles.length < before;
+  },
+  updateRole(id: string, role: Partial<RolePermission>): RolePermission | null {
+    const state = this.getState();
+    if (!state.roles) return null;
+    const index = state.roles.findIndex(r => r.id === id);
+    if (index === -1) return null;
+    state.roles[index] = { ...state.roles[index], ...role };
+    saveState(state);
+    return state.roles[index];
   },
 
   // Custom Personnel Fields

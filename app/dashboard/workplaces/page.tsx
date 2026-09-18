@@ -10,7 +10,8 @@ import {
   Wifi,
   Smartphone,
   Trash2,
-  ExternalLink
+  ExternalLink,
+  Edit2
 } from 'lucide-react';
 import { Workplace } from '@/lib/types';
 
@@ -145,13 +146,22 @@ export default function WorkplacesListPage() {
 
             <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
               <span className="text-[11px] text-slate-400">تاریخ ثبت: {wp.createdAt}</span>
-              <button
-                onClick={() => handleDelete(wp.id)}
-                className="p-2 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-xl transition-colors"
-                title="حذف محل کار"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
+              <div className="flex gap-2">
+                <Link
+                  href={`/dashboard/workplaces/new?edit=${wp.id}`}
+                  className="p-2 text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950/40 rounded-xl transition-colors"
+                  title="ویرایش محل کار"
+                >
+                  <Edit2 className="w-4 h-4" />
+                </Link>
+                <button
+                  onClick={() => handleDelete(wp.id)}
+                  className="p-2 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-xl transition-colors"
+                  title="حذف محل کار"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           </div>
         ))}

@@ -42,6 +42,7 @@ export default function RolesPage() {
   const [permissions, setPermissions] = useState<ModulePermission[]>(
     DEFAULT_MODULES.map(m => ({ module: m, view: true, edit: false, delete: false }))
   );
+  const [editRoleId, setEditRoleId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -99,17 +100,23 @@ export default function RolesPage() {
 
     setSaving(true);
     try {
+      const payload: any = {
+        type: formType,
+        mobile: formMobile.trim(),
+        title: formTitle.trim(),
+        expiresAt: formExpiry || undefined,
+        groupName: formGroup || undefined,
+        permissions
+      };
+      
+      if (editRoleId) {
+        payload.id = editRoleId;
+      }
+
       const res = await fetch('/api/roles', {
-        method: 'POST',
+        method: editRoleId ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          type: formType,
-          mobile: formMobile.trim(),
-          title: formTitle.trim(),
-          expiresAt: formExpiry || undefined,
-          groupName: formGroup || undefined,
-          permissions
-        })
+        body: JSON.stringify(payload)
       });
       const data = await res.json();
       if (data.success) {
@@ -119,6 +126,7 @@ export default function RolesPage() {
         setFormTitle('');
         setFormExpiry('');
         setFormGroup('');
+        setEditRoleId(null);
         setPermissions(DEFAULT_MODULES.map(m => ({ module: m, view: true, edit: false, delete: false })));
         fetchRoles();
       } else {
@@ -129,6 +137,24 @@ export default function RolesPage() {
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleEditRole = (role: RolePermission) => {
+    setEditRoleId(role.id);
+    setFormType(role.type as 'PRIMARY' | 'SUBSTITUTE');
+    setFormMobile(role.mobile);
+    setFormTitle(role.title);
+    setFormExpiry(role.expiresAt || '');
+    setFormGroup(role.groupName || '');
+    if (role.permissions) {
+      // Merge with default modules in case some are missing
+      const mergedPermissions = DEFAULT_MODULES.map(m => {
+        const existing = role.permissions?.find(p => p.module === m);
+        return existing ? existing : { module: m, view: false, edit: false, delete: false };
+      });
+      setPermissions(mergedPermissions);
+    }
+    setIsModalOpen(true);
   };
 
   const handleDeleteRole = async (id: string) => {
@@ -177,6 +203,12 @@ export default function RolesPage() {
 
         <button
           onClick={() => {
+            setEditRoleId(null);
+            setFormMobile('');
+            setFormTitle('');
+            setFormExpiry('');
+            setFormGroup('');
+            setPermissions(DEFAULT_MODULES.map(m => ({ module: m, view: true, edit: false, delete: false })));
             setFormType(activeTab);
             setIsModalOpen(true);
           }}
@@ -323,6 +355,12 @@ export default function RolesPage() {
             <p className="text-xs text-slate-500">هیچ نقشی با این مشخصات یافت نشد.</p>
             <button
               onClick={() => {
+                setEditRoleId(null);
+                setFormMobile('');
+                setFormTitle('');
+                setFormExpiry('');
+                setFormGroup('');
+                setPermissions(DEFAULT_MODULES.map(m => ({ module: m, view: true, edit: false, delete: false })));
                 setFormType(activeTab);
                 setIsModalOpen(true);
               }}
@@ -373,13 +411,22 @@ export default function RolesPage() {
                         </span>
                       </td>
                       <td className="p-3.5 text-center">
-                        <button
-                          onClick={() => handleDeleteRole(role.id)}
-                          className="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition"
-                          title="حذف نقش"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        <div className="flex items-center justify-center gap-1.5">
+                          <button
+                            onClick={() => handleEditRole(role)}
+                            className="p-1.5 text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950/40 rounded-lg transition"
+                            title="ویرایش نقش"
+                          >
+                            <Edit3 className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => handleDeleteRole(role.id)}
+                            className="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition"
+                            title="حذف نقش"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );

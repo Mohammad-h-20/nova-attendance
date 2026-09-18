@@ -36,7 +36,7 @@ function Pure24HourPicker({
   const m = parts[1] || '00';
 
   const hours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
-  const minutes = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0'));
+  const minutes = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
 
   return (
     <div>
@@ -61,13 +61,13 @@ function Pure24HourPicker({
 
         <span className="font-bold text-slate-400">:</span>
 
-        {/* ستون دوم سمت راست: دقیقه ۰۰ تا ۵۵ */}
+        {/* ستون دوم سمت راست: دقیقه ۰۰ تا ۵۹ */}
         <div className="flex items-center gap-1">
           <select
             value={m}
             onChange={(e) => onChange(`${h}:${e.target.value.padStart(2, '0')}`)}
             className="bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg px-2 py-1 font-bold text-purple-700 dark:text-purple-300 cursor-pointer focus:outline-none text-xs text-center"
-            title="دقیقه (۰۰ تا ۵۵)"
+            title="دقیقه (۰۰ تا ۵۹)"
           >
             {minutes.map((min) => (
               <option key={min} value={min} className="bg-white dark:bg-slate-800 text-slate-800 dark:text-white">

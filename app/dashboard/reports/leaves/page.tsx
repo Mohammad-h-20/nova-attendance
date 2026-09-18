@@ -45,10 +45,11 @@ export default function LeavesReportPage() {
       filteredPersonnel = filteredPersonnel.filter(p => p.groupName === selectedGroup || p.groupId === selectedGroup);
     }
 
-    const approvedLeaves = requests.filter(r => 
-      (r.type?.includes('مرخصی') || r.category === 'LEAVE') && 
-      (r.status === 'تایید شده' || r.status === 'تایید')
-    );
+    const approvedLeaves = requests.filter(r => {
+      const isLeave = r.type?.includes('مرخصی') || r.category === 'LEAVE' || r.type?.includes('استحقاقی') || r.type?.includes('استعلاجی');
+      const isApproved = r.status === 'تایید شده' || r.status === 'تایید' || r.status?.includes('تایید');
+      return isLeave && isApproved;
+    });
 
     const list = filteredPersonnel.map((p) => {
       const pLeaves = approvedLeaves.filter(r => r.personnelId === p.id);
@@ -67,28 +68,33 @@ export default function LeavesReportPage() {
         }
       });
 
+      const toPersian = (str: string | number) => {
+        const f = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+        return String(str).replace(/[0-9]/g, w => f[parseInt(w)]);
+      };
+
       const usedHours = Math.floor(totalMinutes / 60);
       const usedMins = totalMinutes % 60;
-      const formattedUsed = `${String(usedHours).padStart(2, '0')}:${String(usedMins).padStart(2, '0')}`;
+      const formattedUsed = toPersian(`${String(usedHours).padStart(2, '0')}:${String(usedMins).padStart(2, '0')}`);
       
       const remainingMonthlyMinutes = Math.max(0, 16 * 60 - totalMinutes);
       const remMHours = Math.floor(remainingMonthlyMinutes / 60);
       const remMMins = remainingMonthlyMinutes % 60;
-      const formattedMonthlyRemaining = `${String(remMHours).padStart(2, '0')}:${String(remMMins).padStart(2, '0')}`;
+      const formattedMonthlyRemaining = toPersian(`${String(remMHours).padStart(2, '0')}:${String(remMMins).padStart(2, '0')}`);
 
       const remainingYearlyMinutes = Math.max(0, 192 * 60 - totalMinutes);
       const remYHours = Math.floor(remainingYearlyMinutes / 60);
       const remYMins = remainingYearlyMinutes % 60;
-      const formattedYearlyRemaining = `${String(remYHours).padStart(2, '0')}:${String(remYMins).padStart(2, '0')}`;
+      const formattedYearlyRemaining = toPersian(`${String(remYHours).padStart(2, '0')}:${String(remYMins).padStart(2, '0')}`);
 
       return {
         id: p.id,
-        code: p.personnelCode,
+        code: toPersian(p.personnelCode),
         name: `${p.firstName} ${p.lastName}`,
         monthlyUsed: formattedUsed,
         yearlyUsed: formattedUsed,
-        monthlyCount: pLeaves.length,
-        yearlyCount: pLeaves.length,
+        monthlyCount: toPersian(pLeaves.length),
+        yearlyCount: toPersian(pLeaves.length),
         monthlyRemaining: formattedMonthlyRemaining,
         yearlyRemaining: formattedYearlyRemaining,
         jobTitle: p.jobTitle,
@@ -270,19 +276,19 @@ export default function LeavesReportPage() {
               <button onClick={() => setDetailModal(null)} className="text-slate-400">✕</button>
             </div>
             <div className="space-y-2 text-xs">
-              <div className="flex justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-750">
+              <div className="flex justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-700">
                 <span>استفاده در ماه {month}:</span>
                 <span className="font-bold text-amber-600">{detailModal.monthlyUsed} ساعت</span>
               </div>
-              <div className="flex justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-750">
+              <div className="flex justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-700">
                 <span>مانده مرخصی تا پایان ماه:</span>
                 <span className="font-bold text-emerald-600">{detailModal.monthlyRemaining} ساعت</span>
               </div>
-              <div className="flex justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-750">
+              <div className="flex justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-700">
                 <span>کل مرخصی استفاده شده سال:</span>
                 <span className="font-bold text-purple-600">{detailModal.yearlyUsed} ساعت</span>
               </div>
-              <div className="flex justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-750">
+              <div className="flex justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-700">
                 <span>مانده کل مرخصی سال ۱۴۰۵:</span>
                 <span className="font-bold text-sky-600">{detailModal.yearlyRemaining} ساعت</span>
               </div>

@@ -129,9 +129,9 @@ function CellTimeInput({
           value={m}
           onChange={(e) => onChange(`${h}:${e.target.value.padStart(2, '0')}`)}
           className="bg-transparent text-purple-700 dark:text-purple-300 focus:outline-none cursor-pointer p-0 text-center font-bold"
-          title="دقیقه (۰۰ تا ۵۵)"
+          title="دقیقه (۰۰ تا ۵۹)"
         >
-          {['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55'].map((min) => (
+          {Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0')).map((min) => (
             <option key={min} value={min} className="dark:bg-slate-800 text-slate-900 dark:text-white">
               {min}
             </option>
@@ -152,6 +152,7 @@ function ShiftsContent() {
   // Modal state
   const [modalOpen, setModalOpen] = useState(false);
   const [modalStep, setModalStep] = useState<1 | 2>(1);
+  const [editShiftId, setEditShiftId] = useState<string | null>(null);
   const [shiftType, setShiftType] = useState<'SIMPLE' | 'CUSTOM'>('SIMPLE');
 
   // Form fields
@@ -259,8 +260,33 @@ function ShiftsContent() {
       alert('هشدار پیش‌نیاز: برای تعریف شیفت کاری، ابتدا باید حداقل یک محل کار در سیستم ثبت کنید.');
       return;
     }
+    setEditShiftId(null);
+    setShiftName('');
+    setShiftType('SIMPLE');
     setModalOpen(true);
     setModalStep(1);
+  };
+
+  const handleOpenEditModal = (sh: Shift) => {
+    setEditShiftId(sh.id);
+    setShiftName(sh.name);
+    setShiftType(sh.type as 'SIMPLE' | 'CUSTOM');
+    
+    if (sh.type === 'SIMPLE') {
+      // Setup simple shift data
+      if (sh.daysOfWeek) setSelectedDays(sh.daysOfWeek);
+      setStartTime(sh.startTime);
+      setEndTime(sh.endTime);
+      setHasSecondPeriod(sh.hasSecondPeriod || false);
+      if (sh.secondStartTime) setSecondStartTime(sh.secondStartTime);
+      if (sh.secondEndTime) setSecondEndTime(sh.secondEndTime);
+      setHasThirdPeriod(sh.hasThirdPeriod || false);
+      if (sh.thirdStartTime) setThirdStartTime(sh.thirdStartTime);
+      if (sh.thirdEndTime) setThirdEndTime(sh.thirdEndTime);
+    }
+    
+    setModalOpen(true);
+    setModalStep(2);
   };
 
   const handleSaveShift = async (e: React.FormEvent) => {
@@ -273,45 +299,52 @@ function ShiftsContent() {
     const activeDays = weeklySchedule.filter(w => w.active).map(w => w.day);
 
     try {
+      const payload: any = {
+        name: shiftName,
+        type: shiftType,
+        daysOfWeek: shiftType === 'SIMPLE' ? activeDays : selectedDays,
+        startTime: weeklySchedule[0]?.startTime || startTime,
+        endTime: weeklySchedule[0]?.endTime || endTime,
+        hasSecondPeriod: weeklySchedule.some(w => w.hasSecond),
+        secondStartTime: weeklySchedule.find(w => w.hasSecond)?.secondStartTime || secondStartTime,
+        secondEndTime: weeklySchedule.find(w => w.hasSecond)?.secondEndTime || secondEndTime,
+        hasThirdPeriod,
+        thirdStartTime: hasThirdPeriod ? thirdStartTime : undefined,
+        thirdEndTime: hasThirdPeriod ? thirdEndTime : undefined,
+        breakMinutes,
+        floatingMinutes,
+        calendarConfigJson: JSON.stringify({
+          shiftYear,
+          seasonalMode,
+          seasonalFromMonth,
+          seasonalToMonth,
+          dailyOvertimeLimitMinutes,
+          weeklySchedule,
+          customDays: shiftType === 'CUSTOM' ? customDays : undefined
+        }),
+        overtimeStartMinutes,
+        overtimeMidMinutes,
+        overtimeEndMinutes: dailyOvertimeLimitMinutes || overtimeEndMinutes,
+        allowedDelayMinutes,
+        allowedEarlyLeaveMinutes,
+        floatingPreShiftMinutes
+      };
+      
+      if (editShiftId) {
+        payload.id = editShiftId;
+      }
+
       const res = await fetch('/api/shifts', {
-        method: 'POST',
+        method: editShiftId ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: shiftName,
-          type: shiftType,
-          daysOfWeek: shiftType === 'SIMPLE' ? activeDays : selectedDays,
-          startTime: weeklySchedule[0]?.startTime || startTime,
-          endTime: weeklySchedule[0]?.endTime || endTime,
-          hasSecondPeriod: weeklySchedule.some(w => w.hasSecond),
-          secondStartTime: weeklySchedule.find(w => w.hasSecond)?.secondStartTime || secondStartTime,
-          secondEndTime: weeklySchedule.find(w => w.hasSecond)?.secondEndTime || secondEndTime,
-          hasThirdPeriod,
-          thirdStartTime: hasThirdPeriod ? thirdStartTime : undefined,
-          thirdEndTime: hasThirdPeriod ? thirdEndTime : undefined,
-          breakMinutes,
-          floatingMinutes,
-          calendarConfigJson: JSON.stringify({
-            shiftYear,
-            seasonalMode,
-            seasonalFromMonth,
-            seasonalToMonth,
-            dailyOvertimeLimitMinutes,
-            weeklySchedule,
-            customDays: shiftType === 'CUSTOM' ? customDays : undefined
-          }),
-          overtimeStartMinutes,
-          overtimeMidMinutes,
-          overtimeEndMinutes: dailyOvertimeLimitMinutes || overtimeEndMinutes,
-          allowedDelayMinutes,
-          allowedEarlyLeaveMinutes,
-          floatingPreShiftMinutes
-        })
+        body: JSON.stringify(payload)
       });
       const data = await res.json();
       if (data.success) {
         setModalOpen(false);
         setModalStep(1);
         setShiftName('');
+        setEditShiftId(null);
         fetchShifts();
       }
     } catch (e) {
@@ -443,13 +476,22 @@ function ShiftsContent() {
                     {sh.daysOfWeek?.join('، ') || '---'}
                   </td>
                   <td className="py-4 px-4 text-center">
-                    <button
-                      onClick={() => handleDelete(sh.id)}
-                      className="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950 rounded-lg transition-colors"
-                      title="حذف شیفت"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    <div className="flex items-center justify-center gap-1.5">
+                      <button
+                        onClick={() => handleOpenEditModal(sh)}
+                        className="p-1.5 text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950 rounded-lg transition-colors"
+                        title="ویرایش شیفت"
+                      >
+                        <Edit2 className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => handleDelete(sh.id)}
+                        className="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950 rounded-lg transition-colors"
+                        title="حذف شیفت"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -482,7 +524,7 @@ function ShiftsContent() {
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-700 mb-6">
               <div className="flex items-center gap-2 text-purple-700 dark:text-purple-400 font-bold text-base">
                 <CalendarDays className="w-5 h-5" />
-                <span>تعریف شیفت کاری جدید {modalStep === 1 ? '- انتخاب نوع شیفت' : '- تنظیم ساعات و روزها'}</span>
+                <span>{editShiftId ? 'ویرایش شیفت کاری' : 'تعریف شیفت کاری جدید'} {modalStep === 1 ? '- انتخاب نوع شیفت' : '- تنظیم ساعات و روزها'}</span>
               </div>
               <button
                 onClick={() => setModalOpen(false)}
@@ -568,8 +610,7 @@ function ShiftsContent() {
             {modalStep === 2 && (
               <form onSubmit={handleSaveShift} className="space-y-6">
                 
-                {/* ردیف بالایی: نام شیفت، سال شیفت، زمان شناوری، سقف اضافه کاری روزانه (مطابق تصویر ۱) */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end bg-slate-50/60 dark:bg-slate-750/30 p-4 rounded-2xl border border-slate-100 dark:border-slate-700">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end bg-slate-50/60 dark:bg-slate-800/30 p-4 rounded-2xl border border-slate-100 dark:border-slate-700">
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                       نام شیفت <span className="text-rose-500">*</span>
@@ -722,7 +763,7 @@ function ShiftsContent() {
                         </div>
 
                         {seasonalMode === 'CUSTOM' && (
-                          <div className="grid grid-cols-2 gap-3 mt-3 p-3 bg-white dark:bg-slate-850 rounded-xl border border-slate-200 dark:border-slate-700">
+                          <div className="grid grid-cols-2 gap-3 mt-3 p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
                             <div>
                               <span className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1">از ماه:</span>
                               <select
@@ -816,7 +857,7 @@ function ShiftsContent() {
                             <th className="py-3 px-3 min-w-[120px]">زمان پایان</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100 dark:divide-slate-700/60 bg-white dark:bg-slate-850">
+                        <tbody className="divide-y divide-slate-100 dark:divide-slate-700/60 bg-white dark:bg-slate-900">
                           {weeklySchedule.map((row, idx) => (
                             <tr key={row.day} className={`hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors ${!row.active ? 'opacity-40 bg-slate-50/40 dark:bg-slate-900/30' : ''}`}>
                               {/* تیک فعال/غیرفعال بودن روز */}
@@ -927,7 +968,7 @@ function ShiftsContent() {
                             className={`py-2 rounded-xl text-xs font-bold transition-all ${
                               active
                                 ? 'bg-purple-700 text-white shadow-sm'
-                                : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-purple-50'
+                                : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-purple-50 dark:hover:bg-purple-900/30'
                             }`}
                           >
                             {d}

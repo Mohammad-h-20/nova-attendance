@@ -82,3 +82,55 @@ export async function DELETE(req: Request) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }
+
+export async function PATCH(req: Request) {
+  try {
+    const body = await req.json();
+    if (!body.id) {
+      return NextResponse.json({ success: false, error: 'شناسه الزامی است' }, { status: 400 });
+    }
+
+    const workplaces = dataStore.getWorkplaces();
+    const wp = workplaces.find(w => w.id === body.workplaceId);
+
+    const shifts = dataStore.getShifts();
+    const sh = shifts.find(s => s.id === body.shiftId);
+
+    const policies = dataStore.getWorkPolicies();
+    const pol = policies.find(p => p.id === body.workPolicyId);
+
+    const groups = dataStore.getGroups();
+    const grp = groups.find(g => g.id === body.groupId);
+
+    const updated = dataStore.updatePersonnel(body.id, {
+      username: body.username,
+      password: body.password,
+      firstName: body.firstName,
+      lastName: body.lastName,
+      nationalCode: body.nationalCode,
+      phone: body.phone,
+      avatar: body.avatar,
+      personnelCode: body.personnelCode,
+      workplaceId: body.workplaceId,
+      workplaceName: wp?.name,
+      workPolicyId: body.workPolicyId,
+      workPolicyName: pol?.name,
+      groupId: body.groupId,
+      groupName: grp?.name,
+      jobTitle: body.jobTitle,
+      shiftId: body.shiftId,
+      shiftName: sh?.name,
+      shiftStartDate: body.shiftStartDate,
+      shiftEndDate: body.shiftEndDate,
+      authGps: body.authGps,
+      authWifi: body.authWifi,
+      authDeviceLimit: body.authDeviceLimit,
+      customFields: body.customFields
+    });
+    
+    if (!updated) return NextResponse.json({ success: false, error: 'پرسنل یافت نشد' }, { status: 404 });
+    return NextResponse.json({ success: true, data: updated });
+  } catch (error: any) {
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+}

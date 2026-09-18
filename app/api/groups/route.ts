@@ -37,3 +37,20 @@ export async function DELETE(req: Request) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }
+
+export async function PATCH(req: Request) {
+  try {
+    const body = await req.json();
+    if (!body.id) {
+      return NextResponse.json({ success: false, error: 'شناسه الزامی است' }, { status: 400 });
+    }
+    const updated = dataStore.updateGroup(body.id, {
+      name: body.name,
+      description: body.description
+    });
+    if (!updated) return NextResponse.json({ success: false, error: 'گروه یافت نشد' }, { status: 404 });
+    return NextResponse.json({ success: true, data: updated });
+  } catch (error: any) {
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+}

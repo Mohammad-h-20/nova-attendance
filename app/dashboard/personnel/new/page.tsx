@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import {
   User,
@@ -31,6 +31,8 @@ import { Workplace, Shift, WorkPolicy, DepartmentGroup, CustomFieldDefinition } 
 
 export default function NewPersonnelPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const editId = searchParams.get('edit');
 
   // Dropdown data
   const [workplaces, setWorkplaces] = useState<Workplace[]>([]);
@@ -89,29 +91,48 @@ export default function NewPersonnelPage() {
       fetch('/api/shifts').then(r => r.json()),
       fetch('/api/policies').then(r => r.json()),
       fetch('/api/groups').then(r => r.json()),
-      fetch('/api/custom-fields').then(r => r.json())
-    ]).then(([wpRes, shRes, polRes, grpRes, cfRes]) => {
+      fetch('/api/custom-fields').then(r => r.json()),
+      editId ? fetch('/api/personnel').then(r => r.json()) : Promise.resolve(null)
+    ]).then(([wpRes, shRes, polRes, grpRes, cfRes, pRes]) => {
       if (wpRes.success && wpRes.data) {
         setWorkplaces(wpRes.data);
-        if (wpRes.data.length > 0) setWorkplaceId(wpRes.data[0].id);
+        if (wpRes.data.length > 0 && !editId) setWorkplaceId(wpRes.data[0].id);
       }
       if (shRes.success && shRes.data) {
         setShifts(shRes.data);
-        if (shRes.data.length > 0) setShiftId(shRes.data[0].id);
+        if (shRes.data.length > 0 && !editId) setShiftId(shRes.data[0].id);
       }
       if (polRes.success && polRes.data) {
         setPolicies(polRes.data);
-        if (polRes.data.length > 0) setWorkPolicyId(polRes.data[0].id);
+        if (polRes.data.length > 0 && !editId) setWorkPolicyId(polRes.data[0].id);
       }
       if (grpRes.success && grpRes.data) {
         setGroups(grpRes.data);
-        if (grpRes.data.length > 0) setGroupId(grpRes.data[0].id);
+        if (grpRes.data.length > 0 && !editId) setGroupId(grpRes.data[0].id);
       }
       if (cfRes.success && cfRes.customFields) {
         setCustomFieldDefs(cfRes.customFields);
       }
+      if (pRes && pRes.success && pRes.data) {
+        const p = pRes.data.find((x: any) => x.id === editId);
+        if (p) {
+          setUsername(p.username);
+          setFirstName(p.firstName);
+          setLastName(p.lastName);
+          setNationalCode(p.nationalCode);
+          setPhone(p.phone || '');
+          setPersonnelCode(p.personnelCode);
+          if (p.workplaceId) setWorkplaceId(p.workplaceId);
+          if (p.groupId) setGroupId(p.groupId);
+          if (p.jobTitle) setJobTitle(p.jobTitle);
+          setAuthGps(p.authGps ?? true);
+          setAuthWifi(p.authWifi ?? false);
+          setAuthDeviceLimit(p.authDeviceLimit ?? true);
+          if (p.customFields) setCustomFieldValues(p.customFields);
+        }
+      }
     });
-  }, []);
+  }, [editId]);
 
   // Enter key navigation handler (مورد ۱۱: فشردن اینتر فوکوس را به فیلد بعدی منتقل کند)
   const handleKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
@@ -205,9 +226,10 @@ export default function NewPersonnelPage() {
     setSaving(true);
     try {
       const res = await fetch('/api/personnel', {
-        method: 'POST',
+        method: editId ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          id: editId || undefined,
           username: username || `user_${nationalCode}`,
           password,
           firstName,
@@ -231,7 +253,7 @@ export default function NewPersonnelPage() {
       });
       const data = await res.json();
       if (data.success) {
-        setSuccess('پرسنل جدید با موفقیت در پایگاه داده ثبت شد!');
+        setSuccess(editId ? 'اطلاعات پرسنل با موفقیت بروزرسانی شد!' : 'پرسنل جدید با موفقیت در پایگاه داده ثبت شد!');
         setTimeout(() => {
           router.push('/dashboard/personnel');
         }, 1200);
@@ -255,7 +277,7 @@ export default function NewPersonnelPage() {
         <div>
           <h1 className="text-xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
             <User className="w-6 h-6 text-purple-700 dark:text-purple-400" />
-            <span>تعریف پرسنل جدید</span>
+            <span>{editId ? 'ویرایش اطلاعات پرسنل' : 'تعریف پرسنل جدید'}</span>
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             ثبت اطلاعات شناسنامه‌ای، شغلی، انتساب شیفت کاری و روش‌های مجاز احراز هویت
@@ -632,13 +654,6 @@ export default function NewPersonnelPage() {
                 <Wrench className="w-4 h-4 text-purple-600" />
                 <span>فیلدهای سفارشی سازمانی</span>
               </h2>
-              <button
-                type="button"
-                onClick={() => setCustomFieldModalOpen(true)}
-                className="text-xs font-bold text-purple-600 hover:text-purple-700 dark:text-purple-400 flex items-center gap-1"
-              >
-                مدیریت فیلدها
-              </button>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -704,7 +719,7 @@ export default function NewPersonnelPage() {
             disabled={saving || !hasPrerequisites}
             className="px-8 py-3 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-bold shadow-lg shadow-purple-600/20 active:scale-95 transition-all disabled:opacity-50 flex items-center gap-2"
           >
-            {saving ? 'در حال ثبت...' : 'ثبت نهایی پرسنل در سیستم'}
+            {saving ? 'در حال ثبت...' : editId ? 'بروزرسانی اطلاعات' : 'ثبت نهایی و ایجاد پرونده'}
           </button>
         </div>
       </form>

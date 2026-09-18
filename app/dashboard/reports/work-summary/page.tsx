@@ -142,17 +142,22 @@ export default function WorkSummaryReportPage() {
         if (l.status === 'EARLY_LEAVE') earlyLeaveMins += 30;
       });
 
+      const toPersian = (str: string | number) => {
+        const f = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+        return String(str).replace(/[0-9]/g, w => f[parseInt(w)]);
+      };
+
       const formatHM = (mins: number) => {
         const h = Math.floor(mins / 60);
         const m = mins % 60;
-        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        return toPersian(`${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
       };
 
       return {
         id: p.id,
-        code: p.personnelCode,
+        code: toPersian(p.personnelCode),
         name: `${p.firstName} ${p.lastName}`,
-        shiftPresence: daysCount > 0 ? `${daysCount * 8}:۰۰` : '۰۰:۰۰',
+        shiftPresence: daysCount > 0 ? toPersian(`${daysCount * 8}:00`) : '۰۰:۰۰',
         absenceAndShortage: delayMins + earlyLeaveMins > 0 ? formatHM(delayMins + earlyLeaveMins) : '۰۰:۰۰',
         overtime: overtimeMins > 0 ? formatHM(overtimeMins) : '۰۰:۰۰',
         mission: missionMins > 0 ? formatHM(missionMins) : '۰۰:۰۰',
@@ -160,10 +165,10 @@ export default function WorkSummaryReportPage() {
         estelajiLeave: estelajiMins > 0 ? formatHM(estelajiMins) : '۰۰:۰۰',
         unpaidLeave: unpaidMins > 0 ? formatHM(unpaidMins) : '۰۰:۰۰',
         extraPresence: overtimeMins > 0 ? formatHM(overtimeMins) : '۰۰:۰۰',
-        workingDays: daysCount,
+        workingDays: toPersian(daysCount),
         absence: daysCount === 0 ? '۱ روز' : '۰۰:۰۰',
         nightShift: p.shiftName?.includes('شب') ? '۰۸:۰۰' : '۰۰:۰۰',
-        obligatory: daysCount > 0 ? `${daysCount * 8}:۰۰` : '۰۰:۰۰',
+        obligatory: daysCount > 0 ? toPersian(`${daysCount * 8}:00`) : '۰۰:۰۰',
         delay: delayMins > 0 ? formatHM(delayMins) : '۰۰:۰۰',
         earlyLeave: earlyLeaveMins > 0 ? formatHM(earlyLeaveMins) : '۰۰:۰۰',
       };
@@ -394,7 +399,7 @@ export default function WorkSummaryReportPage() {
                 <div
                   key={col.id}
                   onClick={() => toggleColumn(col.id)}
-                  className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-750/50 hover:bg-purple-50/50 dark:hover:bg-slate-700 border border-slate-100 dark:border-slate-700 cursor-pointer transition-all"
+                  className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 hover:bg-purple-50/50 dark:hover:bg-slate-700 border border-slate-100 dark:border-slate-700 cursor-pointer transition-all"
                 >
                   {/* Purple Switch Toggle */}
                   <div className="relative inline-flex items-center cursor-pointer">

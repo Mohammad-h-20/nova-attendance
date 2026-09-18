@@ -7,7 +7,8 @@ import {
   Plus,
   Trash2,
   CheckCircle2,
-  X
+  X,
+  Edit2
 } from 'lucide-react';
 import { DepartmentGroup } from '@/lib/types';
 
@@ -19,6 +20,8 @@ function GroupsContent() {
   const [modalOpen, setModalOpen] = useState(false);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+
+  const [editGroupId, setEditGroupId] = useState<string | null>(null);
 
   const fetchGroups = async () => {
     setLoading(true);
@@ -38,6 +41,9 @@ function GroupsContent() {
   useEffect(() => {
     fetchGroups();
     if (searchParams.get('new') === '1') {
+      setEditGroupId(null);
+      setName('');
+      setDescription('');
       setModalOpen(true);
     }
   }, [searchParams]);
@@ -47,13 +53,17 @@ function GroupsContent() {
     if (!name.trim()) return;
 
     try {
+      const payload: any = { name, description };
+      if (editGroupId) payload.id = editGroupId;
+
       const res = await fetch('/api/groups', {
-        method: 'POST',
+        method: editGroupId ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, description })
+        body: JSON.stringify(payload)
       });
       const data = await res.json();
       if (data.success) {
+        setEditGroupId(null);
         setName('');
         setDescription('');
         setModalOpen(false);
@@ -62,6 +72,13 @@ function GroupsContent() {
     } catch (e) {
       console.error(e);
     }
+  };
+
+  const handleOpenEdit = (grp: DepartmentGroup) => {
+    setEditGroupId(grp.id);
+    setName(grp.name);
+    setDescription(grp.description || '');
+    setModalOpen(true);
   };
 
   const handleDelete = async (id: string) => {
@@ -91,7 +108,12 @@ function GroupsContent() {
         </div>
 
         <button
-          onClick={() => setModalOpen(true)}
+          onClick={() => {
+            setEditGroupId(null);
+            setName('');
+            setDescription('');
+            setModalOpen(true);
+          }}
           className="inline-flex items-center gap-2 px-4 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-bold text-xs shadow-md shadow-purple-600/20 active:scale-95 transition-all"
         >
           <Plus className="w-4 h-4" />
@@ -117,13 +139,22 @@ function GroupsContent() {
             </div>
             <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
               <span>تاریخ ایجاد: {grp.createdAt}</span>
-              <button
-                onClick={() => handleDelete(grp.id)}
-                className="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950 rounded-lg transition-colors"
-                title="حذف گروه"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={() => handleOpenEdit(grp)}
+                  className="p-1.5 text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950 rounded-lg transition-colors"
+                  title="ویرایش گروه"
+                >
+                  <Edit2 className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => handleDelete(grp.id)}
+                  className="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950 rounded-lg transition-colors"
+                  title="حذف گروه"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           </div>
         ))}
@@ -134,7 +165,12 @@ function GroupsContent() {
           <Users2 className="w-12 h-12 text-slate-300 mx-auto mb-3" />
           <p className="text-sm font-bold text-slate-600 dark:text-slate-300">هیچ گروه سازمانی ثبت نشده است</p>
           <button
-            onClick={() => setModalOpen(true)}
+            onClick={() => {
+              setEditGroupId(null);
+              setName('');
+              setDescription('');
+              setModalOpen(true);
+            }}
             className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-purple-700 text-white rounded-xl text-xs font-bold"
           >
             <Plus className="w-4 h-4" />
@@ -148,7 +184,9 @@ function GroupsContent() {
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white dark:bg-slate-800 rounded-3xl p-6 max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-700 animate-in zoom-in-95 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700">
-              <span className="font-bold text-sm text-slate-900 dark:text-white">تعریف گروه سازمانی جدید</span>
+              <span className="font-bold text-sm text-slate-900 dark:text-white">
+                {editGroupId ? 'ویرایش گروه سازمانی' : 'تعریف گروه سازمانی جدید'}
+              </span>
               <button onClick={() => setModalOpen(false)} className="text-slate-400">
                 <X className="w-5 h-5" />
               </button>
@@ -185,7 +223,7 @@ function GroupsContent() {
                   type="submit"
                   className="px-6 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-bold shadow-md"
                 >
-                  ثبت گروه
+                  {editGroupId ? 'ویرایش گروه' : 'ثبت گروه'}
                 </button>
               </div>
             </form>
