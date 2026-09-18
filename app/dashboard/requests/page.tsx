@@ -41,14 +41,15 @@ function Pure24HourPicker({
   return (
     <div>
       {label && <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">{label}</label>}
-      <div className="flex items-center justify-center gap-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5" dir="rtl">
-        {/* ستون اول سمت راست: ساعت ۰۰ تا ۲۳ */}
+      <div className="flex items-center justify-center gap-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5" dir="ltr">
+        {/* ستون اول سمت چپ: ساعت ۰۰ تا ۲۳ */}
         <div className="flex items-center gap-1">
+          <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">ساعت</span>
           <select
             value={h}
             onChange={(e) => onChange(`${e.target.value.padStart(2, '0')}:${m}`)}
             className="bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg px-2 py-1 font-bold text-purple-700 dark:text-purple-300 cursor-pointer focus:outline-none text-xs text-center"
-            title="ساعت (۰ تا ۲۳)"
+            title="ساعت (۰۰ تا ۲۳)"
           >
             {hours.map((hr) => (
               <option key={hr} value={hr} className="bg-white dark:bg-slate-800 text-slate-800 dark:text-white">
@@ -56,18 +57,17 @@ function Pure24HourPicker({
               </option>
             ))}
           </select>
-          <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">ساعت</span>
         </div>
 
         <span className="font-bold text-slate-400">:</span>
 
-        {/* ستون دوم سمت چپ: دقیقه ۰۰ تا ۵۵ */}
+        {/* ستون دوم سمت راست: دقیقه ۰۰ تا ۵۵ */}
         <div className="flex items-center gap-1">
           <select
             value={m}
             onChange={(e) => onChange(`${h}:${e.target.value.padStart(2, '0')}`)}
             className="bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg px-2 py-1 font-bold text-purple-700 dark:text-purple-300 cursor-pointer focus:outline-none text-xs text-center"
-            title="دقیقه"
+            title="دقیقه (۰۰ تا ۵۵)"
           >
             {minutes.map((min) => (
               <option key={min} value={min} className="bg-white dark:bg-slate-800 text-slate-800 dark:text-white">

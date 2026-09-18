@@ -41,13 +41,15 @@ function TimePicker24({
       <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
         {label}
       </label>
-      <div className="flex items-center justify-center gap-3 bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-xl p-2.5" dir="rtl">
-        {/* ستون اول سمت راست: ساعت ۰۰ تا ۲۳ */}
+      <div className="flex items-center justify-center gap-3 bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-xl p-2.5" dir="ltr">
+        {/* ستون اول سمت چپ: ساعت ۰۰ تا ۲۳ */}
         <div className="flex items-center gap-1.5">
+          <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">ساعت</span>
           <select
             value={h}
             onChange={(e) => onChange(`${e.target.value.padStart(2, '0')}:${m}`)}
             className="px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg text-xs font-bold text-purple-700 dark:text-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-600 cursor-pointer text-center"
+            title="ساعت (۰۰ تا ۲۳)"
           >
             {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map((hour) => (
               <option key={hour} value={hour}>
@@ -55,17 +57,17 @@ function TimePicker24({
               </option>
             ))}
           </select>
-          <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">ساعت</span>
         </div>
 
         <span className="text-base font-bold text-slate-400">:</span>
 
-        {/* ستون دوم سمت چپ: دقیقه ۰۰ تا ۵۹ */}
+        {/* ستون دوم سمت راست: دقیقه ۰۰ تا ۵۹ */}
         <div className="flex items-center gap-1.5">
           <select
             value={m}
             onChange={(e) => onChange(`${h}:${e.target.value.padStart(2, '0')}`)}
             className="px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg text-xs font-bold text-purple-700 dark:text-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-600 cursor-pointer text-center"
+            title="دقیقه (۰۰ تا ۵۹)"
           >
             {Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0')).map((min) => (
               <option key={min} value={min}>
@@ -82,7 +84,7 @@ function TimePicker24({
 
 const Time24Selector = TimePicker24;
 
-// سلکتور زمان فشرده داخل سلول‌های جدول شیفت هفتگی (دقیقاً مطابق تصویر ۱)
+// سلکتور زمان فشرده داخل سلول‌های جدول شیفت هفتگی (چپ: ساعت ۰۰ تا ۲۳ | راست: دقیقه ۰۰ تا ۵۵)
 function CellTimeInput({
   value,
   onChange,
@@ -104,15 +106,15 @@ function CellTimeInput({
           : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-600 hover:border-purple-400 focus-within:ring-2 focus-within:ring-purple-600 shadow-sm'
       }`}
     >
-      <Clock className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0 ml-1.5" />
-      <div className="flex items-center gap-1 text-xs font-bold" dir="rtl">
-        {/* راست: ساعت */}
+      <Clock className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0 mr-1.5" />
+      <div className="flex items-center gap-1.5 text-xs font-bold" dir="ltr">
+        {/* ستون چپ: ساعت (۰۰ الی ۲۳) */}
         <select
           disabled={disabled}
           value={h}
           onChange={(e) => onChange(`${e.target.value.padStart(2, '0')}:${m}`)}
           className="bg-transparent text-purple-700 dark:text-purple-300 focus:outline-none cursor-pointer p-0 text-center font-bold"
-          title="ساعت (۰ تا ۲۳)"
+          title="ساعت (۰۰ تا ۲۳)"
         >
           {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map((hour) => (
             <option key={hour} value={hour} className="dark:bg-slate-800 text-slate-900 dark:text-white">
@@ -120,14 +122,14 @@ function CellTimeInput({
             </option>
           ))}
         </select>
-        <span className="text-slate-400">:</span>
-        {/* چپ: دقیقه */}
+        <span className="text-slate-400 font-bold">:</span>
+        {/* ستون راست: دقیقه (۰۰ الی ۵۵) */}
         <select
           disabled={disabled}
           value={m}
           onChange={(e) => onChange(`${h}:${e.target.value.padStart(2, '0')}`)}
           className="bg-transparent text-purple-700 dark:text-purple-300 focus:outline-none cursor-pointer p-0 text-center font-bold"
-          title="دقیقه"
+          title="دقیقه (۰۰ تا ۵۵)"
         >
           {['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55'].map((min) => (
             <option key={min} value={min} className="dark:bg-slate-800 text-slate-900 dark:text-white">
