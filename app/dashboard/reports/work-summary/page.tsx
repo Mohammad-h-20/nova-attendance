@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   FileSpreadsheet,
+  Clock,
   Search,
   Download,
   Calendar,
@@ -16,6 +17,9 @@ import {
   ExternalLink
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
+import DatePicker from 'react-multi-date-picker';
+import persian from 'react-date-object/calendars/persian';
+import persian_fa from 'react-date-object/locales/persian_fa';
 
 interface ColumnConfig {
   id: string;
@@ -248,11 +252,13 @@ export default function WorkSummaryReportPage() {
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
               از تاریخ
             </label>
-            <input
-              type="text"
+            <DatePicker
               value={fromDate}
-              onChange={(e) => setFromDate(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-purple-600"
+              onChange={(date: any) => setFromDate(date?.format('YYYY-MM-DD') || '')}
+              calendar={persian}
+              locale={persian_fa}
+              calendarPosition="bottom-right"
+              inputClass="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-purple-600 dark:text-white"
             />
           </div>
 
@@ -260,11 +266,13 @@ export default function WorkSummaryReportPage() {
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
               تا تاریخ
             </label>
-            <input
-              type="text"
+            <DatePicker
               value={toDate}
-              onChange={(e) => setToDate(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-purple-600"
+              onChange={(date: any) => setToDate(date?.format('YYYY-MM-DD') || '')}
+              calendar={persian}
+              locale={persian_fa}
+              calendarPosition="bottom-right"
+              inputClass="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-purple-600 dark:text-white"
             />
           </div>
 

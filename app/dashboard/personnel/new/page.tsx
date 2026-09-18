@@ -646,71 +646,7 @@ export default function NewPersonnelPage() {
           </div>
         </div>
 
-        {/* فیلدهای اختصاصی پرسنلی (تنها در صورت تعریف شدن توسط مدیر نمایش داده می‌شوند) */}
-        {customFieldDefs.length > 0 && (
-          <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-              <h2 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                <Wrench className="w-4 h-4 text-purple-600" />
-                <span>فیلدهای سفارشی سازمانی</span>
-              </h2>
-            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {customFieldDefs.map(cf => (
-                <div key={cf.id}>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                    {cf.label} {cf.required && <span className="text-rose-500">*</span>}
-                  </label>
-                  {cf.type === 'TEXT' && (
-                    <input
-                      type="text"
-                      required={cf.required}
-                      value={customFieldValues[cf.id] || ''}
-                      onChange={(e) => setCustomFieldValues({ ...customFieldValues, [cf.id]: e.target.value })}
-                      placeholder={cf.label}
-                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs"
-                    />
-                  )}
-                  {cf.type === 'NUMBER' && (
-                    <input
-                      type="number"
-                      required={cf.required}
-                      value={customFieldValues[cf.id] || ''}
-                      onChange={(e) => setCustomFieldValues({ ...customFieldValues, [cf.id]: e.target.value })}
-                      placeholder="عدد"
-                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold"
-                    />
-                  )}
-                  {cf.type === 'DROPDOWN' && (
-                    <select
-                      required={cf.required}
-                      value={customFieldValues[cf.id] || ''}
-                      onChange={(e) => setCustomFieldValues({ ...customFieldValues, [cf.id]: e.target.value })}
-                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs"
-                    >
-                      <option value="">-- انتخاب کنید --</option>
-                      {cf.options?.map((opt, i) => (
-                        <option key={i} value={opt}>{opt}</option>
-                      ))}
-                    </select>
-                  )}
-                  {cf.type === 'BOOLEAN' && (
-                    <label className="flex items-center gap-2 mt-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={Boolean(customFieldValues[cf.id])}
-                        onChange={(e) => setCustomFieldValues({ ...customFieldValues, [cf.id]: e.target.checked })}
-                        className="w-4 h-4 text-purple-600 rounded"
-                      />
-                      <span className="text-xs text-slate-700 dark:text-slate-300">فعال / تایید شده</span>
-                    </label>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
 
         {/* دکمه نهایی ثبت پرسنل */}
         <div className="pt-2 flex justify-end">
