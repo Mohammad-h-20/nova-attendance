@@ -27,6 +27,7 @@ import { Personnel } from '@/lib/types';
 import DatePicker from 'react-multi-date-picker';
 import persian from 'react-date-object/calendars/persian';
 import persian_fa from 'react-date-object/locales/persian_fa';
+import { Scanner } from '@yudiel/react-qr-scanner';
 
 export default function MobilePortalPage() {
   const [personnelList, setPersonnelList] = useState<Personnel[]>([]);
@@ -877,7 +878,7 @@ export default function MobilePortalPage() {
       {/* QR Scanner Camera Overlay Modal */}
       {isQrScannerOpen && (
         <div className="fixed inset-0 bg-black/90 z-50 flex flex-col items-center justify-between p-6 text-white text-right">
-          <div className="w-full max-w-sm flex items-center justify-between">
+          <div className="w-full max-w-sm flex items-center justify-between mt-10">
             <span className="font-bold text-sm">
               اسکن بارکد {qrScanningType === 'CHECK_IN' ? 'ورود' : 'خروج'}
             </span>
@@ -889,21 +890,27 @@ export default function MobilePortalPage() {
             </button>
           </div>
 
-          <div className="w-64 h-64 border-2 border-emerald-400 rounded-3xl relative overflow-hidden flex items-center justify-center shadow-[0_0_50px_rgba(52,211,153,0.3)]">
-            <div className="absolute inset-x-0 h-1 bg-emerald-400 animate-pulse" />
-            <div className="text-center p-4">
-              <Camera className="w-10 h-10 mx-auto text-emerald-400 mb-2 animate-bounce" />
-              <p className="text-xs text-emerald-200">دوربین را روی پوستر QR بگیرید</p>
-            </div>
+          <div className="w-full max-w-sm aspect-square border-2 border-emerald-400 rounded-3xl relative overflow-hidden flex items-center justify-center shadow-[0_0_50px_rgba(52,211,153,0.3)] bg-black">
+            <Scanner
+              onScan={(result) => {
+                if (result && result.length > 0) {
+                  const value = result[0].rawValue;
+                  if (value.includes(qrScanningType)) {
+                    handleRecordAttendance(qrScanningType);
+                  } else {
+                     alert("بارکد اسکن شده مربوط به این نوع تردد نیست یا نامعتبر است.");
+                     setIsQrScannerOpen(false);
+                  }
+                }
+              }}
+              styles={{ container: { width: '100%', height: '100%' } }}
+            />
           </div>
 
-          <div className="w-full max-w-sm space-y-3 text-center">
-            <button
-              onClick={() => handleRecordAttendance(qrScanningType)}
-              className="w-full py-3 bg-emerald-500 hover:bg-emerald-600 text-slate-900 font-bold rounded-2xl text-xs shadow-lg"
-            >
-              شبیه‌سازی اسکن موفق بارکد
-            </button>
+          <div className="w-full max-w-sm space-y-3 text-center mb-10">
+            <p className="text-xs text-emerald-200">
+               دوربین را روی پوستر QR بگیرید
+            </p>
           </div>
         </div>
       )}

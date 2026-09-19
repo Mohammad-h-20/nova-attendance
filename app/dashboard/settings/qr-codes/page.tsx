@@ -7,6 +7,7 @@ import {
   MapPin, ShieldCheck, CheckCircle2, ArrowRight 
 } from 'lucide-react';
 import { Workplace } from '@/lib/types';
+import QRCode from 'react-qr-code';
 
 export default function QrCodesPage() {
   const [workplaces, setWorkplaces] = useState<Workplace[]>([]);
@@ -146,42 +147,12 @@ export default function QrCodesPage() {
         {/* QR Simulation Box */}
         <div className="p-6 bg-slate-50 dark:bg-slate-800/80 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 inline-block">
           <div className="w-64 h-64 mx-auto bg-white p-4 rounded-xl shadow-inner flex flex-col items-center justify-center relative">
-            {/* SVG Real QR Matrix representation */}
-            <svg viewBox="0 0 100 100" className="w-full h-full text-slate-900">
-              <rect width="100" height="100" fill="white" />
-              {/* Corner squares */}
-              <rect x="5" y="5" width="26" height="26" fill="currentColor" />
-              <rect x="8" y="8" width="20" height="20" fill="white" />
-              <rect x="11" y="11" width="14" height="14" fill="currentColor" />
-
-              <rect x="69" y="5" width="26" height="26" fill="currentColor" />
-              <rect x="72" y="8" width="20" height="20" fill="white" />
-              <rect x="75" y="11" width="14" height="14" fill="currentColor" />
-
-              <rect x="5" y="69" width="26" height="26" fill="currentColor" />
-              <rect x="8" y="72" width="20" height="20" fill="white" />
-              <rect x="11" y="75" width="14" height="14" fill="currentColor" />
-
-              {/* Data dots pattern */}
-              <rect x="36" y="10" width="8" height="8" fill="currentColor" />
-              <rect x="48" y="10" width="8" height="8" fill="currentColor" />
-              <rect x="36" y="22" width="8" height="8" fill="currentColor" />
-              <rect x="52" y="26" width="6" height="6" fill="currentColor" />
-              <rect x="10" y="38" width="8" height="8" fill="currentColor" />
-              <rect x="22" y="42" width="6" height="6" fill="currentColor" />
-              <rect x="36" y="38" width="12" height="12" fill="currentColor" />
-              <rect x="56" y="40" width="8" height="8" fill="currentColor" />
-              <rect x="70" y="38" width="8" height="8" fill="currentColor" />
-              <rect x="84" y="44" width="8" height="8" fill="currentColor" />
-              <rect x="40" y="56" width="8" height="8" fill="currentColor" />
-              <rect x="54" y="56" width="8" height="8" fill="currentColor" />
-              <rect x="68" y="58" width="10" height="10" fill="currentColor" />
-              <rect x="82" y="60" width="6" height="6" fill="currentColor" />
-              <rect x="38" y="72" width="8" height="8" fill="currentColor" />
-              <rect x="52" y="74" width="8" height="8" fill="currentColor" />
-              <rect x="68" y="76" width="8" height="8" fill="currentColor" />
-              <rect x="82" y="74" width="8" height="8" fill="currentColor" />
-            </svg>
+            <QRCode 
+              value={token} 
+              size={256}
+              style={{ height: "auto", maxWidth: "100%", width: "100%" }}
+              viewBox={`0 0 256 256`}
+            />
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
               <div className="w-10 h-10 rounded-xl bg-purple-700 text-white font-extrabold flex items-center justify-center text-sm shadow-lg border-2 border-white">
                 نوا
