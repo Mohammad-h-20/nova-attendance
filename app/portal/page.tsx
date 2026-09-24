@@ -29,6 +29,39 @@ import persian from 'react-date-object/calendars/persian';
 import persian_fa from 'react-date-object/locales/persian_fa';
 import { Scanner } from '@yudiel/react-qr-scanner';
 
+// نرمال‌سازی نوع تردد: QRهای قدیمی ENTRANCE/EXIT و QRهای جدید CHECK_IN/CHECK_OUT را یکسان می‌کند
+// تا پوسترهای چاپ‌شده قبلی هم همچنان معتبر بمانند
+function normalizeTrafficType(raw: string | null | undefined): 'CHECK_IN' | 'CHECK_OUT' | null {
+  if (!raw) return null;
+  const v = raw.trim().toUpperCase();
+  if (v === 'CHECK_IN' || v === 'ENTRANCE' || v === 'ENTRY' || v === 'IN' || v === 'ورود') return 'CHECK_IN';
+  if (v === 'CHECK_OUT' || v === 'EXIT' || v === 'OUT' || v === 'خروج') return 'CHECK_OUT';
+  return null;
+}
+
+// استخراج نوع تردد از مقدار اسکن‌شده (URL کامل یا فقط کد نوع)
+function extractTrafficTypeFromScan(value: string | null | undefined): 'CHECK_IN' | 'CHECK_OUT' | null {
+  if (!value) return null;
+  try {
+    // حالت ۱: URL مثل /portal?action=scan&type=EXIT&wp=... یا type=CHECK_OUT
+    const m = value.match(/[?&]type=([^&]+)/i);
+    if (m) {
+      const normalized = normalizeTrafficType(decodeURIComponent(m[1]));
+      if (normalized) return normalized;
+    }
+    // حالت ۲: خود مقدار فقط کد است (ENTRANCE / EXIT / CHECK_IN / CHECK_OUT)
+    const direct = normalizeTrafficType(value);
+    if (direct) return direct;
+  } catch {
+    // ignore
+  }
+  // حالت ۳ (سازگاری عقب‌رو): جستجوی زیررشته‌ای در کل متن اسکن‌شده
+  const vu = value.toUpperCase();
+  if (vu.includes('CHECK_OUT') || vu.includes('EXIT')) return 'CHECK_OUT';
+  if (vu.includes('CHECK_IN') || vu.includes('ENTRANCE')) return 'CHECK_IN';
+  return null;
+}
+
 export default function MobilePortalPage() {
   const [personnelList, setPersonnelList] = useState<Personnel[]>([]);
   const [selectedPersonnel, setSelectedPersonnel] = useState<Personnel | null>(null);
@@ -112,7 +145,7 @@ export default function MobilePortalPage() {
     if (typeof window !== 'undefined' && selectedPersonnel) {
       const params = new URLSearchParams(window.location.search);
       const action = params.get('action');
-      const type = params.get('type') as 'CHECK_IN' | 'CHECK_OUT';
+      const type = normalizeTrafficType(params.get('type'));
       
       if (action === 'scan' && type) {
          window.history.replaceState({}, '', '/portal');
@@ -1006,9 +1039,14 @@ export default function MobilePortalPage() {
             <Scanner
               onScan={(result) => {
                 if (result && result.length > 0) {
-                  const value = result[0].rawValue;
-                  if (value.includes(qrScanningType)) {
+                  const value = result[0].rawValue || '';
+                  const scannedType = extractTrafficTypeFromScan(value);
+                  if (scannedType && scannedType === qrScanningType) {
                     handleRecordAttendance(qrScanningType);
+                  } else if (scannedType) {
+                    // بارکد معتبر است اما برای دکمه دیگر (ورود/خروج اشتباه) است
+                    alert(`بارکد اسکن‌شده مربوط به «${scannedType === 'CHECK_IN' ? 'ورود' : 'خروج'}» است ولی شما دکمه «${qrScanningType === 'CHECK_IN' ? 'ورود' : 'خروج'}» را انتخاب کرده‌اید.`);
+                    setIsQrScannerOpen(false);
                   } else {
                      alert("بارکد اسکن شده مربوط به این نوع تردد نیست یا نامعتبر است.");
                      setIsQrScannerOpen(false);

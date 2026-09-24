@@ -12,7 +12,7 @@ import QRCode from 'react-qr-code';
 export default function QrCodesPage() {
   const [workplaces, setWorkplaces] = useState<Workplace[]>([]);
   const [selectedWp, setSelectedWp] = useState<string>('');
-  const [qrType, setQrType] = useState<'ENTRANCE' | 'EXIT'>('ENTRANCE');
+  const [qrType, setQrType] = useState<'CHECK_IN' | 'CHECK_OUT'>('CHECK_IN');
   const [token, setToken] = useState<string>('');
   const [timestamp, setTimestamp] = useState<string>('');
 
@@ -105,9 +105,9 @@ export default function QrCodesPage() {
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
-                onClick={() => setQrType('ENTRANCE')}
+                onClick={() => setQrType('CHECK_IN')}
                 className={`py-2 px-3 rounded-xl text-xs font-bold border transition ${
-                  qrType === 'ENTRANCE'
+                  qrType === 'CHECK_IN'
                     ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 text-emerald-700 dark:text-emerald-300'
                     : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600'
                 }`}
@@ -116,9 +116,9 @@ export default function QrCodesPage() {
               </button>
               <button
                 type="button"
-                onClick={() => setQrType('EXIT')}
+                onClick={() => setQrType('CHECK_OUT')}
                 className={`py-2 px-3 rounded-xl text-xs font-bold border transition ${
-                  qrType === 'EXIT'
+                  qrType === 'CHECK_OUT'
                     ? 'bg-rose-50 dark:bg-rose-950/50 border-rose-500 text-rose-700 dark:text-rose-300'
                     : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600'
                 }`}
@@ -137,7 +137,7 @@ export default function QrCodesPage() {
             سامانه حضور و غیاب هوشمند حضورک
           </div>
           <h2 className="text-xl font-black text-slate-800 dark:text-white pt-1">
-            {qrType === 'ENTRANCE' ? 'ورود پرسنل به سازمان' : 'خروج پرسنل از سازمان'}
+            {qrType === 'CHECK_IN' ? 'ورود پرسنل به سازمان' : 'خروج پرسنل از سازمان'}
           </h2>
           <p className="text-xs text-slate-500 flex items-center justify-center gap-1">
             <Building2 className="w-3.5 h-3.5 text-purple-600" />
