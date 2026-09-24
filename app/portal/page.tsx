@@ -52,7 +52,7 @@ export default function MobilePortalPage() {
   const [distance, setDistance] = useState(18); // 18 meters from workplace
 
   // Request form state
-  const [reqType, setReqType] = useState<'مرخصی ساعتی' | 'مرخصی روزانه' | 'ماموریت ساعتی' | 'ماموریت روزانه'>('مرخصی ساعتی');
+  const [reqType, setReqType] = useState<string>('مرخصی ساعتی');
   const [reqReason, setReqReason] = useState('');
   const [reqStartTime, setReqStartTime] = useState('09:00');
   const [reqEndTime, setReqEndTime] = useState('12:00');
