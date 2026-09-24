@@ -92,6 +92,7 @@ function RequestsContent() {
   const [toDate, setToDate] = useState('1405-06-31');
   const [selectedType, setSelectedType] = useState('همه');
   const [selectedPersonnel, setSelectedPersonnel] = useState('همه');
+  const [sortOrder, setSortOrder] = useState<'submit-desc' | 'submit-asc' | 'start-desc' | 'start-asc'>('submit-desc');
 
   const [requests, setRequests] = useState<RequestItem[]>([]);
   const [personnelList, setPersonnelList] = useState<any[]>([]);
@@ -100,7 +101,7 @@ function RequestsContent() {
 
   // New Request Modal State (Cascading Dropdowns matching Image 3)
   const [modalOpen, setModalOpen] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<'مرخصی' | 'ماموریت' | 'تردد'>('مرخصی');
+  const [selectedCategory, setSelectedCategory] = useState<'مرخصی' | 'ماموریت' | 'تردد' | 'اضافه کاری'>('مرخصی');
   const [selectedRequestName, setSelectedRequestName] = useState<string>('مرخصی استحقاقی روزانه');
 
   // Sub-options mapping
@@ -117,6 +118,10 @@ function RequestsContent() {
     ],
     'تردد': [
       'ثبت تردد فراموش شده (دستی)'
+    ],
+    'اضافه کاری': [
+      'اضافه کاری ساعتی',
+      'اضافه کاری روزانه'
     ]
   };
 
@@ -182,7 +187,7 @@ function RequestsContent() {
     fetchRequests();
   }, [activeStatus, selectedType, selectedPersonnel]);
 
-  const handleCategoryChange = (cat: 'مرخصی' | 'ماموریت' | 'تردد') => {
+  const handleCategoryChange = (cat: 'مرخصی' | 'ماموریت' | 'تردد' | 'اضافه کاری') => {
     setSelectedCategory(cat);
     const subList = categorySubTypes[cat] || [];
     setSelectedRequestName(subList[0] || '');
@@ -259,7 +264,7 @@ function RequestsContent() {
 
   const exportExcel = () => {
     const ws = XLSX.utils.json_to_sheet(
-      requests.map((r) => ({
+      sortedRequests.map((r) => ({
         'نام پرسنل': r.personnelName,
         'کد پرسنلی': r.personnelCode,
         'نوع درخواست': r.type,
@@ -275,6 +280,13 @@ function RequestsContent() {
     XLSX.utils.book_append_sheet(wb, ws, 'درخواست‌ها');
     XLSX.writeFile(wb, `لیست_درخواست‌ها.xlsx`);
   };
+
+  const sortedRequests = [...requests].sort((a, b) => {
+    if (sortOrder === 'start-desc') return (b.startDate || '').localeCompare(a.startDate || '');
+    if (sortOrder === 'start-asc') return (a.startDate || '').localeCompare(b.startDate || '');
+    if (sortOrder === 'submit-asc') return (a.submitDate || '').localeCompare(b.submitDate || '');
+    return (b.submitDate || '').localeCompare(a.submitDate || '');
+  });
 
   const isHourly = selectedRequestName.includes('ساعتی');
   const isTraffic = selectedCategory === 'تردد';
@@ -415,6 +427,24 @@ function RequestsContent() {
               <option value="ماموریت ساعتی">ماموریت ساعتی</option>
               <option value="ماموریت روزانه">ماموریت روزانه</option>
               <option value="تردد دستی">تردد دستی</option>
+              <option value="اضافه کاری ساعتی">اضافه کاری ساعتی</option>
+              <option value="اضافه کاری روزانه">اضافه کاری روزانه</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">مرتب‌سازی</label>
+            <select
+              value={sortOrder}
+              onChange={(e) => setSortOrder(e.target.value as any)}
+              className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border text-xs font-bold"
+            >
+              <option value="submit-desc">تاریخ ثبت: جدیدترین اول</option>
+              <option value="submit-asc">تاریخ ثبت: قدیمی‌ترین اول</option>
+              <option value="start-desc">تاریخ شروع: جدیدترین اول</option>
+              <option value="start-asc">تاریخ شروع: قدیمی‌ترین اول</option>
             </select>
           </div>
         </div>
@@ -447,7 +477,7 @@ function RequestsContent() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
-              {requests.map((req) => (
+              {sortedRequests.map((req) => (
                 <tr key={req.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
                   <td className="py-3.5 px-4">
                     <div className="font-bold text-slate-900 dark:text-white">{req.personnelName}</div>
@@ -460,6 +490,8 @@ function RequestsContent() {
                           ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800'
                           : req.type.includes('ماموریت')
                           ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800'
+                          : req.type.includes('اضافه')
+                          ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
                           : 'bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800'
                       }`}
                     >
@@ -533,7 +565,7 @@ function RequestsContent() {
                   </td>
                 </tr>
               ))}
-              {requests.length === 0 && !loading && (
+              {sortedRequests.length === 0 && !loading && (
                 <tr>
                   <td colSpan={8} className="py-12 text-center text-slate-400">
                     <Clock className="w-10 h-10 mx-auto mb-2 text-slate-300 dark:text-slate-600" />
@@ -599,6 +631,7 @@ function RequestsContent() {
                       <option value="مرخصی">مرخصی</option>
                       <option value="ماموریت">ماموریت</option>
                       <option value="تردد">تردد</option>
+                      <option value="اضافه کاری">اضافه کاری</option>
                     </select>
                   </div>
 

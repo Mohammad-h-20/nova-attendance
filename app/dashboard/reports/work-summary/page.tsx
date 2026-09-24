@@ -135,8 +135,19 @@ export default function WorkSummaryReportPage() {
         }
       });
 
-      // اضافه کاری، تاخیر و تعجیل
+      // اضافه کاری تاییدشده (درخواست‌های مصوب) + وضعیت OVERTIME لاگ‌ها
       let overtimeMins = 0;
+      pRequests.filter(r => r.type?.includes('اضافه')).forEach(r => {
+        if (r.startTime && r.endTime) {
+          const [sh, sm] = r.startTime.split(':').map(Number);
+          const [eh, em] = r.endTime.split(':').map(Number);
+          if (![sh, sm, eh, em].some(v => isNaN(v))) {
+            overtimeMins += Math.max(0, (eh * 60 + em) - (sh * 60 + sm));
+          }
+        } else {
+          overtimeMins += 8 * 60;
+        }
+      });
       let delayMins = 0;
       let earlyLeaveMins = 0;
 

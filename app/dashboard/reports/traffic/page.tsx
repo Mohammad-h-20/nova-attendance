@@ -12,6 +12,7 @@ import * as XLSX from 'xlsx';
 import DatePicker from 'react-multi-date-picker';
 import persian from 'react-date-object/calendars/persian';
 import persian_fa from 'react-date-object/locales/persian_fa';
+import DateObject from 'react-date-object';
 
 export default function TrafficReportPage() {
   const [selectedPersonnel, setSelectedPersonnel] = useState('');
@@ -46,62 +47,139 @@ export default function TrafficReportPage() {
     return toPersian(`${hours}:${mins}`);
   };
 
+  // --- Approved-request merge helpers (overtime / mission / leaves) ---
+  const toFa = (str: string | number) => {
+    const f = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+    return String(str).replace(/[0-9]/g, w => f[parseInt(w)]);
+  };
+
+  const diffMinutes = (s?: string, e?: string) => {
+    if (!s || !e) return 0;
+    const [h1, m1] = s.split(':').map(Number);
+    const [h2, m2] = e.split(':').map(Number);
+    if ([h1, m1, h2, m2].some(v => isNaN(v))) return 0;
+    return Math.max(0, (h2 * 60 + m2) - (h1 * 60 + m1));
+  };
+
+  const formatFaHM = (mins: number) => {
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return toFa(String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'));
+  };
+
+  // Expand a YYYY-MM-DD range day-by-day (Jalali-aware). Capped for safety.
+  const expandRange = (start: string, end: string, cap = 370): string[] => {
+    const out: string[] = [];
+    try {
+      if (!start) return out;
+      if (!end || end < start) return [start];
+      const cur: any = new (DateObject as any)({ date: start, format: 'YYYY-MM-DD', calendar: persian });
+      for (let i = 0; i < cap; i++) {
+        const s: string = cur.format('YYYY-MM-DD');
+        if (s > end) break;
+        out.push(s);
+        cur.add(1, 'day');
+      }
+      if (out.length === 0) out.push(start);
+    } catch {
+      if (start && !out.includes(start)) out.push(start);
+    }
+    return out;
+  };
+
+  const requestBucket = (type?: string): 'overtime' | 'mission' | 'estehgaghi' | 'estelaji' | 'unpaid' | null => {
+    if (!type) return null;
+    if (type.includes('اضافه')) return 'overtime';
+    if (type.includes('ماموریت')) return 'mission';
+    if (type.includes('بدون حقوق')) return 'unpaid';
+    if (type.includes('استعلاجی')) return 'estelaji';
+    if (type.includes('استحقاقی') || type.includes('مرخصی')) return 'estehgaghi';
+    return null;
+  };
+
   const generateReport = async () => {
     if (!selectedPersonnel) {
       setRecords([]);
       return;
     }
     try {
-      const res = await fetch(`/api/attendance?personnelId=${selectedPersonnel}`);
-      const d = await res.json();
-      if (d.success && Array.isArray(d.data)) {
-        const filtered = d.data.filter((log: any) => {
-          if (!fromDate && !toDate) return true;
-          return (!fromDate || log.date >= fromDate) && (!toDate || log.date <= toDate);
-        });
+      const [attRes, reqRes] = await Promise.all([
+        fetch('/api/attendance?personnelId=' + selectedPersonnel),
+        fetch('/api/requests?personnelId=' + selectedPersonnel + '&status=' + encodeURIComponent('تایید شده'))
+      ]);
+      const att = await attRes.json();
+      const reqData = await reqRes.json();
+      const logs: any[] = att.success && Array.isArray(att.data) ? att.data : [];
+      const approved: any[] = reqData.success && Array.isArray(reqData.data) ? reqData.data : [];
 
-        // Group by date
-        const groupedByDate: Record<string, any[]> = {};
-        filtered.forEach((log: any) => {
-          if (!groupedByDate[log.date]) groupedByDate[log.date] = [];
-          groupedByDate[log.date].push(log);
-        });
+      const inRange = (day: string) => (!fromDate || day >= fromDate) && (!toDate || day <= toDate);
+      const filtered = logs.filter((log: any) => inRange(log.date || ''));
 
-        const mapped = Object.keys(groupedByDate).map((date) => {
-          const dayLogs = groupedByDate[date];
-          const checkIns = dayLogs.filter(l => l.type === 'CHECK_IN').map(l => l.time).sort();
-          const checkOuts = dayLogs.filter(l => l.type === 'CHECK_OUT').map(l => l.time).sort();
-          
-          const checkIn = checkIns[0] || null;
-          const checkOut = checkOuts[checkOuts.length - 1] || null;
+      // Per-date minutes from approved requests (overtime / mission / leaves)
+      const agg: Record<string, { overtime: number; mission: number; estehgaghi: number; estelaji: number; unpaid: number }> = {};
+      const ensure = (day: string) => {
+        if (!agg[day]) agg[day] = { overtime: 0, mission: 0, estehgaghi: 0, estelaji: 0, unpaid: 0 };
+        return agg[day];
+      };
+      approved.forEach((r: any) => {
+        const bucket = requestBucket(r.type);
+        if (!bucket) return;
+        const s: string = r.startDate || '';
+        const e: string = r.endDate || r.startDate || '';
+        if (!s) return;
+        const timed = diffMinutes(r.startTime, r.endTime);
+        if (timed > 0) {
+          // Hourly request: counted once on its start date
+          if (inRange(s)) ensure(s)[bucket] += timed;
+        } else {
+          // Daily request: 8 hours for each covered day inside the range
+          expandRange(s, e).forEach(day => {
+            if (inRange(day)) ensure(day)[bucket] += 8 * 60;
+          });
+        }
+      });
 
-          const toPersian = (str: string | number) => {
-            const f = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
-            return String(str).replace(/[0-9]/g, w => f[parseInt(w)]);
-          };
+      // Rows = union of logged dates and approved-request dates
+      const groupedByDate: Record<string, any[]> = {};
+      filtered.forEach((log: any) => {
+        const day = log.date || '';
+        if (!day) return;
+        if (!groupedByDate[day]) groupedByDate[day] = [];
+        groupedByDate[day].push(log);
+      });
+      Object.keys(agg).forEach(day => {
+        if (!groupedByDate[day]) groupedByDate[day] = [];
+      });
 
-          return {
-            date: toPersian(date),
-            dayOfWeek: 'روز کاری',
-            trafficSummary: `ورود: ${checkIn ? toPersian(checkIn) : '--:--'} | خروج: ${checkOut ? toPersian(checkOut) : '--:--'}`,
-            shiftPresence: calculateDuration(checkIn, checkOut),
-            absenceAndShortage: '۰۰:۰۰',
-            overtime: '۰۰:۰۰',
-            mission: '۰۰:۰۰',
-            estehgaghiLeave: '۰۰:۰۰',
-            estelajiLeave: '۰۰:۰۰',
-            unpaidLeave: '۰۰:۰۰',
-            extraPresence: '۰۰:۰۰',
-          };
-        });
-        
-        // Sort by date descending
-        mapped.sort((a, b) => b.date.localeCompare(a.date));
-        
-        setRecords(mapped);
-      } else {
-        setRecords([]);
-      }
+      const mapped = Object.keys(groupedByDate).sort().map((date) => {
+        const dayLogs = groupedByDate[date];
+        const checkIns = dayLogs.filter(l => l.type === 'CHECK_IN').map(l => l.time).sort();
+        const checkOuts = dayLogs.filter(l => l.type === 'CHECK_OUT').map(l => l.time).sort();
+
+        const checkIn = checkIns[0] || null;
+        const checkOut = checkOuts[checkOuts.length - 1] || null;
+        const a = agg[date] || { overtime: 0, mission: 0, estehgaghi: 0, estelaji: 0, unpaid: 0 };
+
+        return {
+          dateKey: date,
+          date: toFa(date),
+          dayOfWeek: 'روز کاری',
+          trafficSummary: 'ورود: ' + (checkIn ? toFa(checkIn) : '--:--') + ' | خروج: ' + (checkOut ? toFa(checkOut) : '--:--'),
+          shiftPresence: calculateDuration(checkIn, checkOut),
+          absenceAndShortage: '۰۰:۰۰',
+          overtime: a.overtime > 0 ? formatFaHM(a.overtime) : '۰۰:۰۰',
+          mission: a.mission > 0 ? formatFaHM(a.mission) : '۰۰:۰۰',
+          estehgaghiLeave: a.estehgaghi > 0 ? formatFaHM(a.estehgaghi) : '۰۰:۰۰',
+          estelajiLeave: a.estelaji > 0 ? formatFaHM(a.estelaji) : '۰۰:۰۰',
+          unpaidLeave: a.unpaid > 0 ? formatFaHM(a.unpaid) : '۰۰:۰۰',
+          extraPresence: a.overtime > 0 ? formatFaHM(a.overtime) : '۰۰:۰۰',
+        };
+      });
+
+      // Newest first (by latin date key so Persian digits can't break ordering)
+      mapped.sort((a, b) => b.dateKey.localeCompare(a.dateKey));
+
+      setRecords(mapped);
     } catch {
       setRecords([]);
     }
@@ -112,7 +190,7 @@ export default function TrafficReportPage() {
   }, [selectedPersonnel]);
 
   const exportExcel = () => {
-    const ws = XLSX.utils.json_to_sheet(records);
+    const ws = XLSX.utils.json_to_sheet(records.map(({ dateKey, ...rest }: any) => rest));
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'گزارش تردد');
     XLSX.writeFile(wb, `گزارش_تردد_${fromDate}.xlsx`);

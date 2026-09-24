@@ -21,6 +21,9 @@ export default function PersonnelListPage() {
   const [personnelList, setPersonnelList] = useState<Personnel[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [sortBy, setSortBy] = useState<'default' | 'code-asc' | 'code-desc' | 'family-az' | 'name-az' | 'newest' | 'oldest'>('default');
+  const [filterGroup, setFilterGroup] = useState('همه');
+  const [filterWorkplace, setFilterWorkplace] = useState('همه');
 
   const fetchPersonnel = async () => {
     setLoading(true);
@@ -54,13 +57,40 @@ export default function PersonnelListPage() {
     }
   };
 
-  const filtered = personnelList.filter(p =>
-    p.firstName.toLowerCase().includes(search.toLowerCase()) ||
-    p.lastName.toLowerCase().includes(search.toLowerCase()) ||
-    p.personnelCode.includes(search) ||
-    p.nationalCode.includes(search) ||
-    p.jobTitle.toLowerCase().includes(search.toLowerCase())
-  );
+  const groupOptions = Array.from(new Set(personnelList.map(p => p.groupName || '').filter(Boolean)));
+  const workplaceOptions = Array.from(new Set(personnelList.map(p => p.workplaceName || '').filter(Boolean)));
+
+  const filtered = personnelList.filter(p => {
+    const q = search.toLowerCase();
+    const matchSearch =
+      p.firstName.toLowerCase().includes(q) ||
+      p.lastName.toLowerCase().includes(q) ||
+      p.personnelCode.includes(search) ||
+      p.nationalCode.includes(search) ||
+      p.jobTitle.toLowerCase().includes(q);
+    const matchGroup = filterGroup === 'همه' || (p.groupName || '') === filterGroup;
+    const matchWorkplace = filterWorkplace === 'همه' || (p.workplaceName || '') === filterWorkplace;
+    return matchSearch && matchGroup && matchWorkplace;
+  });
+
+  const sorted = [...filtered].sort((a, b) => {
+    switch (sortBy) {
+      case 'code-asc':
+        return (parseInt(a.personnelCode) || 0) - (parseInt(b.personnelCode) || 0) || a.personnelCode.localeCompare(b.personnelCode, 'fa');
+      case 'code-desc':
+        return (parseInt(b.personnelCode) || 0) - (parseInt(a.personnelCode) || 0) || b.personnelCode.localeCompare(a.personnelCode, 'fa');
+      case 'family-az':
+        return a.lastName.localeCompare(b.lastName, 'fa') || a.firstName.localeCompare(b.firstName, 'fa');
+      case 'name-az':
+        return a.firstName.localeCompare(b.firstName, 'fa') || a.lastName.localeCompare(b.lastName, 'fa');
+      case 'newest':
+        return (b.createdAt || '').localeCompare(a.createdAt || '') || b.id.localeCompare(a.id);
+      case 'oldest':
+        return (a.createdAt || '').localeCompare(b.createdAt || '') || a.id.localeCompare(b.id);
+      default:
+        return 0;
+    }
+  });
 
   return (
     <div className="space-y-6">
@@ -84,8 +114,8 @@ export default function PersonnelListPage() {
         </Link>
       </div>
 
-      {/* Search Bar */}
-      <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center gap-3">
+      {/* Search / Sort / Filter Bar */}
+      <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
         <div className="relative flex-1">
           <input
             type="text"
@@ -95,6 +125,53 @@ export default function PersonnelListPage() {
             className="w-full pl-4 pr-10 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600"
           />
           <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" />
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">مرتب‌سازی</label>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as any)}
+              className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600"
+            >
+              <option value="default">پیش‌فرض (ترتیب ثبت)</option>
+              <option value="code-asc">کد پرسنلی: کم به زیاد</option>
+              <option value="code-desc">کد پرسنلی: زیاد به کم</option>
+              <option value="family-az">نام خانوادگی (الفبا)</option>
+              <option value="name-az">نام (الفبا)</option>
+              <option value="newest">تاریخ ثبت: جدیدترین اول</option>
+              <option value="oldest">تاریخ ثبت: قدیمی‌ترین اول</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">گروه شغلی</label>
+            <select
+              value={filterGroup}
+              onChange={(e) => setFilterGroup(e.target.value)}
+              className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600"
+            >
+              <option value="همه">همه گروه‌ها</option>
+              {groupOptions.map((g) => (
+                <option key={g} value={g}>{g}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">محل کار</label>
+            <select
+              value={filterWorkplace}
+              onChange={(e) => setFilterWorkplace(e.target.value)}
+              className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600"
+            >
+              <option value="همه">همه محل‌ها</option>
+              {workplaceOptions.map((w) => (
+                <option key={w} value={w}>{w}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <div className="text-[11px] text-slate-400 font-bold">
+          {sorted.length} نفر از {personnelList.length} پرسنل نمایش داده می‌شود
         </div>
       </div>
 
@@ -115,7 +192,7 @@ export default function PersonnelListPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
-              {filtered.map((p) => (
+              {sorted.map((p) => (
                 <tr key={p.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
                   <td className="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">
                     {p.personnelCode}
@@ -185,7 +262,7 @@ export default function PersonnelListPage() {
                   </td>
                 </tr>
               ))}
-              {filtered.length === 0 && !loading && (
+              {sorted.length === 0 && !loading && (
                 <tr>
                   <td colSpan={8} className="py-12 text-center text-slate-400">
                     <Users className="w-10 h-10 mx-auto mb-2 text-slate-300 dark:text-slate-600" />
