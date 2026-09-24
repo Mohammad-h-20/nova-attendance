@@ -15,8 +15,8 @@ import persian_fa from 'react-date-object/locales/persian_fa';
 
 export default function TrafficReportPage() {
   const [selectedPersonnel, setSelectedPersonnel] = useState('');
-  const [fromDate, setFromDate] = useState('1405-06-19');
-  const [toDate, setToDate] = useState('1405-06-19');
+  const [fromDate, setFromDate] = useState('1405-06-01');
+  const [toDate, setToDate] = useState('1405-06-31');
   const [personnelList, setPersonnelList] = useState<any[]>([]);
   const [records, setRecords] = useState<any[]>([]);
 

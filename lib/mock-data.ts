@@ -66,7 +66,7 @@ export const initialGroups: DepartmentGroup[] = [
 ];
 
 export const initialProjects: Project[] = [
-  { id: 'prj-1', name: 'استقرار سامانه حضور و غیاب ابری نوا', code: 'NOVA-2026', description: 'استقرار نسخه سازمانی سیستم تردد', createdAt: '1405/06/01' },
+  { id: 'prj-1', name: 'استقرار سامانه حضور و غیاب ابری حضورک', code: 'NOVA-2026', description: 'استقرار نسخه سازمانی سیستم تردد', createdAt: '1405/06/01' },
   { id: 'prj-2', name: 'توسعه پورتال موبایل و 2FA بیومتریک', code: 'BIO-PWA', description: 'موتور تشخیص چهره و تطبیق صوت زنده', createdAt: '1405/06/01' },
   { id: 'prj-3', name: 'یکپارچه‌سازی با نرم‌افزار حسابداری سپیدار', code: 'ACC-INT', description: 'اتصال API لاگ تردد به سیستم حقوق و دستمزد', createdAt: '1405/06/05' }
 ];
@@ -881,7 +881,7 @@ export const initialDevices: Device[] = [
 
 export const initialUserProfile: UserProfile = {
   userType: 'حقوقی',
-  fullName: 'شرکت سامانه هوشمند حضور و غیاب نوا',
+  fullName: 'شرکت سامانه هوشمند حضور و غیاب حضورک',
   nationalCode: '10103849201',
   phone: '02188776655',
   mobile: '09389455894',
@@ -895,7 +895,7 @@ export const initialUserProfile: UserProfile = {
 
 export const initialFinancialInfo: FinancialInfo = {
   userType: 'حقوقی',
-  fullName: 'شرکت مهندسی نوآوران فناوری نوا (سهامی خاص)',
+  fullName: 'شرکت مهندسی نوآوران فناوری حضورک (سهامی خاص)',
   nationalCode: '10103849201',
   mobile: '09389455894',
   province: 'تهران',

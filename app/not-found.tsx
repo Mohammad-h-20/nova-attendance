@@ -49,7 +49,7 @@ export default function NotFound() {
           <HelpCircle className="w-3.5 h-3.5 text-purple-600" />
           <span>نیاز به راهنمایی دارید؟</span>
           <Link href="/dashboard/support" className="text-purple-600 hover:underline font-bold">
-            واحد پشتیبانی نوا
+            واحد پشتیبانی حضورک
           </Link>
         </div>
 

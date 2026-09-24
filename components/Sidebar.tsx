@@ -201,7 +201,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
               نـ
             </div>
             <span className="text-[11px] font-black text-purple-700 dark:text-purple-400 mt-1">
-              نوا
+              حضورک
             </span>
           </Link>
 

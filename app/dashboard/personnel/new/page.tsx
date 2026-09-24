@@ -215,13 +215,7 @@ export default function NewPersonnelPage() {
       return;
     }
 
-    // Check required custom fields
-    for (const cf of customFieldDefs) {
-      if (cf.required && !customFieldValues[cf.id]) {
-        alert(`فیلد سفارشی "${cf.label}" الزامی است.`);
-        return;
-      }
-    }
+    // Removed custom fields check per user request
 
     setSaving(true);
     try {

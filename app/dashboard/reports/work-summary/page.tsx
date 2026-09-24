@@ -47,8 +47,8 @@ const DEFAULT_COLUMNS: ColumnConfig[] = [
 
 export default function WorkSummaryReportPage() {
   const router = useRouter();
-  const [fromDate, setFromDate] = useState('۱۴۰۵-۰۶-۰۱');
-  const [toDate, setToDate] = useState('۱۴۰۵-۰۶-۱۹');
+  const [fromDate, setFromDate] = useState('1405-06-01');
+  const [toDate, setToDate] = useState('1405-06-31');
   const [selectedGroup, setSelectedGroup] = useState('همه');
   const [selectedPersonnel, setSelectedPersonnel] = useState('همه');
 

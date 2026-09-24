@@ -72,7 +72,7 @@ function PricingContent() {
             <ShoppingCart className="w-7 h-7" />
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
-            خرید پکیج و خدمات ابری نوا
+            خرید پکیج و خدمات ابری حضورک
           </h1>
           <p className="text-xs text-slate-500 max-w-lg mx-auto">
             مدیریت اشتراک سازمانی، افزایش ظرفیت پرسنل، فضای ابری و ماژول‌های توسعه‌پذیر

@@ -29,7 +29,8 @@ export default function QrCodesPage() {
 
   const generateToken = () => {
     const wp = workplaces.find(w => w.id === selectedWp);
-    const code = `NOVA-QR-${qrType}-${selectedWp || 'HQ'}-${Date.now().toString(36).toUpperCase()}`;
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://hozourak.com';
+    const code = `${origin}/portal?action=scan&type=${qrType}&wp=${selectedWp || 'HQ'}&t=${Date.now().toString(36).toUpperCase()}`;
     setToken(code);
     setTimestamp(new Date().toLocaleTimeString('fa-IR'));
   };
@@ -133,7 +134,7 @@ export default function QrCodesPage() {
       <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-8 shadow-lg max-w-lg mx-auto text-center space-y-6 print:border-none print:shadow-none">
         <div className="space-y-1">
           <div className="inline-block px-3 py-1 bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 rounded-full text-xs font-black">
-            سامانه حضور و غیاب هوشمند نوا
+            سامانه حضور و غیاب هوشمند حضورک
           </div>
           <h2 className="text-xl font-black text-slate-800 dark:text-white pt-1">
             {qrType === 'ENTRANCE' ? 'ورود پرسنل به سازمان' : 'خروج پرسنل از سازمان'}
@@ -155,7 +156,7 @@ export default function QrCodesPage() {
             />
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
               <div className="w-10 h-10 rounded-xl bg-purple-700 text-white font-extrabold flex items-center justify-center text-sm shadow-lg border-2 border-white">
-                نوا
+                حضورک
               </div>
             </div>
           </div>

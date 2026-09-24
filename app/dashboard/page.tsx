@@ -167,7 +167,7 @@ export default function DashboardPage() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-3 mb-4 border-b border-slate-100 dark:border-slate-800">
           <div>
             <h2 className="text-sm font-bold text-slate-800 dark:text-slate-200">
-              چرخه راه‌اندازی و پیش‌نیازهای سامانه حضور و غیاب نوا
+              چرخه راه‌اندازی و پیش‌نیازهای سامانه حضور و غیاب حضورک
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
               جهت عملکرد بدون خطا، الزامی است مراحل را به ترتیب (محل کار ➔ شیفت ➔ پرسنل) تکمیل نمایید.

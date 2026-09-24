@@ -11,7 +11,7 @@ const vazir = Vazirmatn({
 });
 
 export const metadata: Metadata = {
-  title: 'سامانه جامع حضور و غیاب و منابع انسانی',
+  title: 'سامانه حضور و غیاب حضورک',
   description: 'سیستم هوشمند مدیریت تردد، شیفت‌ها، مرخصی و منابع انسانی سازمان‌ها',
 };
 

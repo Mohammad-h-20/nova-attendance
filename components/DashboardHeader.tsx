@@ -130,7 +130,7 @@ export default function DashboardHeader({ onToggleSidebar, title = 'داشبور
               <div className="absolute left-0 mt-2 w-56 bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 py-2 z-50 animate-in fade-in slide-in-from-top-2">
                 <div className="px-4 py-2 border-b border-slate-100 dark:border-slate-700">
                   <div className="text-xs font-bold text-slate-800 dark:text-white">مدیر سیستم</div>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400">مدیر ارشد سامانه نوا</div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">مدیر ارشد سامانه حضورک</div>
                 </div>
 
                 {/* اطلاعات کاربری (تصویر ۱) */}
@@ -212,7 +212,7 @@ export default function DashboardHeader({ onToggleSidebar, title = 'داشبور
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-700">
               <div className="flex items-center gap-2 text-purple-700 dark:text-purple-400">
                 <PhoneCall className="w-5 h-5" />
-                <span className="font-bold text-base">پشتیبانی و تماس با نوا</span>
+                <span className="font-bold text-base">پشتیبانی و تماس با حضورک</span>
               </div>
               <button
                 onClick={() => setSupportModalOpen(false)}

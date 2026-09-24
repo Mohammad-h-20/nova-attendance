@@ -233,7 +233,7 @@ export const dataStore = {
     const newReq: RequestItem = {
       ...req,
       id: `req-${Date.now()}`,
-      submitDate: '1405-06-19'
+      submitDate: new Date().toLocaleDateString('fa-IR-u-nu-latn', { year: 'numeric', month: '2-digit', day: '2-digit' }).replace(/\//g, '-')
     };
     state.requests.unshift(newReq);
     saveState(state);
@@ -277,7 +277,7 @@ export const dataStore = {
     const newPol: WorkPolicy = {
       ...pol,
       id: `pol-${Date.now()}`,
-      createdAt: '1405/06/19'
+      createdAt: new Date().toLocaleDateString('fa-IR-u-nu-latn', { year: 'numeric', month: '2-digit', day: '2-digit' }).replace(/\//g, '/')
     };
     state.workPolicies.unshift(newPol);
     saveState(state);

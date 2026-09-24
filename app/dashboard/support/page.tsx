@@ -86,7 +86,7 @@ export default function SupportPage() {
           <div className="text-xs text-slate-400 mb-1">سامانه / پشتیبانی</div>
           <h1 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
             <Headphones className="w-5 h-5 text-purple-600" />
-            <span>مرکز پشتیبانی و خدمات پس از فروش نوا</span>
+            <span>مرکز پشتیبانی و خدمات پس از فروش حضورک</span>
           </h1>
         </div>
         <div className="flex items-center gap-2 text-xs text-emerald-600 dark:text-emerald-400 font-bold bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800">
@@ -137,7 +137,7 @@ export default function SupportPage() {
           <div>
             <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Ticket className="w-5 h-5 text-purple-600" />
-              <span>ثبت تیکت مستقیم به تیم توسعه‌دهنده نوا</span>
+              <span>ثبت تیکت مستقیم به تیم توسعه‌دهنده حضورک</span>
             </h2>
             <p className="text-xs text-slate-400 mt-1">
               جهت گزارش باگ، پیشنهاد امکانات جدید یا درخواست‌های فنی ویژه سازمان، پیام خود را مستقیماً برای تیم فنی ارسال کنید.

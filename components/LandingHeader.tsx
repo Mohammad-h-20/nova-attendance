@@ -23,7 +23,7 @@ export default function LandingHeader() {
               </div>
               <div className="flex flex-col">
                 <span className="text-2xl font-black bg-gradient-to-r from-purple-700 to-indigo-600 dark:from-purple-400 dark:to-indigo-300 bg-clip-text text-transparent">
-                  نوا
+                  حضورک
                 </span>
                 <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">
                   سامانه ابری حضور و غیاب و منابع انسانی

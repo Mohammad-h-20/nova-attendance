@@ -419,7 +419,7 @@ export default function NewWorkplacePage() {
           {/* Green Info Banner */}
           <div className="p-3.5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/80 rounded-2xl text-xs text-emerald-800 dark:text-emerald-200 leading-relaxed flex items-center justify-between">
             <span>
-              در صورتی که قصد دارید دستگاه حضور و غیاب خود را به نوا متصل کنید، بر روی افزودن دستگاه کلیک کنید.
+              در صورتی که قصد دارید دستگاه حضور و غیاب خود را به حضورک متصل کنید، بر روی افزودن دستگاه کلیک کنید.
             </span>
             <span className="text-purple-600 dark:text-purple-400 font-bold underline cursor-pointer shrink-0 mr-2">
               (آموزش)

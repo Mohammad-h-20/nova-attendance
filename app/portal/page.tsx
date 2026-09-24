@@ -82,7 +82,7 @@ export default function MobilePortalPage() {
       title: 'ثبت تردد در سامانه جدید ابری',
       sender: 'واحد کارگزینی و فناوری',
       date: '1405/06/01',
-      text: 'سامانه ابری حضور و غیاب نوا فعال گردید. در صورت نیاز به ثبت تردد فراموش‌شده می‌توانید از تب "تردد دستی" درخواست خود را ثبت نمایید.',
+      text: 'سامانه ابری حضور و غیاب حضورک فعال گردید. در صورت نیاز به ثبت تردد فراموش‌شده می‌توانید از تب "تردد دستی" درخواست خود را ثبت نمایید.',
       important: false,
       read: false
     },
@@ -107,6 +107,47 @@ export default function MobilePortalPage() {
         }
       });
   }, []);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && selectedPersonnel) {
+      const params = new URLSearchParams(window.location.search);
+      const action = params.get('action');
+      const type = params.get('type') as 'CHECK_IN' | 'CHECK_OUT';
+      
+      if (action === 'scan' && type) {
+         window.history.replaceState({}, '', '/portal');
+         
+         if (authMethod2FA === 'FACE' && !faceVerified) {
+           alert('اسکن موفقیت آمیز بود، اما ابتدا باید احراز هویت چهره (Face 2FA) را انجام دهید و سپس دوباره اسکن کنید.');
+         } else if (authMethod2FA === 'VOICE' && !voiceVerified) {
+           alert('اسکن موفقیت آمیز بود، اما ابتدا باید احراز هویت صوتی (Voice 2FA) را انجام دهید.');
+         } else {
+           // We can't call handleRecordAttendance here since it's defined later, 
+           // we'll just duplicate its logic briefly for the initial scan.
+           const now = new Date();
+           const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+           fetch('/api/attendance', {
+             method: 'POST',
+             headers: { 'Content-Type': 'application/json' },
+             body: JSON.stringify({
+               personnelId: selectedPersonnel.id,
+               date: new Date().toLocaleDateString('fa-IR-u-nu-latn', { year: 'numeric', month: '2-digit', day: '2-digit' }).replace(/\//g, '-'),
+               time: timeStr,
+               type,
+               method: 'QR_CODE',
+               verified2FA: authMethod2FA,
+               details: `ثبت تردد موفق با اسکن بارکد واقعی (لینک)`
+             })
+           }).then(res => res.json()).then(data => {
+             if (data.success) {
+               setScanResult(`تردد ${type === 'CHECK_IN' ? 'ورود' : 'خروج'} با موفقیت در ساعت ${timeStr} ثبت گردید.`);
+               setTimeout(() => setScanResult(null), 4000);
+             }
+           });
+         }
+      }
+    }
+  }, [selectedPersonnel, faceVerified, voiceVerified, authMethod2FA]);
 
   // Simulate Face Scan
   const startFaceScan = () => {
@@ -150,7 +191,7 @@ export default function MobilePortalPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           personnelId: selectedPersonnel.id,
-          date: '1405-06-19',
+          date: new Date().toLocaleDateString('fa-IR-u-nu-latn', { year: 'numeric', month: '2-digit', day: '2-digit' }).replace(/\//g, '-'),
           time: timeStr,
           type,
           method: 'QR_CODE',
@@ -181,9 +222,11 @@ export default function MobilePortalPage() {
           personnelName: `${selectedPersonnel.firstName} ${selectedPersonnel.lastName}`,
           personnelCode: selectedPersonnel.personnelCode,
           type: reqType,
-          date: reqDate,
+          startDate: reqDate,
+          endDate: reqDate,
           startTime: reqStartTime,
           endTime: reqEndTime,
+          trafficType: reqType === 'تردد دستی' ? manualTrafficType : undefined,
           reason: reqReason,
           status: 'در دست بررسی'
         })
@@ -251,7 +294,7 @@ export default function MobilePortalPage() {
             </div>
             <div>
               <h1 className="font-bold text-sm">پورتال موبایل پرسنل</h1>
-              <p className="text-[11px] text-purple-200">سامانه حضور و غیاب ابری نوا</p>
+              <p className="text-[11px] text-purple-200">سامانه حضور و غیاب ابری حضورک</p>
             </div>
           </div>
           <Link
@@ -318,16 +361,7 @@ export default function MobilePortalPage() {
           >
             ثبت هوشمند
           </button>
-          <button
-            onClick={() => setActiveTab('MANUAL_TRAFFIC')}
-            className={`flex-1 py-3 px-1 border-b-2 transition whitespace-nowrap ${
-              activeTab === 'MANUAL_TRAFFIC'
-                ? 'border-purple-600 text-purple-700 dark:text-purple-300 bg-purple-50/40 dark:bg-purple-950/20'
-                : 'border-transparent text-slate-500 hover:text-slate-700'
-            }`}
-          >
-            تردد دستی
-          </button>
+
           <button
             onClick={() => setActiveTab('REQUESTS')}
             className={`flex-1 py-3 px-1 border-b-2 transition whitespace-nowrap ${
@@ -673,6 +707,8 @@ export default function MobilePortalPage() {
                   <option value="مرخصی روزانه">مرخصی روزانه</option>
                   <option value="ماموریت ساعتی">ماموریت ساعتی</option>
                   <option value="ماموریت روزانه">ماموریت روزانه</option>
+                  <option value="تردد دستی">تردد دستی</option>
+                  <option value="اضافه کاری">اضافه کاری</option>
                 </select>
               </div>
 
@@ -690,7 +726,23 @@ export default function MobilePortalPage() {
                 />
               </div>
 
-              {reqType.includes('ساعتی') && (
+              {reqType === 'تردد دستی' && (
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    نوع تردد
+                  </label>
+                  <select
+                    value={manualTrafficType}
+                    onChange={(e: any) => setManualTrafficType(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold"
+                  >
+                    <option value="CHECK_IN">ورود</option>
+                    <option value="CHECK_OUT">خروج</option>
+                  </select>
+                </div>
+              )}
+
+              {(reqType.includes('ساعتی') || reqType === 'اضافه کاری') && (
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">از ساعت (۲۴ ساعته)</label>
@@ -767,6 +819,45 @@ export default function MobilePortalPage() {
                 </div>
               )}
 
+              {reqType === 'تردد دستی' && (
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">ساعت تردد (۲۴ ساعته)</label>
+                  <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-1.5 justify-center" dir="ltr">
+                    {/* چپ: ساعت */}
+                    <div className="flex items-center gap-1">
+                      <span className="text-[10px] font-bold text-slate-500">ساعت</span>
+                      <select
+                        value={reqStartTime.split(':')[0] || '09'}
+                        onChange={(e) => setReqStartTime(`${e.target.value.padStart(2, '0')}:${reqStartTime.split(':')[1] || '00'}`)}
+                        className="bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded px-1.5 py-0.5 text-xs font-bold text-purple-700 dark:text-purple-300 text-center"
+                        title="ساعت (۰۰ تا ۲۳)"
+                      >
+                        {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map(h => (
+                          <option key={h} value={h}>{h}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <span className="font-bold text-slate-400">:</span>
+
+                    {/* راست: دقیقه */}
+                    <div className="flex items-center gap-1">
+                      <select
+                        value={reqStartTime.split(':')[1] || '00'}
+                        onChange={(e) => setReqStartTime(`${reqStartTime.split(':')[0] || '09'}:${e.target.value.padStart(2, '0')}`)}
+                        className="bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded px-1.5 py-0.5 text-xs font-bold text-purple-700 dark:text-purple-300 text-center"
+                        title="دقیقه (۰۰ تا ۵۹)"
+                      >
+                        {Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0')).map(m => (
+                          <option key={m} value={m}>{m}</option>
+                        ))}
+                      </select>
+                      <span className="text-[10px] font-bold text-slate-500">دقیقه</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <div>
                 <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                   علت یا شرح درخواست *
@@ -780,6 +871,27 @@ export default function MobilePortalPage() {
                   className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl resize-none"
                 />
               </div>
+
+              {reqType.includes('ماموریت') && (
+                <div>
+                  <label className="flex items-center gap-2 cursor-pointer p-3 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 rounded-xl">
+                    <input 
+                      type="checkbox" 
+                      className="w-4 h-4 text-indigo-600 rounded" 
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          setReqReason(prev => prev + '\n(نیاز به هماهنگی نقلیه سازمان)');
+                        } else {
+                          setReqReason(prev => prev.replace('\n(نیاز به هماهنگی نقلیه سازمان)', ''));
+                        }
+                      }}
+                    />
+                    <span className="text-indigo-900 dark:text-indigo-200 font-bold text-xs">
+                      نیاز به هماهنگی وسیله نقلیه (نقلیه سازمان)
+                    </span>
+                  </label>
+                </div>
+              )}
 
               <button
                 type="submit"
@@ -866,7 +978,7 @@ export default function MobilePortalPage() {
 
         {/* Bottom Status Bar */}
         <div className="p-3 bg-slate-50 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-400 text-center flex items-center justify-between">
-          <span>نوا نسخه وب اپلیکیشن (PWA)</span>
+          <span>حضورک نسخه وب اپلیکیشن (PWA)</span>
           <span className="text-emerald-600 font-semibold flex items-center gap-1">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             ارتباط زنده با سرور

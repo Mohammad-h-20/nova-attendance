@@ -171,7 +171,7 @@ export default function FinancialInfoModal({ isOpen, onClose }: FinancialInfoMod
                     required
                     value={financial.fullName}
                     onChange={(e) => setFinancial({ ...financial, fullName: e.target.value })}
-                    placeholder="مثال: شرکت نوا / محمدحسین محمدی"
+                    placeholder="مثال: شرکت حضورک / محمدحسین محمدی"
                     className="w-full pr-9 pl-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>

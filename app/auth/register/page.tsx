@@ -45,7 +45,7 @@ export default function RegisterPage() {
             <div className="w-10 h-10 rounded-2xl bg-purple-700 text-white font-black text-xl flex items-center justify-center shadow-md">
               نـ
             </div>
-            <span className="text-xl font-black text-slate-800 dark:text-white">نوا</span>
+            <span className="text-xl font-black text-slate-800 dark:text-white">حضورک</span>
           </Link>
           <Link
             href="/auth/login"

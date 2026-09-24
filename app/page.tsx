@@ -57,7 +57,7 @@ export default function LandingPage() {
 
             {/* Subtitle */}
             <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl mx-auto">
-              سامانه ابری مدیریت هوشمند حضور و غیاب و کارگزینی نوا با قابلیت تعریف شیفت‌های پیچیده، ثبت تردد بر پایه موقعیت جغرافیایی GPS، سیگنال وای‌فای و دستگاه‌های هوشمند بیومتریک.
+              سامانه ابری مدیریت هوشمند حضور و غیاب و کارگزینی حضورک با قابلیت تعریف شیفت‌های پیچیده، ثبت تردد بر پایه موقعیت جغرافیایی GPS، سیگنال وای‌فای و دستگاه‌های هوشمند بیومتریک.
             </p>
 
             {/* CTA Buttons */}
@@ -107,7 +107,7 @@ export default function LandingPage() {
                   <div className="w-3 h-3 rounded-full bg-emerald-400" />
                 </div>
                 <div className="text-xs font-bold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/60 px-4 py-1 rounded-full border border-purple-200 dark:border-purple-800">
-                  سامانه مدیریت هوشمند حضور و غیاب نوا
+                  سامانه مدیریت هوشمند حضور و غیاب حضورک
                 </div>
                 <div className="text-xs font-bold text-purple-600">سامانه فعال</div>
               </div>
@@ -438,7 +438,7 @@ export default function LandingPage() {
             <div className="space-y-4">
               <div className="flex items-center gap-2">
                 <div className="w-9 h-9 rounded-xl bg-purple-600 text-white font-extrabold flex items-center justify-center">نـ</div>
-                <span className="text-xl font-black text-white">نوا</span>
+                <span className="text-xl font-black text-white">حضورک</span>
               </div>
               <p className="text-xs leading-relaxed text-slate-400">
                 سامانه جامع مدیریت تردد، شیفت، مرخصی و کارگزینی مدرن سازمانی.

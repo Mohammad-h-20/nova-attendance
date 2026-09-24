@@ -40,7 +40,7 @@ export default function DashboardLayout({
 
       </div>
 
-      {/* Floating Quick Help / Support Widget in Bottom Left (Nova / نوا) */}
+      {/* Floating Quick Help / Support Widget in Bottom Left (Nova / حضورک) */}
       <div className="fixed bottom-6 left-6 z-40">
         <button
           onClick={() => setQuickHelpOpen(!quickHelpOpen)}
@@ -53,7 +53,7 @@ export default function DashboardLayout({
         {quickHelpOpen && (
           <div className="absolute bottom-16 left-0 w-80 bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-5 animate-in slide-in-from-bottom-4 duration-200">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-              <span className="font-bold text-sm text-slate-800 dark:text-slate-100">پشتیبانی آنلاین نوا</span>
+              <span className="font-bold text-sm text-slate-800 dark:text-slate-100">پشتیبانی آنلاین حضورک</span>
               <button
                 onClick={() => setQuickHelpOpen(false)}
                 className="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
