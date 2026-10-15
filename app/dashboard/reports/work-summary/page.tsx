@@ -1,5 +1,6 @@
 'use client';
 
+import { today, currentMonthRange, normalizeDate } from '@/lib/request-rules';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -47,8 +48,8 @@ const DEFAULT_COLUMNS: ColumnConfig[] = [
 
 export default function WorkSummaryReportPage() {
   const router = useRouter();
-  const [fromDate, setFromDate] = useState('1405-06-01');
-  const [toDate, setToDate] = useState('1405-06-31');
+  const [fromDate, setFromDate] = useState(() => currentMonthRange().from);
+  const [toDate, setToDate] = useState(() => currentMonthRange().to);
   const [selectedGroup, setSelectedGroup] = useState('همه');
   const [selectedPersonnel, setSelectedPersonnel] = useState('همه');
 
@@ -94,10 +95,10 @@ export default function WorkSummaryReportPage() {
     }
 
     const data = filtered.map((p) => {
-      const pLogs = attendanceLogs.filter(l => l.personnelId === p.id);
-      const daysCount = pLogs.filter(l => l.type === 'CHECK_IN').length;
+      const pLogs = attendanceLogs.filter(l => l.personnelId === p.id && (!fromDate || normalizeDate(l.date) >= normalizeDate(fromDate)) && (!toDate || normalizeDate(l.date) <= normalizeDate(toDate)));
+      const daysCount = new Set(pLogs.filter(l => l.type === 'CHECK_IN').map(l => normalizeDate(l.date))).size;
 
-      const pRequests = requests.filter(r => r.personnelId === p.id && (r.status === 'تایید شده' || r.status === 'تایید'));
+      const pRequests = requests.filter(r => r.personnelId === p.id && (r.status === 'تایید شده' || r.status === 'تایید') && (!fromDate || normalizeDate(r.startDate) >= normalizeDate(fromDate)) && (!toDate || normalizeDate(r.startDate) <= normalizeDate(toDate)));
 
       // مرخصی استحقاقی
       let estehgaghiMins = 0;
@@ -152,7 +153,7 @@ export default function WorkSummaryReportPage() {
       let earlyLeaveMins = 0;
 
       pLogs.forEach(l => {
-        if (l.status === 'OVERTIME') overtimeMins += 45;
+
         if (l.status === 'LATE') delayMins += 15;
         if (l.status === 'EARLY_LEAVE') earlyLeaveMins += 30;
       });

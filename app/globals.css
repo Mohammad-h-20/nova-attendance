@@ -85,3 +85,29 @@ input, textarea, select {
   user-select: text !important;
   -webkit-user-select: text !important;
 }
+
+/* Shared control and layout rules for the RTL management interface. */
+@layer components {
+  .surface-card { @apply rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6; }
+  .form-control { @apply block w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100; }
+  .btn-primary { @apply rounded-xl bg-purple-700 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-purple-800 disabled:cursor-not-allowed disabled:opacity-50; }
+}
+:where(button, a, input, select, textarea):focus-visible { outline: 2px solid #9333ea !important; outline-offset: 3px; }
+:where(button, input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select) { min-height: 44px; }
+button:disabled { cursor: not-allowed; opacity: .55; }
+.rmdp-container { width: 100%; }
+.dashboard-content table { width: 100%; }
+.dashboard-content td, .dashboard-content th { vertical-align: top; }
+.dashboard-content input, .dashboard-content select, .dashboard-content textarea { max-width: 100%; }
+.portal-shell input, .portal-shell select, .portal-shell textarea { font-size: 16px; }
+.skip-link { position: fixed; top: -100px; right: 1rem; z-index: 100; padding: .75rem 1rem; background: #7e22ce; color: white; border-radius: .75rem; }
+.skip-link:focus { top: 1rem; }
+@media (max-width: 640px) {
+  .dashboard-content :is(h1, h2, h3) { overflow-wrap: anywhere; }
+  .dashboard-content .flex { min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+.dark .portal-shell .text-slate-500 { color: #94a3b8; }

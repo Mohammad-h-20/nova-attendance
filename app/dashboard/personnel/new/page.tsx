@@ -43,7 +43,7 @@ export default function NewPersonnelPage() {
 
   // 1. حساب کاربری
   const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('123456');
+  const [password, setPassword] = useState(editId ? '' : '123456');
 
   // 2. اطلاعات پرسنلی
   const [firstName, setFirstName] = useState('');
@@ -81,6 +81,8 @@ export default function NewPersonnelPage() {
   const [newFieldRequired, setNewFieldRequired] = useState(false);
   const [newFieldOptions, setNewFieldOptions] = useState('');
 
+  const [fieldSaving, setFieldSaving] = useState(false);
+  const [fieldError, setFieldError] = useState('');
   const [saving, setSaving] = useState(false);
   const [success, setSuccess] = useState('');
 
@@ -121,6 +123,11 @@ export default function NewPersonnelPage() {
           setLastName(p.lastName);
           setNationalCode(p.nationalCode);
           setPhone(p.phone || '');
+          setAvatar(p.avatar || '');
+          setShiftId(p.shiftId || '');
+          setWorkPolicyId(p.workPolicyId || '');
+          setShiftStartDate(p.shiftStartDate || '');
+          setShiftEndDate(p.shiftEndDate || '');
           setPersonnelCode(p.personnelCode);
           if (p.workplaceId) setWorkplaceId(p.workplaceId);
           if (p.groupId) setGroupId(p.groupId);
@@ -161,7 +168,7 @@ export default function NewPersonnelPage() {
       try {
         const res = await fetch(`/api/personnel/by-national-code?code=${nationalCode.trim()}`);
         const data = await res.json();
-        if (data.success && data.personnel) {
+        if (data.success && data.personnel && data.personnel.id !== editId) {
           setNationalCodeError(`هشدار: پرسنلی با نام ${data.personnel.firstName} ${data.personnel.lastName} و کد پرسنلی ${data.personnel.personnelCode} قبلاً با این کد ملی ثبت شده است!`);
         } else {
           setNationalCodeError('');
@@ -174,11 +181,12 @@ export default function NewPersonnelPage() {
 
   const handleAddCustomField = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newFieldLabel.trim()) return;
+    if (!newFieldLabel.trim() || fieldSaving) return;
+    setFieldSaving(true); setFieldError('');
 
     try {
       const optionsArray = newFieldType === 'DROPDOWN' && newFieldOptions.trim()
-        ? newFieldOptions.split(',').map(o => o.trim()).filter(Boolean)
+        ? newFieldOptions.split(/[,،]/).map(o => o.trim()).filter(Boolean)
         : undefined;
 
       const res = await fetch('/api/custom-fields', {
@@ -193,14 +201,17 @@ export default function NewPersonnelPage() {
       });
       const data = await res.json();
       if (data.success && data.field) {
-        setCustomFieldDefs([...customFieldDefs, data.field]);
+        setCustomFieldDefs(previous => [...previous, data.field]);
+        setTimeout(() => document.getElementById(`custom-${data.field.id}`)?.focus(), 100);
         setCustomFieldModalOpen(false);
         setNewFieldLabel('');
         setNewFieldOptions('');
-      }
+        setNewFieldRequired(false);
+        setNewFieldType('TEXT');
+      } else { setFieldError(data.error || 'ذخیره فیلد ناموفق بود.'); }
     } catch (err) {
-      alert('خطا در افزودن فیلد سفارشی');
-    }
+      setFieldError('خطا در افزودن فیلد سفارشی؛ اتصال را بررسی کنید.');
+    } finally { setFieldSaving(false); }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -225,7 +236,7 @@ export default function NewPersonnelPage() {
         body: JSON.stringify({
           id: editId || undefined,
           username: username || `user_${nationalCode}`,
-          password,
+          password: password || undefined,
           firstName,
           lastName,
           nationalCode,
@@ -267,7 +278,7 @@ export default function NewPersonnelPage() {
     <div className="space-y-6 max-w-5xl mx-auto pb-12" dir="rtl">
       
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
             <User className="w-6 h-6 text-purple-700 dark:text-purple-400" />
@@ -642,6 +653,17 @@ export default function NewPersonnelPage() {
 
 
 
+        <section className="surface-card space-y-4" aria-labelledby="custom-fields-title">
+          <div className="flex flex-wrap justify-between items-center gap-3"><h2 id="custom-fields-title" className="font-bold text-sm flex items-center gap-2"><Sliders size={18} className="text-purple-600" />۶. اطلاعات اختصاصی پرسنل</h2><button type="button" onClick={() => { setFieldError(''); setCustomFieldModalOpen(true); }} className="text-purple-700 dark:text-purple-300 text-xs font-bold flex items-center gap-1"><Plus size={16} />افزودن فیلد</button></div>
+          {customFieldDefs.length === 0 && <p className="text-sm text-slate-500 leading-7">هنوز فیلد اختصاصی تعریف نشده است. فیلدهای جدید به انتهای همین بخش اضافه می‌شوند.</p>}
+          <div className="grid sm:grid-cols-2 gap-4">{customFieldDefs.map(field => <label key={field.id} htmlFor={`custom-${field.id}`} className="block space-y-2 text-xs font-bold text-slate-700 dark:text-slate-200">
+            <span>{field.label}{field.required && <span className="text-rose-600"> *</span>}</span>
+            {field.type === 'BOOLEAN' ? <select id={`custom-${field.id}`} required={field.required} className="form-control" value={customFieldValues[field.id] === undefined ? '' : String(customFieldValues[field.id])} onChange={e => setCustomFieldValues(v => ({ ...v, [field.id]: e.target.value === '' ? undefined : e.target.value === 'true' }))}><option value="">انتخاب کنید</option><option value="true">بله</option><option value="false">خیر</option></select>
+              : field.type === 'DROPDOWN' ? <select id={`custom-${field.id}`} required={field.required} className="form-control" value={customFieldValues[field.id] ?? ''} onChange={e => setCustomFieldValues(v => ({ ...v, [field.id]: e.target.value }))}><option value="">انتخاب کنید</option>{field.options?.map(option => <option key={option} value={option}>{option}</option>)}</select>
+              : <input id={`custom-${field.id}`} required={field.required} type={field.type === 'NUMBER' ? 'number' : 'text'} step={field.type === 'NUMBER' ? 'any' : undefined} className="form-control" value={customFieldValues[field.id] ?? ''} onChange={e => { const value = e.target.value; setCustomFieldValues(v => ({ ...v, [field.id]: field.type === 'NUMBER' && value !== '' ? Number(value) : value })); }} />}
+          </label>)}</div>
+        </section>
+
         {/* دکمه نهایی ثبت پرسنل */}
         <div className="pt-2 flex justify-end">
           <button
@@ -656,7 +678,7 @@ export default function NewPersonnelPage() {
 
       {/* Modal for Creating Dynamic Custom Field */}
       {customFieldModalOpen && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 overflow-y-auto flex items-center justify-center p-4">
           <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-700 animate-in zoom-in-95 text-right" dir="rtl">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700 mb-4">
               <h3 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
@@ -669,6 +691,7 @@ export default function NewPersonnelPage() {
             </div>
 
             <form onSubmit={handleAddCustomField} className="space-y-4">
+              {fieldError && <p role="alert" className="text-xs text-rose-700 bg-rose-50 rounded-xl p-3">{fieldError}</p>}
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                   عنوان فیلد *
@@ -735,9 +758,9 @@ export default function NewPersonnelPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-purple-700 text-white rounded-xl text-xs font-bold hover:bg-purple-800 shadow-md"
+                  disabled={fieldSaving} className="px-5 py-2 bg-purple-700 text-white rounded-xl text-xs font-bold hover:bg-purple-800 shadow-md"
                 >
-                  ذخیره فیلد
+                  {fieldSaving ? 'در حال ذخیره…' : 'ذخیره فیلد'}
                 </button>
               </div>
             </form>

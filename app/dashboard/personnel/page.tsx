@@ -13,7 +13,8 @@ import {
   Trash2,
   CheckCircle2,
   XCircle,
-  Briefcase
+  Briefcase,
+  ClipboardList
 } from 'lucide-react';
 import { Personnel } from '@/lib/types';
 
@@ -239,11 +240,12 @@ export default function PersonnelListPage() {
                   <td className="py-3.5 px-4 text-center">
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                      <span>فعال</span>
+                      <span>{p.status === 'ACTIVE' ? 'فعال' : p.status === 'LEAVE' ? 'مرخصی' : 'غیرفعال'}</span>
                     </span>
                   </td>
                   <td className="py-3.5 px-4 text-center">
                     <div className="flex items-center justify-center gap-1.5">
+                      <Link href={`/dashboard/requests?personnelId=${p.id}`} aria-label={`درخواست‌های ${p.firstName} ${p.lastName}`} title="درخواست‌های پرسنل" className="p-2 text-purple-700 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-950 rounded-lg"><ClipboardList size={18} /></Link>
                       <Link
                         href={`/dashboard/personnel/new?edit=${p.id}`}
                         className="p-1.5 text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950 rounded-lg transition-colors"

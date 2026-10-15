@@ -1,5 +1,6 @@
 'use client';
 
+import { today, currentMonthRange } from '@/lib/request-rules';
 import React, { useState, useEffect } from 'react';
 import {
   AlertTriangle,
@@ -14,8 +15,8 @@ import persian from 'react-date-object/calendars/persian';
 import persian_fa from 'react-date-object/locales/persian_fa';
 
 export default function IncompleteTrafficReportPage() {
-  const [fromDate, setFromDate] = useState('1405-06-01');
-  const [toDate, setToDate] = useState('1405-06-31');
+  const [fromDate, setFromDate] = useState(() => currentMonthRange().from);
+  const [toDate, setToDate] = useState(() => currentMonthRange().to);
   const [selectedGroup, setSelectedGroup] = useState('همه');
   const [selectedPersonnel, setSelectedPersonnel] = useState('همه');
 

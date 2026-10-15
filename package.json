@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "test": "node tests/regression.cjs",
+    "typecheck": "tsc --noEmit",
     "start": "next start",
     "prisma:generate": "prisma generate",
     "prisma:push": "prisma db push",

@@ -1,5 +1,9 @@
 import { NextResponse } from 'next/server';
 import { dataStore } from '@/lib/store';
+import { validateCustomValues } from '@/lib/custom-fields';
+
+export const dynamic = 'force-dynamic';
+const publicPersonnel = ({ password, ...personnel }: any) => personnel;
 
 export async function GET(req: Request) {
   try {
@@ -14,7 +18,7 @@ export async function GET(req: Request) {
         p.nationalCode.includes(search)
       );
     }
-    return NextResponse.json({ success: true, data: list });
+    return NextResponse.json({ success: true, data: list.map(publicPersonnel) });
   } catch (error: any) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
@@ -27,6 +31,14 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, error: 'نام، نام خانوادگی و کد پرسنلی الزامی است' }, { status: 400 });
     }
 
+    const current = body.id ? dataStore.getPersonnel().find(p => p.id === body.id) : undefined;
+    const customError = validateCustomValues(dataStore.getCustomFields(), body.customFields ?? current?.customFields ?? {});
+    if (customError) return NextResponse.json({ success: false, error: customError }, { status: 400 });
+    const duplicate = dataStore.getPersonnel().find(p => p.id !== body.id && ((body.nationalCode && p.nationalCode === body.nationalCode) || (body.personnelCode && p.personnelCode === body.personnelCode) || (body.username && p.username === body.username)));
+    if (duplicate) return NextResponse.json({ success: false, error: 'کد ملی، کد پرسنلی یا نام کاربری قبلاً ثبت شده است.' }, { status: 409 });
+    for (const [key, list] of [['workplaceId', dataStore.getWorkplaces()], ['shiftId', dataStore.getShifts()], ['workPolicyId', dataStore.getWorkPolicies()], ['groupId', dataStore.getGroups()]] as const) {
+      if (body[key] && !list.some(item => item.id === body[key])) return NextResponse.json({ success: false, error: 'ارتباط سازمانی انتخاب‌شده معتبر نیست.' }, { status: 400 });
+    }
     const workplaces = dataStore.getWorkplaces();
     const wp = workplaces.find(w => w.id === body.workplaceId);
 
@@ -65,7 +77,7 @@ export async function POST(req: Request) {
       status: 'ACTIVE',
       customFields: body.customFields || {}
     });
-    return NextResponse.json({ success: true, data: created });
+    return NextResponse.json({ success: true, data: publicPersonnel(created) });
   } catch (error: any) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
@@ -90,6 +102,14 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ success: false, error: 'شناسه الزامی است' }, { status: 400 });
     }
 
+    const current = body.id ? dataStore.getPersonnel().find(p => p.id === body.id) : undefined;
+    const customError = validateCustomValues(dataStore.getCustomFields(), body.customFields ?? current?.customFields ?? {});
+    if (customError) return NextResponse.json({ success: false, error: customError }, { status: 400 });
+    const duplicate = dataStore.getPersonnel().find(p => p.id !== body.id && ((body.nationalCode && p.nationalCode === body.nationalCode) || (body.personnelCode && p.personnelCode === body.personnelCode) || (body.username && p.username === body.username)));
+    if (duplicate) return NextResponse.json({ success: false, error: 'کد ملی، کد پرسنلی یا نام کاربری قبلاً ثبت شده است.' }, { status: 409 });
+    for (const [key, list] of [['workplaceId', dataStore.getWorkplaces()], ['shiftId', dataStore.getShifts()], ['workPolicyId', dataStore.getWorkPolicies()], ['groupId', dataStore.getGroups()]] as const) {
+      if (body[key] && !list.some(item => item.id === body[key])) return NextResponse.json({ success: false, error: 'ارتباط سازمانی انتخاب‌شده معتبر نیست.' }, { status: 400 });
+    }
     const workplaces = dataStore.getWorkplaces();
     const wp = workplaces.find(w => w.id === body.workplaceId);
 
@@ -129,7 +149,7 @@ export async function PATCH(req: Request) {
     });
     
     if (!updated) return NextResponse.json({ success: false, error: 'پرسنل یافت نشد' }, { status: 404 });
-    return NextResponse.json({ success: true, data: updated });
+    return NextResponse.json({ success: true, data: publicPersonnel(updated) });
   } catch (error: any) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }

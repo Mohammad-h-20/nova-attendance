@@ -20,76 +20,18 @@ import {
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { RequestItem } from '@/lib/types';
+import { today } from '@/lib/request-rules';
+import MissionNeedsField from '@/components/MissionNeedsField';
+import TimePicker from '@/components/TimePicker';
 import DatePicker from 'react-multi-date-picker';
 import persian from 'react-date-object/calendars/persian';
 import persian_fa from 'react-date-object/locales/persian_fa';
 
-// Custom 24-Hour Pure Selector (No browser AM/PM)
-function Pure24HourPicker({
-  value,
-  onChange,
-  label
-}: {
-  value: string;
-  onChange: (val: string) => void;
-  label?: string;
-}) {
-  const parts = (value || '08:00').split(':');
-  const h = parts[0] || '08';
-  const m = parts[1] || '00';
-
-  const hours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
-  const minutes = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
-
-  return (
-    <div>
-      {label && <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">{label}</label>}
-      <div className="flex items-center justify-center gap-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5" dir="ltr">
-        {/* ستون اول سمت چپ: ساعت ۰۰ تا ۲۳ */}
-        <div className="flex items-center gap-1">
-          <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">ساعت</span>
-          <select
-            value={h}
-            onChange={(e) => onChange(`${e.target.value.padStart(2, '0')}:${m}`)}
-            className="bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg px-2 py-1 font-bold text-purple-700 dark:text-purple-300 cursor-pointer focus:outline-none text-xs text-center"
-            title="ساعت (۰۰ تا ۲۳)"
-          >
-            {hours.map((hr) => (
-              <option key={hr} value={hr} className="bg-white dark:bg-slate-800 text-slate-800 dark:text-white">
-                {hr}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <span className="font-bold text-slate-400">:</span>
-
-        {/* ستون دوم سمت راست: دقیقه ۰۰ تا ۵۹ */}
-        <div className="flex items-center gap-1">
-          <select
-            value={m}
-            onChange={(e) => onChange(`${h}:${e.target.value.padStart(2, '0')}`)}
-            className="bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg px-2 py-1 font-bold text-purple-700 dark:text-purple-300 cursor-pointer focus:outline-none text-xs text-center"
-            title="دقیقه (۰۰ تا ۵۹)"
-          >
-            {minutes.map((min) => (
-              <option key={min} value={min} className="bg-white dark:bg-slate-800 text-slate-800 dark:text-white">
-                {min}
-              </option>
-            ))}
-          </select>
-          <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">دقیقه</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function RequestsContent() {
   const searchParams = useSearchParams();
   const [activeStatus, setActiveStatus] = useState<string>('همه');
-  const [fromDate, setFromDate] = useState('1405-06-01');
-  const [toDate, setToDate] = useState('1405-06-31');
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
   const [selectedType, setSelectedType] = useState('همه');
   const [selectedPersonnel, setSelectedPersonnel] = useState('همه');
   const [sortOrder, setSortOrder] = useState<'submit-desc' | 'submit-asc' | 'start-desc' | 'start-asc'>('submit-desc');
@@ -120,15 +62,14 @@ function RequestsContent() {
       'ثبت تردد فراموش شده (دستی)'
     ],
     'اضافه کاری': [
-      'اضافه کاری ساعتی',
-      'اضافه کاری روزانه'
+      'اضافه کاری ساعتی'
     ]
   };
 
   // Form Fields
   const [targetPersonnelId, setTargetPersonnelId] = useState('');
-  const [reqStartDate, setReqStartDate] = useState('1405-06-20');
-  const [reqEndDate, setReqEndDate] = useState('1405-06-21');
+  const [reqStartDate, setReqStartDate] = useState(today);
+  const [reqEndDate, setReqEndDate] = useState(today);
   const [reqStartTime, setReqStartTime] = useState('08:00');
   const [reqEndTime, setReqEndTime] = useState('16:30');
   const [reqWorkplaceId, setReqWorkplaceId] = useState('');
@@ -136,6 +77,13 @@ function RequestsContent() {
   const [reqDestination, setReqDestination] = useState('');
   const [reqReplacement, setReqReplacement] = useState('');
   const [reqReason, setReqReason] = useState('');
+  const [coordinationNeeds, setCoordinationNeeds] = useState('');
+  const [assigneeFilter, setAssigneeFilter] = useState('');
+  const [review, setReview] = useState<{ item: RequestItem; status?: 'تایید شده' | 'رد شده'; coordination?: boolean } | null>(null);
+  const [reviewComment, setReviewComment] = useState('');
+  const [managerApproval, setManagerApproval] = useState(false);
+  const [reviewSaving, setReviewSaving] = useState(false);
+  const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const fetchRequests = async () => {
@@ -146,13 +94,15 @@ function RequestsContent() {
       if (selectedPersonnel !== 'همه') url += `personnelId=${encodeURIComponent(selectedPersonnel)}&`;
       if (selectedType !== 'همه') url += `type=${encodeURIComponent(selectedType)}&`;
 
-      const res = await fetch(url);
+      if (fromDate) url += `fromDate=${fromDate}&`;
+      if (toDate) url += `toDate=${toDate}&`;
+      if (assigneeFilter) url += `assignedToId=${assigneeFilter}&`;
+      const res = await fetch(url, { cache: 'no-store' });
       const data = await res.json();
-      if (data.success) {
-        setRequests(data.data);
-      }
+      if (!data.success) throw new Error(data.error);
+      setRequests(data.data);
     } catch (e) {
-      console.error(e);
+      setError('ارتباط با سرور ناموفق بود.');
     } finally {
       setLoading(false);
     }
@@ -164,7 +114,7 @@ function RequestsContent() {
       .then((d) => {
         if (d.success) {
           setPersonnelList(d.data);
-          if (d.data.length > 0) setTargetPersonnelId(d.data[0].id);
+          if (d.data.length > 0) setTargetPersonnelId(searchParams.get('personnelId') || d.data[0].id);
         }
       });
 
@@ -180,12 +130,15 @@ function RequestsContent() {
 
   useEffect(() => {
     const statusParam = searchParams.get('status');
-    if (statusParam) setActiveStatus(statusParam);
+    setActiveStatus(statusParam || 'همه');
+    setSelectedPersonnel(searchParams.get('personnelId') || 'همه');
+    const person = searchParams.get('personnelId');
+    if (person) setTargetPersonnelId(person);
   }, [searchParams]);
 
   useEffect(() => {
     fetchRequests();
-  }, [activeStatus, selectedType, selectedPersonnel]);
+  }, [activeStatus, selectedType, selectedPersonnel, fromDate, toDate, assigneeFilter]);
 
   const handleCategoryChange = (cat: 'مرخصی' | 'ماموریت' | 'تردد' | 'اضافه کاری') => {
     setSelectedCategory(cat);
@@ -193,20 +146,21 @@ function RequestsContent() {
     setSelectedRequestName(subList[0] || '');
   };
 
-  const handleUpdateStatus = async (id: string, newStatus: 'تایید شده' | 'رد شده') => {
+  const handleUpdateStatus = (id: string, status: 'تایید شده' | 'رد شده') => {
+    const item = requests.find(r => r.id === id);
+    if (item) { setReview({ item, status }); setReviewComment(''); setManagerApproval(false); setError(''); }
+  };
+  const submitReview = async (e: React.FormEvent) => {
+    e.preventDefault(); if (!review || reviewSaving) return;
+    setReviewSaving(true); setError('');
     try {
-      const res = await fetch('/api/requests', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, status: newStatus })
-      });
-      const data = await res.json();
-      if (data.success) {
-        fetchRequests();
-      }
-    } catch (e) {
-      console.error(e);
-    }
+      const result = await fetch('/api/requests', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(review.coordination
+        ? { id: review.item.id, coordinationStatus: 'READY', coordinationComment: reviewComment }
+        : { id: review.item.id, status: review.status, managerApproval, reviewComment }) }).then(r => r.json());
+      if (!result.success) throw new Error(result.error);
+      setReview(null); fetchRequests();
+    } catch (e: any) { setError(e.message || 'ثبت بررسی ناموفق بود.'); }
+    finally { setReviewSaving(false); }
   };
 
   const handleCreateRequest = async (e: React.FormEvent) => {
@@ -220,6 +174,7 @@ function RequestsContent() {
         reason: reqReason || 'ثبت سیستمی درخواست'
       };
 
+      if (selectedCategory === 'ماموریت') { payload.destination = reqDestination; payload.coordinationNeeds = coordinationNeeds; }
       if (selectedCategory === 'تردد') {
         payload.trafficType = reqTrafficType;
         payload.startDate = reqStartDate;
@@ -227,7 +182,7 @@ function RequestsContent() {
         payload.startTime = reqStartTime;
         payload.workplaceId = reqWorkplaceId;
         payload.workplaceName = selectedWp?.name || 'دفتر مرکزی';
-      } else if (selectedRequestName.includes('ساعتی')) {
+      } else if (selectedRequestName.includes('ساعتی') || selectedCategory === 'اضافه کاری') {
         payload.startDate = reqStartDate;
         payload.endDate = reqStartDate;
         payload.startTime = reqStartTime;
@@ -255,7 +210,7 @@ function RequestsContent() {
         alert(data.error || 'خطا در ثبت درخواست');
       }
     } catch (e) {
-      console.error(e);
+      setError('ارتباط با سرور ناموفق بود.');
       alert('خطا در برقراری ارتباط با سرور');
     } finally {
       setSubmitting(false);
@@ -273,7 +228,13 @@ function RequestsContent() {
         'زمان پایان': `${r.endDate} ${r.endTime || ''}`,
         'تاریخ ثبت': r.submitDate,
         'محل کار / تردد': r.workplaceName || (r.trafficType ? (r.trafficType === 'CHECK_IN' ? 'ورود' : 'خروج') : ''),
-        'دلیل': r.reason || ''
+        'دلیل': r.reason || '',
+        'مقصد': r.destination || '',
+        'مسئول': r.assignedToName || '',
+        'نیازهای هماهنگی': r.coordinationNeeds || '',
+        'هماهنگی': r.coordinationStatus === 'READY' ? 'آماده' : r.coordinationStatus === 'PENDING' ? 'در انتظار' : '',
+        'مدت (دقیقه)': r.durationMinutes ?? '',
+        'مجوز مدیر': r.approvalReason || ''
       }))
     );
     const wb = XLSX.utils.book_new();
@@ -288,11 +249,12 @@ function RequestsContent() {
     return (b.submitDate || '').localeCompare(a.submitDate || '');
   });
 
-  const isHourly = selectedRequestName.includes('ساعتی');
+  const isHourly = selectedRequestName.includes('ساعتی') || selectedCategory === 'اضافه کاری';
   const isTraffic = selectedCategory === 'تردد';
 
   return (
     <div className="space-y-6">
+      {error && !review && <p role="alert" className="rounded-xl bg-rose-50 text-rose-700 p-4 text-sm">{error}</p>}
       {/* Top Header & Action Buttons */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
         <div>
@@ -322,8 +284,9 @@ function RequestsContent() {
         </div>
       </div>
 
+      <label className="block text-sm max-w-sm space-y-2"><span>کارتابل مسئول</span><select className="form-control" value={assigneeFilter} onChange={e => setAssigneeFilter(e.target.value)}><option value="">همه مسئولان</option>{personnelList.map(p => <option key={p.id} value={p.id}>{p.firstName} {p.lastName}</option>)}</select></label>
       {/* Status Filter Tabs */}
-      <div className="flex border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-2xl p-1.5 gap-2">
+      <div className="flex flex-wrap border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-2xl p-1.5 gap-2">
         <button
           onClick={() => setActiveStatus('همه')}
           className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all ${
@@ -524,9 +487,17 @@ function RequestsContent() {
                   <td className="py-3.5 px-4 text-slate-500 font-medium">
                     {req.submitDate}
                   </td>
-                  <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300 max-w-[200px] truncate">
+                  <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300 min-w-[240px] max-w-sm whitespace-normal leading-6">
                     {req.workplaceName && <span className="font-bold text-slate-800 dark:text-white block truncate">محل: {req.workplaceName}</span>}
                     {req.reason || '-'}
+                    {req.destination && <p>مقصد: {req.destination}</p>}
+                    {req.coordinationNeeds && <p>نیازها: {req.coordinationNeeds}</p>}
+                    {req.assignedToName && <p className="text-purple-700 dark:text-purple-300">مسئول: {req.assignedToName}</p>}
+                    {req.durationMinutes != null && <p>مدت: {req.durationMinutes} دقیقه</p>}
+                    {req.requiresManagerApproval && <p className="text-amber-700 dark:text-amber-300">مجوز مدیر: {req.approvalReason}</p>}
+                    {req.coordinationStatus && <p>هماهنگی: {req.coordinationStatus === 'READY' ? 'امکانات آماده است' : 'در انتظار آماده‌سازی'}</p>}
+                    {req.coordinationComment && <p>نتیجه هماهنگی: {req.coordinationComment}</p>}
+                    {req.reviewComment && <p>نظر بررسی‌کننده: {req.reviewComment}</p>}
                   </td>
                   <td className="py-3.5 px-4 text-center">
                     <span
@@ -560,7 +531,7 @@ function RequestsContent() {
                         </button>
                       </div>
                     ) : (
-                      <span className="text-[11px] text-slate-400 font-medium">بررسی شده</span>
+                      <div className="space-y-2"><span className="text-[11px] text-slate-500 font-medium">بررسی شده</span>{req.type.includes('ماموریت') && req.status === 'تایید شده' && req.coordinationStatus !== 'READY' && <button className="btn-primary text-xs" onClick={() => { setReview({ item: req, coordination: true }); setReviewComment(''); setError(''); }}>ثبت آماده‌سازی</button>}</div>
                     )}
                   </td>
                 </tr>
@@ -590,7 +561,7 @@ function RequestsContent() {
       {/* New Request Modal (Matching Image 3 Exactly) */}
       {modalOpen && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-800 rounded-3xl p-6 md:p-8 max-w-xl w-full shadow-2xl border border-slate-200 dark:border-slate-700 animate-in zoom-in-95 space-y-6">
+          <div className="bg-white dark:bg-slate-800 rounded-3xl p-6 md:p-8 max-w-xl w-full max-h-[90dvh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-700 animate-in zoom-in-95 space-y-6">
             
             {/* Modal Header: Title on Right, Close button on Left (RTL) */}
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700">
@@ -744,7 +715,7 @@ function RequestsContent() {
                       </div>
 
                       {/* Pure 24-Hour Selector without AM/PM */}
-                      <Pure24HourPicker
+                      <TimePicker
                         label="ساعت تردد (۲۴ ساعته بدون AM/PM)"
                         value={reqStartTime}
                         onChange={setReqStartTime}
@@ -769,12 +740,12 @@ function RequestsContent() {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <Pure24HourPicker
+                      <TimePicker
                         label="ساعت شروع (۲۴ ساعته)"
                         value={reqStartTime}
                         onChange={setReqStartTime}
                       />
-                      <Pure24HourPicker
+                      <TimePicker
                         label="ساعت پایان (۲۴ ساعته)"
                         value={reqEndTime}
                         onChange={setReqEndTime}
@@ -860,6 +831,8 @@ function RequestsContent() {
                   </div>
                 )}
 
+                {selectedCategory === 'ماموریت' && <MissionNeedsField value={coordinationNeeds} onChange={setCoordinationNeeds} />}
+                {selectedCategory === 'اضافه کاری' && <p className="text-xs leading-6 text-amber-800 dark:text-amber-200 rounded-xl p-3 bg-amber-50 dark:bg-amber-950/40">هر روز را جداگانه ثبت کنید. مجموع اضافه‌کاری روزانه و ماهانه در سرور بررسی و در صورت عبور از سقف، مجوز مدیر لازم می‌شود.</p>}
                 {/* Reason / Description */}
                 <div>
                   <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
@@ -890,6 +863,15 @@ function RequestsContent() {
         </div>
       )}
 
+      {review && <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"><form onSubmit={submitReview} role="dialog" aria-modal="true" aria-labelledby="review-title" className="surface-card w-full max-w-lg space-y-4 max-h-[90dvh] overflow-y-auto">
+        <h2 id="review-title" className="font-bold">{review.coordination ? 'ثبت نتیجه هماهنگی مأموریت' : `${review.status === 'تایید شده' ? 'تأیید' : 'رد'} درخواست`}</h2>
+        <p className="text-sm">{review.item.personnelName} · {review.item.type}</p>
+        {review.item.approvalReason && <p className="text-sm text-amber-700 dark:text-amber-300">{review.item.approvalReason}</p>}
+        {!review.coordination && review.status === 'تایید شده' && review.item.type.includes('اضافه') && <label className="flex items-start gap-3 text-sm leading-7"><input type="checkbox" checked={managerApproval} onChange={e => setManagerApproval(e.target.checked)} className="mt-1" /><span>مجوز مدیر برای اضافه‌کاری بیش از سقف را تأیید می‌کنم.</span></label>}
+        <label className="block text-sm space-y-2"><span>{review.coordination ? 'امکانات آماده‌شده و نتیجه هماهنگی' : 'توضیحات بررسی'}</span><textarea required={review.coordination} className="form-control" rows={3} value={reviewComment} onChange={e => setReviewComment(e.target.value)} /></label>
+        {error && <p role="alert" className="text-rose-700 dark:text-rose-300 text-sm">{error}</p>}
+        <div className="flex gap-3"><button disabled={reviewSaving} className="btn-primary">{reviewSaving ? 'در حال ثبت…' : 'ثبت نتیجه'}</button><button type="button" onClick={() => { setReview(null); setError(''); }} className="px-4 rounded-xl border">انصراف</button></div>
+      </form></div>}
     </div>
   );
 }

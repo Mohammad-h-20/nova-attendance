@@ -42,7 +42,7 @@ export default function DashboardHeader({ onToggleSidebar, title = 'داشبور
       <header className="h-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 md:px-6 flex items-center justify-between z-30 sticky top-0 transition-colors">
         
         {/* Right side (RTL): Breadcrumb / Title & Mobile Menu Toggle */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1 sm:gap-3">
           <button
             onClick={onToggleSidebar}
             className="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
@@ -51,14 +51,14 @@ export default function DashboardHeader({ onToggleSidebar, title = 'داشبور
             <Menu className="w-5 h-5" />
           </button>
           <div className="flex items-center gap-2">
-            <span className="text-base font-bold text-slate-800 dark:text-slate-100">
+            <span className="text-xs sm:text-base font-bold text-slate-800 dark:text-slate-100">
               {title}
             </span>
           </div>
         </div>
 
         {/* Left side (RTL): Actions, Video Tutorial, Notifications, Support, Dark Mode, Profile */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1 sm:gap-3">
           
           {/* Dark Mode Toggle */}
           <button
@@ -92,7 +92,7 @@ export default function DashboardHeader({ onToggleSidebar, title = 'داشبور
             </button>
 
             {notifOpen && (
-              <div className="absolute left-0 mt-2 w-80 bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 py-3 z-50 animate-in fade-in slide-in-from-top-2">
+              <div className="absolute left-0 mt-2 w-[min(20rem,calc(100vw-2rem))] bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 py-3 z-50 animate-in fade-in slide-in-from-top-2">
                 <div className="px-4 pb-2 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center">
                   <span className="text-xs font-bold text-slate-800 dark:text-slate-100">اعلان‌های سامانه</span>
                   <span className="text-[10px] text-slate-500 bg-slate-100 dark:bg-slate-700 px-2 py-0.5 rounded-full font-bold">۰ جدید</span>

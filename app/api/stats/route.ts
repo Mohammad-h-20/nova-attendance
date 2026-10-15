@@ -1,23 +1,26 @@
 import { NextResponse } from 'next/server';
 import { dataStore } from '@/lib/store';
+import { normalizeDate, today } from '@/lib/request-rules';
 
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
-    const date = searchParams.get('date') || '1405-06-19';
+    const date = normalizeDate(searchParams.get('date') || today());
 
-    const personnel = dataStore.getPersonnel();
-    const logs = dataStore.getAttendanceLogs().filter(l => l.date === date && l.type === 'CHECK_IN');
+    const personnel = dataStore.getPersonnel().filter(p => p.status === 'ACTIVE');
+    const logs = dataStore.getAttendanceLogs().filter(l => normalizeDate(l.date) === date && l.type === 'CHECK_IN' && personnel.some(p => p.id === l.personnelId));
     const allRequests = dataStore.getRequests();
+    const activeRequests = allRequests.filter(r => normalizeDate(r.startDate) <= date && normalizeDate(r.endDate) >= date && personnel.some(p => p.id === r.personnelId));
 
-    const leaveRequests = allRequests.filter(r => r.status === 'تایید شده' && r.type.includes('مرخصی'));
-    const missionRequests = allRequests.filter(r => r.status === 'تایید شده' && r.type.includes('ماموریت'));
+    const leaveRequests = activeRequests.filter(r => r.status === 'تایید شده' && r.type.includes('مرخصی'));
+    const missionRequests = activeRequests.filter(r => r.status === 'تایید شده' && r.type.includes('ماموریت'));
 
     const presentPersonnelIds = new Set(logs.map(l => l.personnelId));
     const leavePersonnelIds = new Set(leaveRequests.map(r => r.personnelId));
     const missionPersonnelIds = new Set(missionRequests.map(r => r.personnelId));
 
-    const presentList = logs.map(l => {
+    const presentList = Array.from(presentPersonnelIds).map(id => {
+      const l = logs.filter(log => log.personnelId === id).sort((a, b) => a.time.localeCompare(b.time))[0];
       const p = personnel.find(item => item.id === l.personnelId);
       return {
         id: l.id,

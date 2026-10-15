@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { today } from '@/lib/request-rules';
 import {
   Users,
   UserCheck,
@@ -83,77 +84,28 @@ interface StatData {
 export default function DashboardPage() {
   const [stats, setStats] = useState<StatData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [quickCheckInModal, setQuickCheckInModal] = useState(false);
-  const [allPersonnel, setAllPersonnel] = useState<any[]>([]);
-  const [selectedPersonnelId, setSelectedPersonnelId] = useState('');
-  const [selectedMethod, setSelectedMethod] = useState('GPS');
-  const [submitSuccess, setSubmitSuccess] = useState('');
-
+  const [error, setError] = useState('');
   const fetchStats = async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/stats?date=1405-06-19');
+      const res = await fetch(`/api/stats?date=${today()}`, { cache: 'no-store' });
       const data = await res.json();
       if (data.success) {
         setStats(data.data);
+        setError('');
       }
     } catch (e) {
-      console.error(e);
+      setError('دریافت آمار ناموفق بود. دوباره تلاش کنید.');
     } finally {
       setLoading(false);
     }
   };
 
-  const fetchPersonnel = async () => {
-    try {
-      const res = await fetch('/api/personnel');
-      const data = await res.json();
-      if (data.success) {
-        setAllPersonnel(data.data);
-        if (data.data.length > 0) setSelectedPersonnelId(data.data[0].id);
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
   useEffect(() => {
     fetchStats();
-    fetchPersonnel();
+    const timer = setInterval(fetchStats, 30000);
+    return () => clearInterval(timer);
   }, []);
-
-  const handleSimulateAttendance = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedPersonnelId) return;
-
-    try {
-      const now = new Date();
-      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      const res = await fetch('/api/attendance', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          personnelId: selectedPersonnelId,
-          date: '1405-06-19',
-          time: timeStr,
-          type: 'CHECK_IN',
-          method: selectedMethod,
-          details: `ثبت تردد زنده از طریق ${selectedMethod === 'GPS' ? 'موقعیت مکانی' : selectedMethod === 'WIFI' ? 'مودم وای‌فای' : 'دستگاه'}`
-        })
-      });
-      const data = await res.json();
-      if (data.success) {
-        setSubmitSuccess('تردد با موفقیت ثبت و جداول بروزرسانی شدند!');
-        setTimeout(() => {
-          setSubmitSuccess('');
-          setQuickCheckInModal(false);
-        }, 1200);
-        fetchStats();
-      }
-    } catch (err) {
-      console.error(err);
-    }
-  };
 
   const hasWorkplaces = (stats?.analytics?.workplaceCount || 0) > 0;
   const hasShifts = (stats?.analytics?.shiftsCount || 0) > 0;
@@ -161,6 +113,7 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6" dir="rtl">
+      {error && <p role="alert" className="p-4 bg-rose-50 text-rose-700 rounded-xl">{error}</p>}
       
       {/* 1. Step Tracker Guide Banner with Real Prerequisite Checks */}
       <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 md:p-6 border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
@@ -382,7 +335,7 @@ export default function DashboardPage() {
               تحلیل‌های پیشرفته منابع انسانی و پایش انضباط کاری
             </h3>
           </div>
-          <span className="text-xs text-slate-400">تاریخ مبنا: چهارشنبه ۱۹ شهریور ۱۴۰۵</span>
+          <span className="text-xs text-slate-400">تاریخ مبنا: {today()} · به‌روزرسانی هر ۳۰ ثانیه</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -455,28 +408,13 @@ export default function DashboardPage() {
               <CheckCircle2 className="w-4 h-4 text-emerald-500" />
             </div>
             <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
-              عالی (A+)
+              {stats ? `${Math.round((stats.presentToday / Math.max(1, stats.totalPersonnel)) * 100)}٪` : '—'}
             </div>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
-              میزان غیبت‌های غیرموجه کمتر از ۵ درصد و درصد حضور منظم در سقف ایده‌آل است.
+              نسبت پرسنل دارای ورود ثبت‌شده به کل پرسنل فعال در روز جاری.
             </p>
           </div>
         </div>
-      </div>
-
-      {/* Quick Action Simulator Bar */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-purple-50/70 dark:bg-purple-950/30 p-4 rounded-2xl border border-purple-200/60 dark:border-purple-800/60 gap-3">
-        <div className="flex items-center gap-2 text-xs font-bold text-purple-900 dark:text-purple-200">
-          <Radio className="w-4 h-4 text-purple-600 animate-pulse" />
-          <span>پایش آنلاین ترددها | امکان ثبت تردد شبیه‌سازی شده جهت تست بلادرنگ</span>
-        </div>
-        <button
-          onClick={() => setQuickCheckInModal(true)}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-bold shadow-md shadow-purple-600/20 active:scale-95 transition-all shrink-0"
-        >
-          <Plus className="w-4 h-4" />
-          <span>ثبت تردد زنده (شبیه‌ساز)</span>
-        </button>
       </div>
 
       {/* 4. Top Pair of Tables: حاضرین و غایبین */}
@@ -711,131 +649,6 @@ export default function DashboardPage() {
         </div>
 
       </div>
-
-      {/* Interactive Quick Check-in Modal */}
-      {quickCheckInModal && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-800 rounded-3xl p-6 max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-700 animate-in zoom-in-95 text-right" dir="rtl">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-700">
-              <div className="flex items-center gap-2 text-purple-700 dark:text-purple-400">
-                <Clock className="w-5 h-5" />
-                <span className="font-bold text-base">ثبت تردد زنده پرسنل</span>
-              </div>
-              <button
-                onClick={() => setQuickCheckInModal(false)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-              >
-                ✕
-              </button>
-            </div>
-
-            {submitSuccess && (
-              <div className="my-4 p-3 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 text-emerald-700 dark:text-emerald-300 text-xs rounded-xl flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>{submitSuccess}</span>
-              </div>
-            )}
-
-            {allPersonnel.length === 0 ? (
-              <div className="py-8 text-center space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-purple-100 dark:bg-purple-950 text-purple-600 mx-auto flex items-center justify-center">
-                  <Users className="w-6 h-6" />
-                </div>
-                <p className="text-xs font-bold text-slate-800 dark:text-white">
-                  هنوز پرسنلی در سامانه ثبت نشده است.
-                </p>
-                <p className="text-[11px] text-slate-400 max-w-xs mx-auto">
-                  جهت پایش تردد و استفاده از شبیه‌ساز، ابتدا پرسنل شرکت را تعریف کنید.
-                </p>
-                <div className="pt-2">
-                  <Link
-                    href="/dashboard/personnel/new"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-bold text-xs shadow-md"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>افزودن اولین پرسنل</span>
-                  </Link>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleSimulateAttendance} className="py-4 space-y-4">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                    انتخاب پرسنل
-                  </label>
-                  <select
-                    value={selectedPersonnelId}
-                    onChange={(e) => setSelectedPersonnelId(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-800 dark:text-white"
-                  >
-                    {allPersonnel.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.personnelCode} - {p.firstName} {p.lastName} ({p.jobTitle})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                    روش ثبت تردد
-                  </label>
-                  <div className="grid grid-cols-3 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedMethod('GPS')}
-                      className={`py-2 px-3 rounded-xl text-xs font-bold border flex flex-col items-center gap-1 ${
-                        selectedMethod === 'GPS'
-                          ? 'bg-purple-100 dark:bg-purple-950 border-purple-600 text-purple-700 dark:text-purple-300'
-                          : 'bg-slate-50 dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300'
-                      }`}
-                    >
-                      <MapPin className="w-4 h-4" />
-                      <span>موقعیت GPS</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setSelectedMethod('WIFI')}
-                      className={`py-2 px-3 rounded-xl text-xs font-bold border flex flex-col items-center gap-1 ${
-                        selectedMethod === 'WIFI'
-                          ? 'bg-purple-100 dark:bg-purple-950 border-purple-600 text-purple-700 dark:text-purple-300'
-                          : 'bg-slate-50 dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300'
-                      }`}
-                    >
-                      <Wifi className="w-4 h-4" />
-                      <span>وای‌فای BSSID</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setSelectedMethod('DEVICE')}
-                      className={`py-2 px-3 rounded-xl text-xs font-bold border flex flex-col items-center gap-1 ${
-                        selectedMethod === 'DEVICE'
-                          ? 'bg-purple-100 dark:bg-purple-950 border-purple-600 text-purple-700 dark:text-purple-300'
-                          : 'bg-slate-50 dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300'
-                      }`}
-                    >
-                      <Smartphone className="w-4 h-4" />
-                      <span>دستگاه ثبت</span>
-                    </button>
-                  </div>
-                </div>
-
-                <div className="pt-2">
-                  <button
-                    type="submit"
-                    className="w-full py-3 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-bold text-xs shadow-md transition-all active:scale-95"
-                  >
-                    ثبت ورود در سامانه
-                  </button>
-                </div>
-              </form>
-            )}
-
-          </div>
-        </div>
-      )}
 
     </div>
   );

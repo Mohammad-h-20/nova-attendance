@@ -158,6 +158,22 @@ export interface RequestItem {
   trafficType?: 'CHECK_IN' | 'CHECK_OUT';
   workplaceId?: string;
   workplaceName?: string;
+  durationMinutes?: number;
+  requiresManagerApproval?: boolean;
+  approvalReason?: string;
+  assignedToId?: string;
+  assignedToName?: string;
+  coordinationNeeds?: string;
+  coordinationStatus?: 'PENDING' | 'READY';
+  coordinationComment?: string;
+  reviewedAt?: string;
+}
+
+export interface RequestSettings {
+  dailyOvertimeHours: number;
+  monthlyOvertimeHours: number;
+  overtimeApproverId: string;
+  missionCoordinatorId: string;
 }
 
 export interface Holiday {

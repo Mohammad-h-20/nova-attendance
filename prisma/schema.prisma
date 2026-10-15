@@ -155,6 +155,8 @@ model Personnel {
   authWifi        Boolean          @default(false)
   authDeviceLimit Boolean          @default(false)
 
+  customFields    Json             @default("{}")
+
   status          String           @default("ACTIVE") // ACTIVE, INACTIVE, LEAVE
   
   attendanceLogs  AttendanceLog[]
@@ -200,6 +202,20 @@ model Request {
   submitDate    String    // 1405-06-18
   reviewedBy    String?
   reviewComment String?
+  destination   String?
+  replacementName String?
+  trafficType   String?
+  workplaceId   String?
+  workplaceName String?
+  durationMinutes Int?
+  requiresManagerApproval Boolean @default(false)
+  approvalReason String?
+  assignedToId String?
+  assignedToName String?
+  coordinationNeeds String?
+  coordinationStatus String?
+  coordinationComment String?
+  reviewedAt String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 }
@@ -222,4 +238,21 @@ model Device {
   model        String?
   status       String   @default("ONLINE")
   createdAt    DateTime @default(now())
+}
+
+model CustomFieldDefinition {
+  id String @id @default(uuid())
+  label String @unique
+  type String
+  required Boolean @default(false)
+  options String[] @default([])
+  order Int @default(0)
+}
+
+model RequestSettings {
+  id String @id @default("default")
+  dailyOvertimeHours Float @default(2)
+  monthlyOvertimeHours Float @default(100)
+  overtimeApproverId String @default("")
+  missionCoordinatorId String @default("")
 }

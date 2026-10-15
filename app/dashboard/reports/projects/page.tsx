@@ -1,5 +1,6 @@
 'use client';
 
+import { today, currentMonthRange } from '@/lib/request-rules';
 import React, { useState, useEffect } from 'react';
 import {
   Briefcase,
@@ -13,8 +14,8 @@ import * as XLSX from 'xlsx';
 
 export default function ProjectsReportPage() {
   const [activeTab, setActiveTab] = useState<'PROJECT_TRAFFIC' | 'BY_PERSONNEL' | 'BY_PROJECT'>('PROJECT_TRAFFIC');
-  const [fromDate, setFromDate] = useState('1405-06-01');
-  const [toDate, setToDate] = useState('1405-06-19');
+  const [fromDate, setFromDate] = useState(() => currentMonthRange().from);
+  const [toDate, setToDate] = useState(today);
   const [selectedProject, setSelectedProject] = useState('همه');
   const [selectedPersonnel, setSelectedPersonnel] = useState('همه');
 

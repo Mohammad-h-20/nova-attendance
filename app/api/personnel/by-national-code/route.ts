@@ -13,7 +13,8 @@ export async function GET(req: Request) {
     if (!personnel) {
       return NextResponse.json({ success: false, message: 'پرسنلی با این کد ملی یافت نشد.' }, { status: 404 });
     }
-    return NextResponse.json({ success: true, personnel });
+    const { password, ...publicPersonnel } = personnel;
+    return NextResponse.json({ success: true, personnel: publicPersonnel });
   } catch (error: any) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }

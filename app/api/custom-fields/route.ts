@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { store } from '@/lib/store';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
   try {
     const customFields = store.getCustomFields();
@@ -16,7 +18,12 @@ export async function POST(req: Request) {
     if (!body.label || !body.type) {
       return NextResponse.json({ success: false, error: 'عنوان و نوع فیلد الزامی است.' }, { status: 400 });
     }
-    const field = store.addCustomField(body);
+    const label = String(body.label).trim();
+    if (!label || !['TEXT', 'NUMBER', 'DROPDOWN', 'BOOLEAN'].includes(body.type)) return NextResponse.json({ success: false, error: 'عنوان یا نوع فیلد معتبر نیست.' }, { status: 400 });
+    if (store.getCustomFields().some(f => f.label === label)) return NextResponse.json({ success: false, error: 'فیلدی با این عنوان قبلاً تعریف شده است.' }, { status: 409 });
+    const options = Array.isArray(body.options) ? Array.from(new Set<string>(body.options.map((o: unknown) => String(o).trim()).filter(Boolean))) : [];
+    if (body.type === 'DROPDOWN' && !options.length) return NextResponse.json({ success: false, error: 'حداقل یک گزینه برای فیلد انتخابی وارد کنید.' }, { status: 400 });
+    const field = store.addCustomField({ label, type: body.type, required: body.required === true, options: body.type === 'DROPDOWN' ? options : undefined });
     return NextResponse.json({ success: true, field });
   } catch (error: any) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });

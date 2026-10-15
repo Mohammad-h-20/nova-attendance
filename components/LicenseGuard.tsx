@@ -47,8 +47,8 @@ export default function LicenseGuard({ children }: { children: React.ReactNode }
     try {
       const res = await fetch('/api/license');
       const data = await res.json();
-      if (data.success && data.license) {
-        setLicense(data.license);
+      if (data.success && data.data) {
+        setLicense(data.data);
       } else {
         setLicense({ isActive: false });
       }

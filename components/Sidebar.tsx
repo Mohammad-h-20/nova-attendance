@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import {
   LayoutDashboard,
   Building2,
@@ -152,135 +152,38 @@ interface SidebarProps {
 
 export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname();
-  const router = useRouter();
-  const [activeSubmenuId, setActiveSubmenuId] = useState<string | null>(null);
-
-  const activeItem = menuItems.find(m => m.id === activeSubmenuId);
-
-  const handleMenuClick = (item: MenuItem) => {
-    if (item.submenus && item.submenus.length > 0) {
-      if (activeSubmenuId === item.id) {
-        setActiveSubmenuId(null);
-      } else {
-        setActiveSubmenuId(item.id);
-      }
-    } else if (item.href) {
-      setActiveSubmenuId(null);
-      if (onClose) onClose();
-      router.push(item.href);
-    }
+  const search = useSearchParams();
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const matches = (href: string) => {
+    const [path, query] = href.split('?');
+    if (pathname !== path) return false;
+    if (!query) return search.toString() === '';
+    return Array.from(new URLSearchParams(query).entries()).every(([key, value]) => search.get(key) === value);
   };
-
-  const handleCloseAll = () => {
-    setActiveSubmenuId(null);
-    if (onClose) onClose();
-  };
-
-  return (
-    <>
-      {/* Backdrop for mobile or when flyout is open */}
-      {(isOpen || activeSubmenuId) && (
-        <div
-          onClick={handleCloseAll}
-          className="fixed inset-0 bg-black/40 backdrop-blur-xs z-30 transition-opacity"
-        />
-      )}
-
-      <div className={`fixed inset-y-0 right-0 z-40 flex transition-transform duration-200 lg:translate-x-0 ${isOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'}`}>
-        
-        {/* Primary Icon Sidebar (Rightmost in RTL) */}
-        <div className="w-16 md:w-20 bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 flex flex-col items-center py-4 h-full z-20 shadow-sm">
-          
-          {/* Brand Nova Logo */}
-          <Link 
-            href="/dashboard" 
-            onClick={handleCloseAll}
-            className="mb-6 flex flex-col items-center group"
-          >
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-purple-700 via-purple-600 to-indigo-600 flex items-center justify-center text-white font-extrabold text-xl shadow-md shadow-purple-600/20 group-hover:scale-105 transition-transform">
-              نـ
-            </div>
-            <span className="text-[11px] font-black text-purple-700 dark:text-purple-400 mt-1">
-              حضورک
-            </span>
-          </Link>
-
-          {/* Scrollable Navigation Icons */}
-          <div className="flex-1 w-full overflow-y-auto overflow-x-hidden space-y-1.5 px-2 py-1 scrollbar-none">
-            {menuItems.map((item) => {
-              const Icon = item.icon;
-              const isSelected = activeSubmenuId === item.id || (item.href && pathname === item.href);
-
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => handleMenuClick(item)}
-                  title={item.title}
-                  className={`w-full flex flex-col items-center justify-center p-2 rounded-2xl text-[10px] font-medium transition-all group relative ${
-                    isSelected
-                      ? 'bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-bold'
-                      : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-purple-600 dark:hover:text-purple-400'
-                  }`}
-                >
-                  <Icon className={`w-5 h-5 mb-1 transition-transform group-hover:scale-110 ${isSelected ? 'text-purple-700 dark:text-purple-400 stroke-[2.5]' : ''}`} />
-                  <span className="text-center truncate w-full text-[9px] leading-tight">
-                    {item.title}
-                  </span>
-
-                  {/* Submenu indicator caret */}
-                  {item.submenus && (
-                    <ChevronLeft className={`w-2.5 h-2.5 absolute left-1 opacity-0 group-hover:opacity-100 transition-opacity ${isSelected ? 'opacity-100 text-purple-600' : 'text-slate-400'}`} />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-        </div>
-
-        {/* Secondary Collapsible Flyout Drawer (RTL: to the left of the icon bar) */}
-        {activeSubmenuId && activeItem?.submenus && (
-          <div className="w-56 bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 flex flex-col h-full z-10 animate-in slide-in-from-right-3 duration-150 shadow-2xl">
-            
-            {/* Header of Drawer */}
-            <div className="h-16 px-4 flex items-center justify-between border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
-              <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                {activeItem.title}
-              </span>
-              <button
-                onClick={() => setActiveSubmenuId(null)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                title="بستن منو"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Submenu List */}
-            <div className="flex-1 overflow-y-auto p-2 space-y-1">
-              {activeItem.submenus.map((sub, index) => {
-                const isSubActive = pathname === sub.href;
-                return (
-                  <Link
-                    key={index}
-                    href={sub.href}
-                    onClick={handleCloseAll}
-                    className={`block px-3 py-2.5 rounded-xl text-xs transition-all ${
-                      isSubActive
-                        ? 'bg-purple-100/70 dark:bg-purple-950/80 text-purple-700 dark:text-purple-300 font-bold border-r-2 border-purple-600'
-                        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-purple-700 dark:hover:text-purple-300'
-                    }`}
-                  >
-                    {sub.title}
-                  </Link>
-                );
-              })}
-            </div>
-
-          </div>
-        )}
-
-      </div>
-    </>
-  );
+  useEffect(() => {
+    const current = menuItems.find(item => item.submenus?.some(sub => sub.href.split('?')[0] === pathname));
+    setExpanded(current?.id || null);
+  }, [pathname]);
+  useEffect(() => {
+    const close = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose?.(); };
+    window.addEventListener('keydown', close);
+    if (isOpen) document.getElementById('sidebar-close')?.focus();
+    return () => window.removeEventListener('keydown', close);
+  }, [isOpen, onClose]);
+  return <>
+    {isOpen && <button aria-label="بستن منوی کناری" onClick={onClose} className="fixed inset-0 bg-slate-950/50 z-40 lg:hidden" />}
+    <aside aria-label="منوی اصلی" className={`app-sidebar fixed inset-y-0 right-0 z-40 w-64 max-w-[85vw] bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 flex flex-col transition-transform lg:translate-x-0 ${isOpen ? 'translate-x-0 visible' : 'translate-x-full invisible lg:visible'}`}>
+      <div className="h-20 px-5 flex items-center justify-between border-b border-slate-100 dark:border-slate-800 shrink-0"><Link href="/dashboard" onClick={onClose} className="flex items-center gap-3"><div className="h-10 w-10 rounded-xl bg-purple-700 text-white font-black flex items-center justify-center">حـ</div><div><strong className="block text-lg">حضورک</strong><span className="text-[11px] text-slate-500">مدیریت حضور و منابع انسانی</span></div></Link><button id="sidebar-close" aria-label="بستن منو" onClick={onClose} className="lg:hidden p-2"><X size={18} /></button></div>
+      <nav className="flex-1 overflow-y-auto p-3 space-y-1">{menuItems.map(item => {
+        const Icon = item.icon;
+        const active = item.href ? matches(item.href) : item.submenus?.some(sub => matches(sub.href));
+        const style = `w-full flex items-center gap-3 rounded-xl px-3 py-3 text-sm transition-colors ${active ? 'bg-purple-50 dark:bg-purple-950/50 text-purple-800 dark:text-purple-200 font-bold' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'}`;
+        return <div key={item.id}>{item.href ? <Link href={item.href} onClick={onClose} aria-current={active ? 'page' : undefined} className={style}><Icon className="w-[18px] h-[18px] shrink-0" /><span>{item.title}</span></Link>
+          : <><button aria-expanded={expanded === item.id} aria-controls={`menu-${item.id}`} onClick={() => setExpanded(expanded === item.id ? null : item.id)} className={style}><Icon className="w-[18px] h-[18px] shrink-0" /><span className="flex-1 text-right">{item.title}</span><ChevronLeft className={`w-4 h-4 transition-transform ${expanded === item.id ? '-rotate-90' : ''}`} /></button>
+          {expanded === item.id && <div id={`menu-${item.id}`} className="mr-5 pr-3 my-2 border-r border-slate-200 dark:border-slate-700 space-y-1">{item.submenus?.map(sub => <Link key={sub.href} href={sub.href} onClick={onClose} aria-current={matches(sub.href) ? 'page' : undefined} className={`block px-3 py-2.5 rounded-lg text-xs leading-5 ${matches(sub.href) ? 'bg-purple-50 text-purple-800 dark:bg-purple-950 dark:text-purple-200 font-bold' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'}`}>{sub.title}</Link>)}</div>}</>}
+        </div>;
+      })}</nav>
+      <div className="px-5 py-4 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500">سامانه مدیریت حضور و غیاب</div>
+    </aside>
+  </>;
 }

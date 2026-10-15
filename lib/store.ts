@@ -1,5 +1,7 @@
 import fs from 'fs';
 import path from 'path';
+import { randomUUID } from 'crypto';
+import { defaultRequestSettings, today } from './request-rules';
 import {
   Workplace,
   Shift,
@@ -14,7 +16,8 @@ import {
   UserProfile,
   FinancialInfo,
   RolePermission,
-  CustomFieldDefinition
+  CustomFieldDefinition,
+  RequestSettings
 } from './types';
 import {
   initialWorkplaces,
@@ -48,6 +51,7 @@ interface AppState {
   financialInfo?: FinancialInfo;
   roles?: RolePermission[];
   customFields?: CustomFieldDefinition[];
+  requestSettings?: RequestSettings;
 }
 
 const DATA_FILE = process.env.STORAGE_PATH || path.join(process.cwd(), 'data-storage.json');
@@ -59,25 +63,26 @@ function loadState(): AppState {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === 'object') {
         return {
-          workplaces: parsed.workplaces?.length ? parsed.workplaces : initialWorkplaces,
-          shifts: parsed.shifts?.length ? parsed.shifts : initialShifts,
-          workPolicies: parsed.workPolicies?.length ? parsed.workPolicies : initialWorkPolicies,
-          groups: parsed.groups?.length ? parsed.groups : initialGroups,
-          projects: parsed.projects?.length ? parsed.projects : initialProjects,
-          personnel: parsed.personnel?.length ? parsed.personnel : initialPersonnel,
-          attendanceLogs: parsed.attendanceLogs?.length ? parsed.attendanceLogs : initialAttendanceLogs,
-          requests: parsed.requests?.length ? parsed.requests : initialRequests,
-          holidays: parsed.holidays?.length ? parsed.holidays : initialHolidays,
-          devices: parsed.devices?.length ? parsed.devices : initialDevices,
+          workplaces: Array.isArray(parsed.workplaces) ? parsed.workplaces : initialWorkplaces,
+          shifts: Array.isArray(parsed.shifts) ? parsed.shifts : initialShifts,
+          workPolicies: Array.isArray(parsed.workPolicies) ? parsed.workPolicies : initialWorkPolicies,
+          groups: Array.isArray(parsed.groups) ? parsed.groups : initialGroups,
+          projects: Array.isArray(parsed.projects) ? parsed.projects : initialProjects,
+          personnel: Array.isArray(parsed.personnel) ? parsed.personnel : initialPersonnel,
+          attendanceLogs: Array.isArray(parsed.attendanceLogs) ? parsed.attendanceLogs : initialAttendanceLogs,
+          requests: Array.isArray(parsed.requests) ? parsed.requests : initialRequests,
+          holidays: Array.isArray(parsed.holidays) ? parsed.holidays : initialHolidays,
+          devices: Array.isArray(parsed.devices) ? parsed.devices : initialDevices,
           userProfile: parsed.userProfile || initialUserProfile,
           financialInfo: parsed.financialInfo || initialFinancialInfo,
-          roles: parsed.roles?.length ? parsed.roles : initialRoles,
-          customFields: parsed.customFields?.length ? parsed.customFields : initialCustomFields
+          roles: Array.isArray(parsed.roles) ? parsed.roles : initialRoles,
+          customFields: Array.isArray(parsed.customFields) ? parsed.customFields : initialCustomFields,
+          requestSettings: { ...defaultRequestSettings, ...parsed.requestSettings }
         };
       }
     }
   } catch (err) {
-    console.error('Failed reading data-storage.json, resetting to initial', err);
+    throw new Error('خواندن داده‌های ذخیره‌شده ناموفق بود؛ برای جلوگیری از حذف اطلاعات، عملیات متوقف شد.');
   }
   const initialState: AppState = {
     workplaces: initialWorkplaces,
@@ -100,10 +105,12 @@ function loadState(): AppState {
 }
 
 function saveState(state: AppState): void {
+  const temporary = `${DATA_FILE}.${randomUUID()}.tmp`;
   try {
-    fs.writeFileSync(DATA_FILE, JSON.stringify(state, null, 2), 'utf-8');
-  } catch (err) {
-    console.error('Failed saving data-storage.json', err);
+    fs.writeFileSync(temporary, JSON.stringify(state, null, 2), 'utf-8');
+    fs.renameSync(temporary, DATA_FILE);
+  } finally {
+    if (fs.existsSync(temporary)) fs.unlinkSync(temporary);
   }
 }
 
@@ -204,7 +211,7 @@ export const dataStore = {
     const state = this.getState();
     const index = state.personnel.findIndex(x => x.id === id);
     if (index === -1) return null;
-    state.personnel[index] = { ...state.personnel[index], ...p };
+    state.personnel[index] = { ...state.personnel[index], ...Object.fromEntries(Object.entries(p).filter(([, value]) => value !== undefined)) };
     saveState(state);
     return state.personnel[index];
   },
@@ -232,19 +239,22 @@ export const dataStore = {
     const state = this.getState();
     const newReq: RequestItem = {
       ...req,
-      id: `req-${Date.now()}`,
-      submitDate: new Date().toLocaleDateString('fa-IR-u-nu-latn', { year: 'numeric', month: '2-digit', day: '2-digit' }).replace(/\//g, '-')
+      id: `req-${randomUUID()}`,
+      submitDate: today()
     };
     state.requests.unshift(newReq);
     saveState(state);
     return newReq;
   },
-  updateRequestStatus(id: string, status: 'تایید شده' | 'رد شده'): RequestItem | null {
+  updateRequestStatus(id: string, status: 'تایید شده' | 'رد شده', review: Partial<RequestItem> = {}): RequestItem | null {
     const state = this.getState();
     const item = state.requests.find(r => r.id === id);
     if (!item) return null;
+    if (item.status !== 'در دست بررسی') return item;
+    Object.assign(item, review);
     item.status = status;
-    item.reviewedBy = 'مدیریت منابع انسانی';
+    item.reviewedBy = review.reviewedBy || item.assignedToName || 'مدیریت منابع انسانی';
+    item.reviewedAt = new Date().toISOString();
 
     // When manual traffic request is approved, insert into attendance logs
     if (status === 'تایید شده' && (item.type === 'تردد دستی' || item.trafficType)) {
@@ -473,6 +483,25 @@ export const dataStore = {
     return state.roles[index];
   },
 
+  getRequestSettings(): RequestSettings {
+    return { ...defaultRequestSettings, ...this.getState().requestSettings };
+  },
+  saveRequestSettings(settings: RequestSettings): RequestSettings {
+    const state = this.getState();
+    state.requestSettings = settings;
+    saveState(state);
+    return settings;
+  },
+  updateCoordination(id: string, comment: string): RequestItem | null {
+    const state = this.getState();
+    const item = state.requests.find(r => r.id === id && r.type.includes('ماموریت') && r.status === 'تایید شده');
+    if (!item) return null;
+    item.coordinationStatus = 'READY';
+    item.coordinationComment = comment;
+    saveState(state);
+    return item;
+  },
+
   // Custom Personnel Fields
   getCustomFields(): CustomFieldDefinition[] {
     const state = this.getState();
@@ -483,7 +512,7 @@ export const dataStore = {
     if (!state.customFields) state.customFields = [];
     const newField: CustomFieldDefinition = {
       ...field,
-      id: `cf-${Date.now()}`
+      id: `cf-${randomUUID()}`
     };
     state.customFields.push(newField);
     saveState(state);

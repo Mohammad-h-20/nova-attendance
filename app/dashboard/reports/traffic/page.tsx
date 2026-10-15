@@ -1,5 +1,6 @@
 'use client';
 
+import { today, currentMonthRange } from '@/lib/request-rules';
 import React, { useState, useEffect } from 'react';
 import {
   Clock,
@@ -16,8 +17,8 @@ import DateObject from 'react-date-object';
 
 export default function TrafficReportPage() {
   const [selectedPersonnel, setSelectedPersonnel] = useState('');
-  const [fromDate, setFromDate] = useState('1405-06-01');
-  const [toDate, setToDate] = useState('1405-06-31');
+  const [fromDate, setFromDate] = useState(() => currentMonthRange().from);
+  const [toDate, setToDate] = useState(() => currentMonthRange().to);
   const [personnelList, setPersonnelList] = useState<any[]>([]);
   const [records, setRecords] = useState<any[]>([]);
 

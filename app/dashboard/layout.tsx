@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, Suspense } from 'react';
 import Sidebar from '@/components/Sidebar';
 import DashboardHeader from '@/components/DashboardHeader';
 import LicenseGuard from '@/components/LicenseGuard';
@@ -18,14 +18,15 @@ export default function DashboardLayout({
     <LicenseGuard>
       <div className="min-h-screen bg-[#f8fafc] dark:bg-slate-950 flex flex-col transition-colors">
       
-      {/* 2-tier Sidebar */}
-      <Sidebar
+      <a href="#main-content" className="skip-link">رفتن به محتوای صفحه</a>
+      {/* Sidebar */}
+      <Suspense fallback={null}><Sidebar
         isOpen={mobileSidebarOpen}
         onClose={() => setMobileSidebarOpen(false)}
-      />
+      /></Suspense>
 
       {/* Main Content Area (offset by right sidebar in RTL) */}
-      <div className="flex-1 flex flex-col lg:mr-20 transition-all">
+      <div className="flex-1 flex flex-col lg:mr-64 transition-all">
         
         {/* Top Header */}
         <DashboardHeader
@@ -34,7 +35,7 @@ export default function DashboardLayout({
         />
 
         {/* Page Body */}
-        <main className="flex-1 p-4 md:p-6 max-w-7xl w-full mx-auto">
+        <main id="main-content" className="dashboard-content min-w-0 flex-1 p-4 md:p-6 max-w-7xl w-full mx-auto">
           {children}
         </main>
 
@@ -51,7 +52,7 @@ export default function DashboardLayout({
         </button>
 
         {quickHelpOpen && (
-          <div className="absolute bottom-16 left-0 w-80 bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-5 animate-in slide-in-from-bottom-4 duration-200">
+          <div className="absolute bottom-16 left-0 w-[min(20rem,calc(100vw-3rem))] bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-5 animate-in slide-in-from-bottom-4 duration-200">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <span className="font-bold text-sm text-slate-800 dark:text-slate-100">پشتیبانی آنلاین حضورک</span>
               <button

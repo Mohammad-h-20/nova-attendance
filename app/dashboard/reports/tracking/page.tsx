@@ -1,5 +1,6 @@
 'use client';
 
+import { today, currentMonthRange } from '@/lib/request-rules';
 import React, { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import {
@@ -21,7 +22,7 @@ const WorkplaceMap = dynamic(() => import('@/components/WorkplaceMap'), {
 });
 
 export default function TrackingReportPage() {
-  const [date, setDate] = useState('1405-06-19');
+  const [date, setDate] = useState(today);
   const [personnelList, setPersonnelList] = useState<any[]>([]);
   const [attendanceLogs, setAttendanceLogs] = useState<any[]>([]);
   const [workplaces, setWorkplaces] = useState<any[]>([]);
