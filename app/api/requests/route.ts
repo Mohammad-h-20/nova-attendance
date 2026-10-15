@@ -1,3 +1,4 @@
+import { requireActiveLicense } from '@/lib/license-access';
 import { NextResponse } from 'next/server';
 import { dataStore } from '@/lib/store';
 import type { RequestItem } from '@/lib/types';
@@ -7,6 +8,7 @@ export const dynamic = 'force-dynamic';
 const bad = (error: string, status = 400) => NextResponse.json({ success: false, error }, { status });
 
 export async function GET(req: Request) {
+  const denied = await requireActiveLicense(); if (denied) return denied;
   try {
     const params = new URL(req.url).searchParams;
     let list = dataStore.getRequests();
@@ -27,6 +29,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const denied = await requireActiveLicense(); if (denied) return denied;
   try {
     const body = await req.json();
     const personnel = dataStore.getPersonnel();
@@ -85,6 +88,7 @@ export async function POST(req: Request) {
 }
 
 export async function PATCH(req: Request) {
+  const denied = await requireActiveLicense(); if (denied) return denied;
   try {
     const body = await req.json();
     const item = dataStore.getRequests().find(r => r.id === body.id);

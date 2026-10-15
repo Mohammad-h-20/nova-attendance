@@ -201,7 +201,7 @@ export default function TrafficReportPage() {
     <div className="space-y-6">
       
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-surface dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
         <div>
           <div className="text-xs text-slate-400 mb-1">گزارشات / تردد</div>
           <h1 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
@@ -212,7 +212,7 @@ export default function TrafficReportPage() {
 
         <button
           onClick={exportExcel}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs shadow-md shadow-emerald-600/20 active:scale-95 transition-all"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl font-bold text-xs shadow-md shadow-emerald-600/20 active:scale-95 transition-all"
         >
           <Download className="w-4 h-4" />
           <span>دانلود اکسل گزارش</span>
@@ -220,7 +220,7 @@ export default function TrafficReportPage() {
       </div>
 
       {/* Filter Bar (عناصر درخواستی: پرسنل، از تاریخ 1405-06-19، تا تاریخ 1405-06-19، باتن مشاهده گزارش) */}
-      <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+      <div className="bg-surface dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           
           <div>
@@ -286,7 +286,7 @@ export default function TrafficReportPage() {
       </div>
 
       {/* Table (ستون‌های دقیق درخواستی: تاریخ | روز هفته | خلاصه تردد | حضور در شیفت | جمع غیبت و کسری کار | اضافه کاری | ماموریت | مرخصی استحقاقی | مرخصی استعلاجی | مرخصی بدون حقوق | مازاد حضور) */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+      <div className="bg-surface dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-right whitespace-nowrap">
             <thead>

@@ -253,7 +253,7 @@ export default function RolesPage() {
       </div>
 
       {/* Filter / Search Card (مطابق تصویر ۲) */}
-      <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+      <div className="bg-surface dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
             <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
@@ -337,7 +337,7 @@ export default function RolesPage() {
       </div>
 
       {/* Roles List Table */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <div className="bg-surface dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
         <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <h2 className="text-sm font-bold text-slate-800 dark:text-white">
             فهرست دسترسی‌های تعریف شده ({activeTab === 'PRIMARY' ? 'سطح دسترسی اصلی' : 'دسترسی‌های جانشین'})
@@ -440,7 +440,7 @@ export default function RolesPage() {
       {/* Modal for Creating New Role with Matrix Table (تصویر ۲) */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-4xl overflow-hidden text-right max-h-[90vh] flex flex-col" dir="rtl">
+          <div className="bg-surface dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-4xl overflow-hidden text-right max-h-[90vh] flex flex-col" dir="rtl">
             {/* Modal Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 shrink-0">
               <div className="flex items-center gap-2">

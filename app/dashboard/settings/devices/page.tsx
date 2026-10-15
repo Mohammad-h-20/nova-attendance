@@ -76,7 +76,7 @@ export default function DevicesPage() {
     <div className="space-y-6">
       
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-surface dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
         <div>
           <div className="text-xs text-slate-400 mb-1">تنظیمات کسب و کار / دستگاه‌ها</div>
           <h1 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
@@ -95,7 +95,7 @@ export default function DevicesPage() {
       </div>
 
       {showAdd && (
-        <form onSubmit={handleAdd} className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4 animate-in slide-in-from-top-2">
+        <form onSubmit={handleAdd} className="bg-surface dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4 animate-in slide-in-from-top-2">
           <h3 className="font-bold text-xs text-slate-800 dark:text-white">مشخصات دستگاه ساعت‌زن</h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
@@ -153,7 +153,7 @@ export default function DevicesPage() {
         {devices.map((dev) => (
           <div
             key={dev.id}
-            className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-sm"
+            className="bg-surface dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-sm"
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
@@ -197,7 +197,7 @@ export default function DevicesPage() {
       </div>
 
       {devices.length === 0 && !loading && (
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-12 text-center border border-slate-200 dark:border-slate-800">
+        <div className="bg-surface dark:bg-slate-900 rounded-3xl p-12 text-center border border-slate-200 dark:border-slate-800">
           <Smartphone className="w-12 h-12 text-slate-300 mx-auto mb-3" />
           <p className="text-sm font-bold text-slate-600 dark:text-slate-300">هیچ دستگاه ساعت‌زنی متصل نیست</p>
           <button

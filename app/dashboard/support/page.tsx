@@ -81,7 +81,7 @@ export default function SupportPage() {
     <div className="space-y-6 max-w-5xl mx-auto pb-12" dir="rtl">
       
       {/* Header */}
-      <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="bg-surface dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <div className="text-xs text-slate-400 mb-1">سامانه / پشتیبانی</div>
           <h1 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
@@ -97,7 +97,7 @@ export default function SupportPage() {
 
       {/* Quick Contact Cards (با اصلاح جهت تلفن 021 به صورت LTR) */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-        <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 text-center space-y-3 shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-surface dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 text-center space-y-3 shadow-sm hover:shadow-md transition-shadow">
           <div className="w-12 h-12 rounded-2xl bg-purple-100 dark:bg-purple-950 text-purple-600 mx-auto flex items-center justify-center font-bold">
             <Phone className="w-6 h-6" />
           </div>
@@ -108,7 +108,7 @@ export default function SupportPage() {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 text-center space-y-3 shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-surface dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 text-center space-y-3 shadow-sm hover:shadow-md transition-shadow">
           <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 mx-auto flex items-center justify-center font-bold">
             <MessageCircle className="w-6 h-6" />
           </div>
@@ -119,7 +119,7 @@ export default function SupportPage() {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 text-center space-y-3 shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-surface dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 text-center space-y-3 shadow-sm hover:shadow-md transition-shadow">
           <div className="w-12 h-12 rounded-2xl bg-sky-100 dark:bg-sky-950 text-sky-600 mx-auto flex items-center justify-center font-bold">
             <Mail className="w-6 h-6" />
           </div>
@@ -132,7 +132,7 @@ export default function SupportPage() {
       </div>
 
       {/* Developer Ticket System (مورد ۲۰: ثبت تیکت به توسعه‌دهنده) */}
-      <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 md:p-8 space-y-6 shadow-sm">
+      <div className="bg-surface dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 md:p-8 space-y-6 shadow-sm">
         <div className="border-b border-slate-100 dark:border-slate-800 pb-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -203,9 +203,9 @@ export default function SupportPage() {
                     className={`py-2 rounded-xl font-bold text-center transition-all ${
                       priority === p
                         ? p === 'فوری'
-                          ? 'bg-rose-600 text-white shadow-sm'
+                          ? 'bg-rose-700 text-white shadow-sm'
                           : p === 'مهم'
-                          ? 'bg-amber-600 text-white shadow-sm'
+                          ? 'bg-amber-700 text-white shadow-sm'
                           : 'bg-purple-600 text-white shadow-sm'
                         : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
                     }`}

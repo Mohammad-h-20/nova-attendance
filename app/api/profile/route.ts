@@ -1,7 +1,9 @@
+import { requireActiveLicense } from '@/lib/license-access';
 import { NextResponse } from 'next/server';
 import { store } from '@/lib/store';
 
 export async function GET() {
+  const denied = await requireActiveLicense(); if (denied) return denied;
   try {
     const profile = store.getUserProfile();
     return NextResponse.json({ success: true, profile });
@@ -11,6 +13,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const denied = await requireActiveLicense(); if (denied) return denied;
   try {
     const body = await req.json();
     const updated = store.saveUserProfile(body);

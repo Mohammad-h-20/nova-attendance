@@ -91,9 +91,9 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden text-right" dir="rtl">
+      <div className="bg-surface dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden text-right" dir="rtl">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
+        <div className="flex items-center justify-between shrink-0 px-4 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
           <div className="flex items-center gap-2">
             <div className="p-2 bg-blue-50 text-blue-600 rounded-xl">
               <User className="w-5 h-5" />
@@ -115,7 +115,7 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
         {loading ? (
           <div className="p-12 text-center text-slate-400">در حال بارگذاری اطلاعات...</div>
         ) : (
-          <form onSubmit={handleSave} className="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+          <form onSubmit={handleSave} className="min-h-0 p-4 sm:p-6 space-y-5 overflow-y-auto">
             {msg && (
               <div className={`p-3 rounded-xl text-sm flex items-center gap-2 ${
                 msg.type === 'success' 

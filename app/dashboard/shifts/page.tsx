@@ -48,7 +48,7 @@ function TimePicker24({
           <select
             value={h}
             onChange={(e) => onChange(`${e.target.value.padStart(2, '0')}:${m}`)}
-            className="px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg text-xs font-bold text-purple-700 dark:text-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-600 cursor-pointer text-center"
+            className="px-2.5 py-1.5 bg-surface dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg text-xs font-bold text-purple-700 dark:text-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-600 cursor-pointer text-center"
             title="ساعت (۰۰ تا ۲۳)"
           >
             {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map((hour) => (
@@ -66,7 +66,7 @@ function TimePicker24({
           <select
             value={m}
             onChange={(e) => onChange(`${h}:${e.target.value.padStart(2, '0')}`)}
-            className="px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg text-xs font-bold text-purple-700 dark:text-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-600 cursor-pointer text-center"
+            className="px-2.5 py-1.5 bg-surface dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg text-xs font-bold text-purple-700 dark:text-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-600 cursor-pointer text-center"
             title="دقیقه (۰۰ تا ۵۹)"
           >
             {Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0')).map((min) => (
@@ -103,7 +103,7 @@ function CellTimeInput({
       className={`relative flex items-center justify-between px-2.5 py-1.5 rounded-xl border transition-all ${
         disabled
           ? 'bg-slate-100 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 opacity-40 cursor-not-allowed'
-          : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-600 hover:border-purple-400 focus-within:ring-2 focus-within:ring-purple-600 shadow-sm'
+          : 'bg-surface dark:bg-slate-800 border-slate-200 dark:border-slate-600 hover:border-purple-400 focus-within:ring-2 focus-within:ring-purple-600 shadow-sm'
       }`}
     >
       <Clock className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0 mr-1.5" />
@@ -382,7 +382,7 @@ function ShiftsContent() {
           </div>
           <Link
             href="/dashboard/workplaces/new"
-            className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl shrink-0 shadow-sm"
+            className="px-4 py-2 bg-amber-700 hover:bg-amber-800 text-white font-bold rounded-xl shrink-0 shadow-sm"
           >
             ثبت محل کار
           </Link>
@@ -411,7 +411,7 @@ function ShiftsContent() {
       </div>
 
       {/* Search and Filter */}
-      <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4 shadow-sm">
+      <div className="bg-surface dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4 shadow-sm">
         <div className="relative flex-1 max-w-sm">
           <Search className="w-4 h-4 text-slate-400 absolute right-3 top-3" />
           <input
@@ -428,7 +428,7 @@ function ShiftsContent() {
       </div>
 
       {/* Shifts Table */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+      <div className="bg-surface dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-right">
             <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 font-bold">
@@ -518,7 +518,7 @@ function ShiftsContent() {
       {/* Modal for Adding Shift */}
       {modalOpen && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5">
-          <div className="bg-white dark:bg-slate-800 rounded-3xl p-5 sm:p-8 max-w-5xl w-full shadow-2xl border border-slate-200 dark:border-slate-700 animate-in zoom-in-95 max-h-[92vh] overflow-y-auto" dir="rtl">
+          <div className="bg-surface dark:bg-slate-800 rounded-3xl p-5 sm:p-8 max-w-5xl w-full shadow-2xl border border-slate-200 dark:border-slate-700 animate-in zoom-in-95 max-h-[92vh] overflow-y-auto" dir="rtl">
             
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-700 mb-6">
@@ -548,7 +548,7 @@ function ShiftsContent() {
                     className={`p-6 rounded-2xl border-2 cursor-pointer transition-all flex flex-col justify-between ${
                       shiftType === 'SIMPLE'
                         ? 'border-purple-600 bg-purple-50/60 dark:bg-purple-950/40 shadow-md'
-                        : 'border-slate-200 dark:border-slate-700 hover:border-purple-300 bg-white dark:bg-slate-800'
+                        : 'border-slate-200 dark:border-slate-700 hover:border-purple-300 bg-surface dark:bg-slate-800'
                     }`}
                   >
                     <div>
@@ -573,7 +573,7 @@ function ShiftsContent() {
                     className={`p-6 rounded-2xl border-2 cursor-pointer transition-all flex flex-col justify-between ${
                       shiftType === 'CUSTOM'
                         ? 'border-purple-600 bg-purple-50/60 dark:bg-purple-950/40 shadow-md'
-                        : 'border-slate-200 dark:border-slate-700 hover:border-purple-300 bg-white dark:bg-slate-800'
+                        : 'border-slate-200 dark:border-slate-700 hover:border-purple-300 bg-surface dark:bg-slate-800'
                     }`}
                   >
                     <div>
@@ -621,7 +621,7 @@ function ShiftsContent() {
                       onChange={(e) => setShiftName(e.target.value)}
                       placeholder="مثال: شیفت اداری مرکزی"
                       required
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600 shadow-sm"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-surface dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600 shadow-sm"
                     />
                   </div>
 
@@ -633,7 +633,7 @@ function ShiftsContent() {
                     <select
                       value={shiftYear}
                       onChange={(e) => setShiftYear(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600 shadow-sm text-center"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-surface dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600 shadow-sm text-center"
                     >
                       <option value="۱۴۰۴">۱۴۰۴</option>
                       <option value="۱۴۰۵">۱۴۰۵</option>
@@ -657,7 +657,7 @@ function ShiftsContent() {
                         type="number"
                         value={floatingMinutes}
                         onChange={(e) => setFloatingMinutes(Number(e.target.value))}
-                        className="w-full pl-12 pr-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600 shadow-sm text-center"
+                        className="w-full pl-12 pr-3.5 py-2.5 rounded-xl bg-surface dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600 shadow-sm text-center"
                       />
                       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 font-bold pointer-events-none">
                         دقیقه
@@ -680,7 +680,7 @@ function ShiftsContent() {
                         type="number"
                         value={dailyOvertimeLimitMinutes}
                         onChange={(e) => setDailyOvertimeLimitMinutes(Number(e.target.value))}
-                        className="w-full pl-12 pr-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600 shadow-sm text-center"
+                        className="w-full pl-12 pr-3.5 py-2.5 rounded-xl bg-surface dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600 shadow-sm text-center"
                       />
                       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 font-bold pointer-events-none">
                         دقیقه
@@ -714,7 +714,7 @@ function ShiftsContent() {
                             className={`p-2.5 rounded-xl font-bold border transition-all text-center ${
                               seasonalMode === 'ALL'
                                 ? 'bg-purple-700 text-white border-purple-700 shadow-sm'
-                                : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                                : 'bg-surface dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                             }`}
                           >
                             تمام طول سال (۱۲ ماه)
@@ -729,7 +729,7 @@ function ShiftsContent() {
                             className={`p-2.5 rounded-xl font-bold border transition-all text-center ${
                               seasonalMode === 'H1'
                                 ? 'bg-purple-700 text-white border-purple-700 shadow-sm'
-                                : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                                : 'bg-surface dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                             }`}
                           >
                             ۶ ماه اول (بهار و تابستان)
@@ -744,7 +744,7 @@ function ShiftsContent() {
                             className={`p-2.5 rounded-xl font-bold border transition-all text-center ${
                               seasonalMode === 'H2'
                                 ? 'bg-purple-700 text-white border-purple-700 shadow-sm'
-                                : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                                : 'bg-surface dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                             }`}
                           >
                             ۶ ماه دوم (پاییز و زمستان)
@@ -755,7 +755,7 @@ function ShiftsContent() {
                             className={`p-2.5 rounded-xl font-bold border transition-all text-center ${
                               seasonalMode === 'CUSTOM'
                                 ? 'bg-purple-700 text-white border-purple-700 shadow-sm'
-                                : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                                : 'bg-surface dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                             }`}
                           >
                             بازه دلخواه ماه‌ها
@@ -763,7 +763,7 @@ function ShiftsContent() {
                         </div>
 
                         {seasonalMode === 'CUSTOM' && (
-                          <div className="grid grid-cols-2 gap-3 mt-3 p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
+                          <div className="grid grid-cols-2 gap-3 mt-3 p-3 bg-surface dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
                             <div>
                               <span className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1">از ماه:</span>
                               <select
@@ -798,7 +798,7 @@ function ShiftsContent() {
                             type="number"
                             value={breakMinutes}
                             onChange={(e) => setBreakMinutes(Number(e.target.value))}
-                            className="w-full p-2 bg-white dark:bg-slate-800 rounded-xl border text-xs text-center font-bold"
+                            className="w-full p-2 bg-surface dark:bg-slate-800 rounded-xl border text-xs text-center font-bold"
                           />
                         </div>
                         <div>
@@ -809,7 +809,7 @@ function ShiftsContent() {
                             type="number"
                             value={allowedDelayMinutes}
                             onChange={(e) => setAllowedDelayMinutes(Number(e.target.value))}
-                            className="w-full p-2 bg-white dark:bg-slate-800 rounded-xl border text-xs text-center font-bold"
+                            className="w-full p-2 bg-surface dark:bg-slate-800 rounded-xl border text-xs text-center font-bold"
                           />
                         </div>
                         <div>
@@ -820,7 +820,7 @@ function ShiftsContent() {
                             type="number"
                             value={allowedEarlyLeaveMinutes}
                             onChange={(e) => setAllowedEarlyLeaveMinutes(Number(e.target.value))}
-                            className="w-full p-2 bg-white dark:bg-slate-800 rounded-xl border text-xs text-center font-bold"
+                            className="w-full p-2 bg-surface dark:bg-slate-800 rounded-xl border text-xs text-center font-bold"
                           />
                         </div>
                         <div>
@@ -831,7 +831,7 @@ function ShiftsContent() {
                             type="number"
                             value={floatingPreShiftMinutes}
                             onChange={(e) => setFloatingPreShiftMinutes(Number(e.target.value))}
-                            className="w-full p-2 bg-white dark:bg-slate-800 rounded-xl border text-xs text-center font-bold"
+                            className="w-full p-2 bg-surface dark:bg-slate-800 rounded-xl border text-xs text-center font-bold"
                           />
                         </div>
                       </div>
@@ -857,7 +857,7 @@ function ShiftsContent() {
                             <th className="py-3 px-3 min-w-[120px]">زمان پایان</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100 dark:divide-slate-700/60 bg-white dark:bg-slate-900">
+                        <tbody className="divide-y divide-slate-100 dark:divide-slate-700/60 bg-surface dark:bg-slate-900">
                           {weeklySchedule.map((row, idx) => (
                             <tr key={row.day} className={`hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors ${!row.active ? 'opacity-40 bg-slate-50/40 dark:bg-slate-900/30' : ''}`}>
                               {/* تیک فعال/غیرفعال بودن روز */}
@@ -968,7 +968,7 @@ function ShiftsContent() {
                             className={`py-2 rounded-xl text-xs font-bold transition-all ${
                               active
                                 ? 'bg-purple-700 text-white shadow-sm'
-                                : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-purple-50 dark:hover:bg-purple-900/30'
+                                : 'bg-surface dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-purple-50 dark:hover:bg-purple-900/30'
                             }`}
                           >
                             {d}

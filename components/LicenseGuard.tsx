@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { LicenseInfo } from '@/lib/types';
 import { Lock, ShieldAlert, Key, CheckCircle2, AlertTriangle, RefreshCw } from 'lucide-react';
 
@@ -42,10 +43,10 @@ export default function LicenseGuard({ children }: { children: React.ReactNode }
   }, []);
 
   // 2. Fetch license status
-  const checkLicense = async () => {
-    setLoading(true);
+  const checkLicense = async (background = false) => {
+    if (!background) setLoading(true);
     try {
-      const res = await fetch('/api/license');
+      const res = await fetch('/api/license?refresh=1', { cache: 'no-store' });
       const data = await res.json();
       if (data.success && data.data) {
         setLicense(data.data);
@@ -61,6 +62,10 @@ export default function LicenseGuard({ children }: { children: React.ReactNode }
 
   useEffect(() => {
     checkLicense();
+    const timer = setInterval(() => checkLicense(true), 30000);
+    const onFocus = () => checkLicense(true);
+    window.addEventListener('focus', onFocus);
+    return () => { clearInterval(timer); window.removeEventListener('focus', onFocus); };
   }, []);
 
   // 3. Handle key activation
@@ -108,12 +113,14 @@ export default function LicenseGuard({ children }: { children: React.ReactNode }
           </div>
 
           <div className="space-y-2">
-            <h1 className="text-xl font-black text-white">سامانه نیازمند لایسنس فعال است</h1>
+            <h1 className="text-xl font-black text-white">{license?.status === 'DISABLED' ? 'لایسنس توسط مدیر غیرفعال شده است' : license?.status === 'UNAVAILABLE' ? 'ارتباط با مرکز لایسنس برقرار نیست' : 'سامانه نیازمند لایسنس فعال است'}</h1>
             <p className="text-xs text-slate-400 leading-relaxed">
-              برای دسترسی به پنل مدیریت حضور و غیاب و منابع انسانی نوا، لطفاً کد لایسنس اختصاصی سازمان خود را وارد کنید.
+              {license?.message || 'برای دسترسی به سامانه حضورک، کلید صادرشده توسط مرکز لایسنس را وارد کنید.'}
             </p>
           </div>
 
+          <button type="button" onClick={() => checkLicense()} className="w-full rounded-xl border border-slate-600 py-3 text-sm flex justify-center gap-2"><RefreshCw size={16} />بررسی دوباره وضعیت</button>
+          <Link href="/license-management" className="block text-sm text-purple-300 underline">ورود به کنسول مدیریت لایسنس</Link>
           <form onSubmit={handleActivate} className="space-y-4 text-right">
             <div>
               <label className="block text-xs font-bold text-slate-300 mb-1.5">کلید لایسنس معتبر (NOVA-KEY)</label>

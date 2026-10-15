@@ -9,7 +9,8 @@ export const defaultRequestSettings: RequestSettings = {
   missionCoordinatorId: ''
 };
 
-export function normalizeDate(value: string): string {
+export function normalizeDate(value: string | null | undefined): string {
+  if (typeof value !== 'string') return '';
   return value.replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
     .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/\//g, '-');
 }

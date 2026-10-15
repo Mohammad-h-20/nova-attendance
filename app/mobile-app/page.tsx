@@ -24,7 +24,7 @@ export default function MobileAppPage() {
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-lg mx-auto pt-4">
-          <div className="p-6 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4 shadow-sm">
+          <div className="p-6 bg-surface dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4 shadow-sm">
             <h3 className="font-bold text-sm text-slate-900 dark:text-white">نسخه اندروید (APK مستقیم)</h3>
             <button
               onClick={() => alert('دانلود فایل نصب مستقیم نسخه اندروید آغاز شد')}
@@ -35,7 +35,7 @@ export default function MobileAppPage() {
             </button>
           </div>
 
-          <div className="p-6 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4 shadow-sm">
+          <div className="p-6 bg-surface dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4 shadow-sm">
             <h3 className="font-bold text-sm text-slate-900 dark:text-white">نسخه وب پیشرو (PWA / iOS)</h3>
             <button
               onClick={() => alert('جهت نصب روی iOS از منوی اشتراک‌گذاری گزینه Add to Home Screen را انتخاب کنید')}

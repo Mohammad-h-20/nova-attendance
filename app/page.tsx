@@ -71,7 +71,7 @@ export default function LandingPage() {
               </Link>
               <Link
                 href="/auth/register"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-2xl bg-white dark:bg-slate-900 border-2 border-purple-200 dark:border-purple-800 hover:bg-purple-50 dark:hover:bg-slate-800 text-purple-700 dark:text-purple-300 font-bold text-base transition-all"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-2xl bg-surface dark:bg-slate-900 border-2 border-purple-200 dark:border-purple-800 hover:bg-purple-50 dark:hover:bg-slate-800 text-purple-700 dark:text-purple-300 font-bold text-base transition-all"
               >
                 <span>ثبت‌نام رایگان سازمان</span>
               </Link>
@@ -97,7 +97,7 @@ export default function LandingPage() {
 
           {/* Interactive Preview Mockup */}
           <div className="mt-14 relative rounded-3xl p-2 bg-gradient-to-b from-purple-400/20 via-slate-200/40 dark:via-slate-800/40 to-transparent shadow-2xl">
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden p-4 md:p-6 shadow-inner">
+            <div className="bg-surface dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden p-4 md:p-6 shadow-inner">
               
               {/* Fake Window Controls */}
               <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 mb-6">
@@ -109,7 +109,7 @@ export default function LandingPage() {
                 <div className="text-xs font-bold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/60 px-4 py-1 rounded-full border border-purple-200 dark:border-purple-800">
                   سامانه مدیریت هوشمند حضور و غیاب حضورک
                 </div>
-                <div className="text-xs font-bold text-purple-600">سامانه فعال</div>
+                <div className="text-xs font-bold text-purple-600 dark:text-purple-300">سامانه فعال</div>
               </div>
 
               {/* Mini Dashboard Preview */}
@@ -149,11 +149,11 @@ export default function LandingPage() {
       </section>
 
       {/* 3 Pillars Section (ستون‌های اصلی سه‌گانه) */}
-      <section id="pillars" className="py-20 bg-white dark:bg-slate-900 border-y border-slate-200 dark:border-slate-800">
+      <section id="pillars" className="py-20 bg-surface dark:bg-slate-900 border-y border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-            <span className="text-xs font-bold text-purple-600 dark:text-purple-400 tracking-wider uppercase bg-purple-50 dark:bg-purple-950/80 px-3 py-1 rounded-full">
+            <span className="text-xs font-bold text-purple-600 dark:text-purple-300 dark:text-purple-400 tracking-wider uppercase bg-purple-50 dark:bg-purple-950/80 px-3 py-1 rounded-full">
               معماری یکپارچه سازمانی
             </span>
             <h2 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white">
@@ -180,19 +180,19 @@ export default function LandingPage() {
                 </p>
 
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">
+                  <div className="flex items-center gap-2.5 p-3 rounded-xl bg-surface dark:bg-slate-800 border border-slate-100 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">
                     <span className="w-2 h-2 rounded-full bg-blue-500" />
                     <span>مدارک و بایگانی اسناد</span>
                   </div>
-                  <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">
+                  <div className="flex items-center gap-2.5 p-3 rounded-xl bg-surface dark:bg-slate-800 border border-slate-100 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">
                     <span className="w-2 h-2 rounded-full bg-blue-500" />
                     <span>اطلاعات هویتی و پرسنلی</span>
                   </div>
-                  <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">
+                  <div className="flex items-center gap-2.5 p-3 rounded-xl bg-surface dark:bg-slate-800 border border-slate-100 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">
                     <span className="w-2 h-2 rounded-full bg-blue-500" />
                     <span>قراردادهای کاری و تعهدنامه‌ها</span>
                   </div>
-                  <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">
+                  <div className="flex items-center gap-2.5 p-3 rounded-xl bg-surface dark:bg-slate-800 border border-slate-100 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">
                     <span className="w-2 h-2 rounded-full bg-blue-500" />
                     <span>مدارک تحصیلی و ضمانت‌ها</span>
                   </div>
@@ -223,18 +223,18 @@ export default function LandingPage() {
                 </p>
 
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between p-3 rounded-xl bg-white dark:bg-slate-800 border border-purple-200 dark:border-purple-800 text-xs font-black text-purple-800 dark:text-purple-300 shadow-sm">
+                  <div className="flex items-center justify-between p-3 rounded-xl bg-surface dark:bg-slate-800 border border-purple-200 dark:border-purple-800 text-xs font-black text-purple-800 dark:text-purple-300 shadow-sm">
                     <div className="flex items-center gap-2">
                       <span className="w-2.5 h-2.5 rounded-full bg-purple-600 animate-ping" />
                       <span>حضور و غیاب هوشمند (کامل)</span>
                     </div>
                     <span className="text-[10px] bg-purple-100 dark:bg-purple-900 px-2 py-0.5 rounded text-purple-700 dark:text-purple-300">فعال</span>
                   </div>
-                  <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">
+                  <div className="flex items-center gap-2.5 p-3 rounded-xl bg-surface dark:bg-slate-800 border border-slate-100 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">
                     <span className="w-2 h-2 rounded-full bg-purple-400" />
                     <span>محاسبه حقوق و دستمزد</span>
                   </div>
-                  <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">
+                  <div className="flex items-center gap-2.5 p-3 rounded-xl bg-surface dark:bg-slate-800 border border-slate-100 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">
                     <span className="w-2 h-2 rounded-full bg-purple-400" />
                     <span>آیین‌نامه و قوانین داخلی</span>
                   </div>
@@ -266,19 +266,19 @@ export default function LandingPage() {
                 </p>
 
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">
+                  <div className="flex items-center gap-2.5 p-3 rounded-xl bg-surface dark:bg-slate-800 border border-slate-100 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">
                     <span className="w-2 h-2 rounded-full bg-emerald-500" />
                     <span>نظام آراستگی ۵S سازمانی</span>
                   </div>
-                  <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">
+                  <div className="flex items-center gap-2.5 p-3 rounded-xl bg-surface dark:bg-slate-800 border border-slate-100 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">
                     <span className="w-2 h-2 rounded-full bg-emerald-500" />
                     <span>ارزیابی ۳۶۰ درجه عملکرد</span>
                   </div>
-                  <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">
+                  <div className="flex items-center gap-2.5 p-3 rounded-xl bg-surface dark:bg-slate-800 border border-slate-100 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">
                     <span className="w-2 h-2 rounded-full bg-emerald-500" />
                     <span>جذب و استخدام نخبگان</span>
                   </div>
-                  <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">
+                  <div className="flex items-center gap-2.5 p-3 rounded-xl bg-surface dark:bg-slate-800 border border-slate-100 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">
                     <span className="w-2 h-2 rounded-full bg-emerald-500" />
                     <span>آنبوردینگ و آف‌بوردینگ پرسنل</span>
                   </div>
@@ -311,7 +311,7 @@ export default function LandingPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             
-            <div className="p-6 rounded-3xl bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-purple-400 dark:hover:border-purple-600 transition-all">
+            <div className="p-6 rounded-3xl bg-surface dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-purple-400 dark:hover:border-purple-600 transition-all">
               <div className="w-12 h-12 rounded-2xl bg-purple-100 dark:bg-purple-950 text-purple-600 flex items-center justify-center mb-4 font-black">
                 <MapPin className="w-6 h-6" />
               </div>
@@ -323,7 +323,7 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <div className="p-6 rounded-3xl bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-purple-400 dark:hover:border-purple-600 transition-all">
+            <div className="p-6 rounded-3xl bg-surface dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-purple-400 dark:hover:border-purple-600 transition-all">
               <div className="w-12 h-12 rounded-2xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 flex items-center justify-center mb-4 font-black">
                 <Wifi className="w-6 h-6" />
               </div>
@@ -335,7 +335,7 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <div className="p-6 rounded-3xl bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-purple-400 dark:hover:border-purple-600 transition-all">
+            <div className="p-6 rounded-3xl bg-surface dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-purple-400 dark:hover:border-purple-600 transition-all">
               <div className="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950 text-rose-600 flex items-center justify-center mb-4 font-black">
                 <Smartphone className="w-6 h-6" />
               </div>
@@ -347,7 +347,7 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <div className="p-6 rounded-3xl bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-purple-400 dark:hover:border-purple-600 transition-all">
+            <div className="p-6 rounded-3xl bg-surface dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-purple-400 dark:hover:border-purple-600 transition-all">
               <div className="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950 text-amber-600 flex items-center justify-center mb-4 font-black">
                 <Calendar className="w-6 h-6" />
               </div>
@@ -359,7 +359,7 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <div className="p-6 rounded-3xl bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-purple-400 dark:hover:border-purple-600 transition-all">
+            <div className="p-6 rounded-3xl bg-surface dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-purple-400 dark:hover:border-purple-600 transition-all">
               <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center mb-4 font-black">
                 <BarChart3 className="w-6 h-6" />
               </div>
@@ -371,7 +371,7 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <div className="p-6 rounded-3xl bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-purple-400 dark:hover:border-purple-600 transition-all">
+            <div className="p-6 rounded-3xl bg-surface dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-purple-400 dark:hover:border-purple-600 transition-all">
               <div className="w-12 h-12 rounded-2xl bg-sky-100 dark:bg-sky-950 text-sky-600 flex items-center justify-center mb-4 font-black">
                 <Building className="w-6 h-6" />
               </div>
@@ -399,7 +399,7 @@ export default function LandingPage() {
           </div>
 
           <div className="space-y-4 text-sm">
-            <div className="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <div className="p-5 rounded-2xl bg-surface dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
               <h5 className="font-bold text-slate-900 dark:text-white mb-2">
                 آیا ثبت تردد نیاز به نصب دستگاه ساعت‌زن گران‌قیمت دارد؟
               </h5>
@@ -408,7 +408,7 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <div className="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <div className="p-5 rounded-2xl bg-surface dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
               <h5 className="font-bold text-slate-900 dark:text-white mb-2">
                 چگونه از ثبت تردد جعلی یا فرستادن لوکیشن ساختگی جلوگیری می‌شود؟
               </h5>
@@ -417,7 +417,7 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <div className="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <div className="p-5 rounded-2xl bg-surface dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
               <h5 className="font-bold text-slate-900 dark:text-white mb-2">
                 آیا اطلاعات در پایگاه داده PostgreSQL سازمان به صورت امن ذخیره می‌شود؟
               </h5>

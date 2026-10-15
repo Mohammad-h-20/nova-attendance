@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Vazirmatn } from 'next/font/google';
 import './globals.css';
+import { themeInitScript } from '@/lib/theme';
 import { ThemeProvider } from '@/components/ThemeProvider';
 
 const vazir = Vazirmatn({
@@ -22,6 +23,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="fa" dir="rtl" className={vazir.variable} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: themeInitScript }} /></head>
       <body className={`${vazir.className} min-h-screen font-sans antialiased selection:bg-purple-500 selection:text-white`}>
         <ThemeProvider>
           {children}

@@ -95,7 +95,7 @@ export default function LeaveDetailsReportPage() {
     <div className="space-y-6">
       
       {/* Header */}
-      <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+      <div className="bg-surface dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
         <div className="text-xs text-slate-400 mb-1">گزارشات / جزئیات مرخصی</div>
         <h1 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
           <FileText className="w-5 h-5 text-purple-600" />
@@ -104,7 +104,7 @@ export default function LeaveDetailsReportPage() {
       </div>
 
       {/* Filter Bar (پرسنل، سال، ماه شهریور و باتن مشاهده گزارش) */}
-      <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+      <div className="bg-surface dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           
           <div>
@@ -180,7 +180,7 @@ export default function LeaveDetailsReportPage() {
           مانده مرخصی در سال: --:--
       */}
       {policyData ? (
-        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 md:p-8 space-y-6 shadow-sm">
+        <div className="bg-surface dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 md:p-8 space-y-6 shadow-sm">
           
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
             <div className="flex items-center gap-3">
@@ -319,7 +319,7 @@ export default function LeaveDetailsReportPage() {
 
         </div>
       ) : (
-        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-12 text-center text-slate-400">
+        <div className="bg-surface dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-12 text-center text-slate-400">
           پرسنلی برای نمایش جزئیات مرخصی انتخاب نشده یا ثبت نشده است. لطفاً ابتدا پرسنل را در سامانه تعریف کنید.
         </div>
       )}

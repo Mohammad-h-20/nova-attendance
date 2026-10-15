@@ -97,7 +97,7 @@ export default function PersonnelListPage() {
     <div className="space-y-6">
       
       {/* Top Header & Breadcrumb */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-surface dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
         <div>
           <div className="text-xs text-slate-400 mb-1">پرسنل / لیست پرسنل</div>
           <h1 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
@@ -116,7 +116,7 @@ export default function PersonnelListPage() {
       </div>
 
       {/* Search / Sort / Filter Bar */}
-      <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+      <div className="bg-surface dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
         <div className="relative flex-1">
           <input
             type="text"
@@ -177,7 +177,7 @@ export default function PersonnelListPage() {
       </div>
 
       {/* Personnel Table */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+      <div className="bg-surface dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-right">
             <thead>

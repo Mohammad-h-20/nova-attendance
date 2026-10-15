@@ -21,8 +21,8 @@ body {
   direction: rtl;
   text-align: right;
   overflow-x: hidden;
-  background-color: #f8fafc;
-  color: #1e293b;
+  background-color: rgb(var(--page));
+  color: rgb(var(--foreground));
 }
 
 .font-latin, input[type="password"], input[type="email"], .code-font {
@@ -32,8 +32,8 @@ body {
 }
 
 .dark body {
-  background-color: #0b1120;
-  color: #f8fafc;
+  background-color: rgb(var(--page));
+  color: rgb(var(--foreground));
 }
 
 /* Custom Scrollbar */
@@ -88,12 +88,13 @@ input, textarea, select {
 
 /* Shared control and layout rules for the RTL management interface. */
 @layer components {
-  .surface-card { @apply rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6; }
+  .surface-card { @apply rounded-2xl border border-slate-200 bg-surface p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6; }
   .form-control { @apply block w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100; }
   .btn-primary { @apply rounded-xl bg-purple-700 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-purple-800 disabled:cursor-not-allowed disabled:opacity-50; }
 }
 :where(button, a, input, select, textarea):focus-visible { outline: 2px solid #9333ea !important; outline-offset: 3px; }
 :where(button, input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select) { min-height: 44px; }
+:where(header button) { min-width: 44px; }
 button:disabled { cursor: not-allowed; opacity: .55; }
 .rmdp-container { width: 100%; }
 .dashboard-content table { width: 100%; }
@@ -111,3 +112,70 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 }
 
 .dark .portal-shell .text-slate-500 { color: #94a3b8; }
+
+@layer components { .license-primary { @apply rounded-xl bg-teal-700 px-5 py-3 text-sm font-bold text-white hover:bg-teal-800 disabled:opacity-50 disabled:cursor-not-allowed; } }
+
+/* Neutral tokens shared by every route, with opacity support. */
+:root, [data-theme="light"], [data-theme="navy"] {
+  --slate-50: 248 250 252;
+  --slate-100: 241 245 249;
+  --slate-200: 226 232 240;
+  --slate-300: 203 213 225;
+  --slate-400: 148 163 184;
+  --slate-500: 100 116 139;
+  --slate-600: 71 85 105;
+  --slate-700: 51 65 85;
+  --slate-800: 30 41 59;
+  --slate-900: 15 23 42;
+  --slate-950: 2 6 23;
+}
+[data-theme="dark"] {
+  --slate-50: 250 250 250;
+  --slate-100: 244 244 245;
+  --slate-200: 228 228 231;
+  --slate-300: 212 212 216;
+  --slate-400: 161 161 170;
+  --slate-500: 113 113 122;
+  --slate-600: 82 82 91;
+  --slate-700: 63 63 70;
+  --slate-800: 39 39 42;
+  --slate-900: 24 24 27;
+  --slate-950: 12 12 15;
+}
+[data-theme="sand"] {
+  --slate-50: 250 247 240;
+  --slate-100: 243 238 227;
+  --slate-200: 229 221 207;
+  --slate-300: 212 199 182;
+  --slate-400: 167 150 131;
+  --slate-500: 121 107 91;
+  --slate-600: 99 84 71;
+  --slate-700: 81 68 57;
+  --slate-800: 64 54 46;
+  --slate-900: 53 45 39;
+  --slate-950: 33 28 24;
+}
+
+:root { --surface: 255 255 255; --page: 248 250 252; --foreground: 30 41 59; }
+[data-theme="sand"] { --surface: 255 253 248; --page: 250 247 240; --foreground: 53 45 39; }
+[data-theme="dark"] { --surface: 24 24 27; --page: 12 12 15; --foreground: 250 250 250; }
+[data-theme="navy"] { --surface: 15 23 42; --page: 2 6 23; --foreground: 248 250 252; }
+img, video, canvas { max-width: 100%; }
+:where(.grid, .flex) > * { min-width: 0; }
+input, select, textarea { min-width: 0; }
+:where(.dashboard-content, .license-console, .portal-shell) { overflow-wrap: break-word; }
+:where(.dashboard-content, .license-console) .overflow-x-auto { position: relative; max-width: 100%; overscroll-behavior-x: contain; }
+.rmdp-wrapper, .rmdp-top-class { background: rgb(var(--surface)) !important; color: rgb(var(--foreground)) !important; }
+.rmdp-header-values, .rmdp-day:not(.rmdp-disabled):not(.rmdp-day-hidden), .rmdp-month-picker, .rmdp-year-picker { color: rgb(var(--foreground)) !important; background-color: rgb(var(--surface)); }
+.rmdp-day.rmdp-disabled { color: rgb(var(--slate-400)) !important; }
+.rmdp-day.rmdp-selected span:not(.highlight), .rmdp-day.rmdp-today span { color: white; }
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px; }
+  .dashboard-content > .space-y-6 > .flex.justify-between { flex-wrap: wrap; gap: 1rem; }
+}
+
+/* Secondary copy remains readable on both light and dark surfaces. */
+:root, [data-theme="light"] { --slate-400: 100 116 139; }
+[data-theme="sand"] { --slate-400: 121 107 91; }
+[data-theme="navy"] { --slate-400: 148 163 184; --slate-500: 148 163 184; }
+[data-theme="dark"] { --slate-400: 161 161 170; --slate-500: 161 161 170; }

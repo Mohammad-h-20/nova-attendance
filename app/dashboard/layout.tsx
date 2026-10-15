@@ -16,7 +16,7 @@ export default function DashboardLayout({
 
   return (
     <LicenseGuard>
-      <div className="min-h-screen bg-[#f8fafc] dark:bg-slate-950 flex flex-col transition-colors">
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col transition-colors">
       
       <a href="#main-content" className="skip-link">رفتن به محتوای صفحه</a>
       {/* Sidebar */}
@@ -42,7 +42,7 @@ export default function DashboardLayout({
       </div>
 
       {/* Floating Quick Help / Support Widget in Bottom Left (Nova / حضورک) */}
-      <div className="fixed bottom-6 left-6 z-40">
+      <div className="hidden sm:block fixed bottom-6 left-6 z-40">
         <button
           onClick={() => setQuickHelpOpen(!quickHelpOpen)}
           className="w-13 h-13 p-3.5 bg-gradient-to-tr from-purple-800 to-indigo-700 text-white rounded-full shadow-xl shadow-purple-900/30 hover:scale-110 active:scale-95 transition-all flex items-center justify-center group"
@@ -52,7 +52,7 @@ export default function DashboardLayout({
         </button>
 
         {quickHelpOpen && (
-          <div className="absolute bottom-16 left-0 w-[min(20rem,calc(100vw-3rem))] bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-5 animate-in slide-in-from-bottom-4 duration-200">
+          <div className="absolute bottom-16 left-0 w-[min(20rem,calc(100vw-3rem))] bg-surface dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-5 animate-in slide-in-from-bottom-4 duration-200">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <span className="font-bold text-sm text-slate-800 dark:text-slate-100">پشتیبانی آنلاین حضورک</span>
               <button

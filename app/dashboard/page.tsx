@@ -116,7 +116,7 @@ export default function DashboardPage() {
       {error && <p role="alert" className="p-4 bg-rose-50 text-rose-700 rounded-xl">{error}</p>}
       
       {/* 1. Step Tracker Guide Banner with Real Prerequisite Checks */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 md:p-6 border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
+      <div className="bg-surface dark:bg-slate-900 rounded-2xl p-5 md:p-6 border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-3 mb-4 border-b border-slate-100 dark:border-slate-800">
           <div>
             <h2 className="text-sm font-bold text-slate-800 dark:text-slate-200">
@@ -249,7 +249,7 @@ export default function DashboardPage() {
             <span className="text-2xl font-black text-sky-950 dark:text-sky-100">
               {stats ? stats.totalPersonnel : '...'}
             </span>
-            <div className="flex items-center gap-1 text-xs font-bold text-sky-700 dark:text-sky-300 bg-white/70 dark:bg-sky-900/50 px-2.5 py-1 rounded-lg">
+            <div className="flex items-center gap-1 text-xs font-bold text-sky-700 dark:text-sky-300 bg-surface/70 dark:bg-sky-900/50 px-2.5 py-1 rounded-lg">
               <span>نفر</span>
               <ArrowLeft className="w-3 h-3" />
             </div>
@@ -271,7 +271,7 @@ export default function DashboardPage() {
             <span className="text-2xl font-black text-purple-950 dark:text-purple-100">
               {stats ? stats.presentToday : '...'}
             </span>
-            <div className="flex items-center gap-1 text-xs font-bold text-purple-700 dark:text-purple-300 bg-white/70 dark:bg-purple-900/50 px-2.5 py-1 rounded-lg">
+            <div className="flex items-center gap-1 text-xs font-bold text-purple-700 dark:text-purple-300 bg-surface/70 dark:bg-purple-900/50 px-2.5 py-1 rounded-lg">
               <span>مشاهده</span>
               <ArrowLeft className="w-3 h-3" />
             </div>
@@ -282,7 +282,7 @@ export default function DashboardPage() {
         <div className="p-5 rounded-2xl bg-[#fff1f2] dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/60 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
           <div className="flex items-center justify-between">
             <span className="text-base font-black text-rose-700 dark:text-rose-300">غایبین امروز</span>
-            <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-900/60 text-rose-600 dark:text-rose-300 flex items-center justify-center group-hover:scale-110 transition-transform">
+            <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300 flex items-center justify-center group-hover:scale-110 transition-transform">
               <UserX className="w-6 h-6" />
             </div>
           </div>
@@ -290,7 +290,7 @@ export default function DashboardPage() {
             <span className="text-2xl font-black text-rose-950 dark:text-rose-100">
               {stats ? stats.absentToday : '...'}
             </span>
-            <div className="flex items-center gap-1 text-xs font-bold text-rose-700 dark:text-rose-300 bg-white/70 dark:bg-rose-900/50 px-2.5 py-1 rounded-lg">
+            <div className="flex items-center gap-1 text-xs font-bold text-rose-700 dark:text-rose-300 bg-surface/70 dark:bg-rose-900/50 px-2.5 py-1 rounded-lg">
               <span>نفر</span>
               <ArrowLeft className="w-3 h-3" />
             </div>
@@ -304,7 +304,7 @@ export default function DashboardPage() {
         >
           <div className="flex items-center justify-between">
             <span className="text-base font-black text-amber-700 dark:text-amber-300">مرخصی / ماموریت</span>
-            <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/60 text-amber-600 dark:text-amber-300 flex items-center justify-center group-hover:scale-110 transition-transform">
+            <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300 flex items-center justify-center group-hover:scale-110 transition-transform">
               <Palmtree className="w-6 h-6" />
             </div>
           </div>
@@ -313,11 +313,11 @@ export default function DashboardPage() {
               <span className="text-2xl font-black text-amber-950 dark:text-amber-100">
                 {stats ? stats.onLeaveToday : '...'}
               </span>
-              <span className="text-xs text-amber-600 font-normal">
+              <span className="text-xs text-amber-700 dark:text-amber-300 font-normal">
                 مرخصی | {stats?.onMissionToday ?? 0} ماموریت
               </span>
             </div>
-            <div className="flex items-center gap-1 text-xs font-bold text-amber-700 dark:text-amber-300 bg-white/70 dark:bg-amber-900/50 px-2.5 py-1 rounded-lg">
+            <div className="flex items-center gap-1 text-xs font-bold text-amber-700 dark:text-amber-300 bg-surface/70 dark:bg-amber-900/50 px-2.5 py-1 rounded-lg">
               <span>مورد</span>
               <ArrowLeft className="w-3 h-3" />
             </div>
@@ -327,7 +327,7 @@ export default function DashboardPage() {
       </div>
 
       {/* 3. HR Analytics & Workplace Intelligence Widget */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 md:p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+      <div className="bg-surface dark:bg-slate-900 rounded-2xl p-5 md:p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
         <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400">
             <TrendingUp className="w-5 h-5" />
@@ -366,7 +366,7 @@ export default function DashboardPage() {
               <span>درخواست‌های معوق</span>
               <Clock className="w-4 h-4 text-amber-500" />
             </div>
-            <div className="text-2xl font-black text-amber-600 dark:text-amber-400">
+            <div className="text-2xl font-black text-amber-700 dark:text-amber-400">
               {stats?.analytics?.pendingRequests ?? 0} <span className="text-xs font-normal text-slate-400">در دست بررسی</span>
             </div>
             <div className="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
@@ -387,7 +387,7 @@ export default function DashboardPage() {
               <span>پوشش ثبت تردد امروز</span>
               <Activity className="w-4 h-4 text-blue-500" />
             </div>
-            <div className="text-2xl font-black text-blue-600 dark:text-blue-400">
+            <div className="text-2xl font-black text-blue-700 dark:text-blue-400">
               {stats?.totalPersonnel ? Math.round(((stats.presentToday + stats.onLeaveToday + (stats.onMissionToday || 0)) / stats.totalPersonnel) * 100) : 0}%
             </div>
             <div className="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
@@ -421,7 +421,7 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
         {/* Right Table: حاضرین (7 cols) */}
-        <div className="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+        <div className="lg:col-span-7 bg-surface dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
           <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 mb-4">
             <div className="flex items-center gap-2 text-purple-700 dark:text-purple-400">
               <UserCheck className="w-5 h-5" />
@@ -480,9 +480,9 @@ export default function DashboardPage() {
         </div>
 
         {/* Left Table: غایبین (5 cols) */}
-        <div className="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+        <div className="lg:col-span-5 bg-surface dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
           <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 mb-4">
-            <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400">
+            <div className="flex items-center gap-2 text-rose-700 dark:text-rose-400">
               <UserX className="w-5 h-5" />
               <span className="font-black text-sm">غایبین امروز</span>
               <span className="text-xs bg-rose-100 dark:bg-rose-950 px-2 py-0.5 rounded-full font-bold">
@@ -491,7 +491,7 @@ export default function DashboardPage() {
             </div>
             <button
               onClick={fetchStats}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950 transition-colors"
+              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950 transition-colors"
               title="بروزرسانی لیست"
             >
               <RotateCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -535,9 +535,9 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         
         {/* Table 3: پرسنل حاضر در مرخصی امروز */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+        <div className="bg-surface dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
           <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 mb-4">
-            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400">
+            <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400">
               <Palmtree className="w-5 h-5" />
               <span className="font-black text-sm">پرسنل حاضر در مرخصی امروز</span>
               <span className="text-xs bg-amber-100 dark:bg-amber-950 px-2 py-0.5 rounded-full font-bold">
@@ -546,7 +546,7 @@ export default function DashboardPage() {
             </div>
             <Link
               href="/dashboard/requests"
-              className="text-xs text-amber-600 hover:underline font-semibold"
+              className="text-xs text-amber-700 dark:text-amber-300 hover:underline font-semibold"
             >
               ثبت مرخصی
             </Link>
@@ -592,9 +592,9 @@ export default function DashboardPage() {
         </div>
 
         {/* Table 4: پرسنل حاضر در ماموریت امروز */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+        <div className="bg-surface dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
           <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 mb-4">
-            <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400">
+            <div className="flex items-center gap-2 text-blue-700 dark:text-blue-400">
               <Briefcase className="w-5 h-5" />
               <span className="font-black text-sm">پرسنل حاضر در ماموریت امروز</span>
               <span className="text-xs bg-blue-100 dark:bg-blue-950 px-2 py-0.5 rounded-full font-bold">
@@ -603,7 +603,7 @@ export default function DashboardPage() {
             </div>
             <Link
               href="/dashboard/requests"
-              className="text-xs text-blue-600 hover:underline font-semibold"
+              className="text-xs text-blue-700 dark:text-blue-300 hover:underline font-semibold"
             >
               ثبت ماموریت
             </Link>

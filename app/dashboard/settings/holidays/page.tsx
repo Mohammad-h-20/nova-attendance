@@ -91,7 +91,7 @@ export default function HolidaysPage() {
     <div className="space-y-6">
       
       {/* Header */}
-      <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+      <div className="bg-surface dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
         <div className="text-xs text-slate-400 mb-1">تنظیمات کسب و کار / تعطیلات</div>
         <h1 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
           <Calendar className="w-5 h-5 text-purple-600" />
@@ -100,7 +100,7 @@ export default function HolidaysPage() {
       </div>
 
       {/* ۱. تعریف تعطیلات (عناصر درخواستی: تعریف تعطیلات، عنوان تعطیلات، تاریخ، یه باتن ثبت) */}
-      <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-sm">
+      <div className="bg-surface dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-sm">
         <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
           <h3 className="font-bold text-sm text-slate-900 dark:text-white">تعریف تعطیلات جدید</h3>
           <p className="text-xs text-slate-400 mt-1">عنوان مناسبت و تاریخ شمسی تعطیلی را وارد کرده و دکمه ثبت را بزنید:</p>
@@ -162,7 +162,7 @@ export default function HolidaysPage() {
       </div>
 
       {/* ۲. لیست تعطیلات (عناصر درخواستی: ماه شهریور، سال، یه باتن دریافت لیست تعطیلات و یه تیبل) */}
-      <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-6 shadow-sm">
+      <div className="bg-surface dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-6 shadow-sm">
         
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
           <h3 className="font-bold text-sm text-slate-900 dark:text-white">لیست تعطیلات</h3>

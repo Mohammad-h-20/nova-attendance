@@ -96,6 +96,8 @@ const menuItems: MenuItem[] = [
     title: 'تنظیمات کسب و کار',
     icon: Settings,
     submenus: [
+      { title: 'تنظیمات ظاهری', href: '/dashboard/settings/appearance' },
+      { title: 'مدیریت مرکزی لایسنس‌ها', href: '/license-management' },
       { title: 'نقش‌ها و دسترسی‌ها', href: '/dashboard/roles' },
       { title: 'کدهای QR تردد', href: '/dashboard/settings/qr-codes' },
       { title: 'تعطیلات', href: '/dashboard/settings/holidays' },
@@ -172,7 +174,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   }, [isOpen, onClose]);
   return <>
     {isOpen && <button aria-label="بستن منوی کناری" onClick={onClose} className="fixed inset-0 bg-slate-950/50 z-40 lg:hidden" />}
-    <aside aria-label="منوی اصلی" className={`app-sidebar fixed inset-y-0 right-0 z-40 w-64 max-w-[85vw] bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 flex flex-col transition-transform lg:translate-x-0 ${isOpen ? 'translate-x-0 visible' : 'translate-x-full invisible lg:visible'}`}>
+    <aside aria-label="منوی اصلی" className={`app-sidebar fixed inset-y-0 right-0 z-40 w-64 max-w-[85vw] bg-surface dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 flex flex-col transition-transform lg:translate-x-0 ${isOpen ? 'translate-x-0 visible' : 'translate-x-full invisible lg:visible'}`}>
       <div className="h-20 px-5 flex items-center justify-between border-b border-slate-100 dark:border-slate-800 shrink-0"><Link href="/dashboard" onClick={onClose} className="flex items-center gap-3"><div className="h-10 w-10 rounded-xl bg-purple-700 text-white font-black flex items-center justify-center">حـ</div><div><strong className="block text-lg">حضورک</strong><span className="text-[11px] text-slate-500">مدیریت حضور و منابع انسانی</span></div></Link><button id="sidebar-close" aria-label="بستن منو" onClick={onClose} className="lg:hidden p-2"><X size={18} /></button></div>
       <nav className="flex-1 overflow-y-auto p-3 space-y-1">{menuItems.map(item => {
         const Icon = item.icon;

@@ -248,6 +248,11 @@ export interface RolePermission {
 // ۴. لایسنس
 export interface LicenseInfo {
   isActive: boolean;
+  id?: string;
+  name?: string;
+  status?: 'ACTIVE' | 'DISABLED' | 'EXPIRED' | 'INVALID' | 'UNAVAILABLE';
+  message?: string;
+  checkedAt?: string;
   key?: string;
   companyName?: string;
   licenseType?: 'STANDARD' | 'GOLD' | 'ENTERPRISE';
@@ -256,6 +261,23 @@ export interface LicenseInfo {
   remainingDays?: number;
   hardwareId?: string;
   issuedAt?: string;
+}
+
+export interface ManagedLicense {
+  id: string;
+  name: string;
+  companyName: string;
+  key: string;
+  licenseType: 'STANDARD' | 'GOLD' | 'ENTERPRISE';
+  maxPersonnel: number;
+  maxInstallations: number;
+  enabled: boolean;
+  validUntil: string;
+  issuedAt: string;
+  updatedAt: string;
+  notes: string;
+  installations: { id: string; name: string; firstSeen: string; lastSeen: string }[];
+  history: { id: string; action: string; at: string; detail: string }[];
 }
 
 export interface DashboardStats {

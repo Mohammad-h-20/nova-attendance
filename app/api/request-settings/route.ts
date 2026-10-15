@@ -1,9 +1,11 @@
+import { requireActiveLicense } from '@/lib/license-access';
 import { NextResponse } from 'next/server';
 import { dataStore } from '@/lib/store';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
+  const denied = await requireActiveLicense(); if (denied) return denied;
   try {
     return NextResponse.json({ success: true, data: dataStore.getRequestSettings() });
   } catch (error: any) {
@@ -12,6 +14,7 @@ export async function GET() {
 }
 
 export async function PUT(req: Request) {
+  const denied = await requireActiveLicense(); if (denied) return denied;
   try {
     const body = await req.json();
     if (![body.dailyOvertimeHours, body.monthlyOvertimeHours].every(n => typeof n === 'number' && Number.isFinite(n) && n >= 0) || body.dailyOvertimeHours > 24 || body.monthlyOvertimeHours > 744) {

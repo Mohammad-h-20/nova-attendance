@@ -65,7 +65,7 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen bg-gradient-to-tr from-slate-100 via-purple-50/50 to-slate-50 dark:from-slate-950 dark:via-purple-950/20 dark:to-slate-900 flex items-center justify-center p-4">
       
-      <div className="max-w-4xl w-full bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+      <div className="max-w-4xl w-full bg-surface dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
         
         {/* Right side (RTL): 3 Pillars Selection Portal */}
         <div className="lg:col-span-6 p-6 sm:p-8 bg-slate-50/80 dark:bg-slate-850 dark:bg-slate-900/60 border-b lg:border-b-0 lg:border-l border-slate-200 dark:border-slate-800 flex flex-col justify-between">
@@ -111,8 +111,8 @@ export default function LoginPage() {
                     }}
                     className={`p-3.5 rounded-2xl border cursor-pointer transition-all ${
                       isSelected
-                        ? 'bg-white dark:bg-slate-800 border-purple-500 shadow-md shadow-purple-500/10 ring-1 ring-purple-500'
-                        : 'bg-white/50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700/60 hover:bg-white dark:hover:bg-slate-800'
+                        ? 'bg-surface dark:bg-slate-800 border-purple-500 shadow-md shadow-purple-500/10 ring-1 ring-purple-500'
+                        : 'bg-surface/50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700/60 hover:bg-surface dark:hover:bg-slate-800'
                     }`}
                   >
                     <div className="flex items-center justify-between">

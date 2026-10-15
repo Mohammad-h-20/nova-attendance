@@ -37,7 +37,7 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen bg-gradient-to-tr from-slate-100 via-purple-50/50 to-slate-50 dark:from-slate-950 dark:via-purple-950/20 dark:to-slate-900 flex items-center justify-center p-4">
       
-      <div className="max-w-xl w-full bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-10">
+      <div className="max-w-xl w-full bg-surface dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-10">
         
         {/* Header */}
         <div className="flex items-center justify-between pb-6 border-b border-slate-100 dark:border-slate-800 mb-6">

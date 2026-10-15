@@ -93,7 +93,7 @@ export default function WorkplaceMap({
   return (
     <div className="w-full h-80 relative rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-inner">
       <div ref={mapContainerRef} className="w-full h-full" />
-      <div className="absolute bottom-2 right-2 z-20 bg-white/90 dark:bg-slate-900/90 backdrop-blur px-3 py-1.5 rounded-xl text-[11px] font-bold text-slate-700 dark:text-slate-300 shadow">
+      <div className="absolute bottom-2 right-2 z-20 bg-surface/90 dark:bg-slate-900/90 backdrop-blur px-3 py-1.5 rounded-xl text-[11px] font-bold text-slate-700 dark:text-slate-300 shadow">
         برای انتخاب دقیق موقعیت روی نقشه کلیک کنید یا نشانگر را بکشید
       </div>
     </div>

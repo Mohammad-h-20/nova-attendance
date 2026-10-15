@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "test": "node tests/regression.cjs",
+    "test": "node tests/regression.cjs && node tests/license-regression.cjs && node tests/theme-regression.cjs",
     "typecheck": "tsc --noEmit",
     "start": "next start",
     "prisma:generate": "prisma generate",

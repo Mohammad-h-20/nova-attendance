@@ -322,7 +322,7 @@ export default function NewPersonnelPage() {
             {workplaces.length === 0 && (
               <Link
                 href="/dashboard/workplaces/new"
-                className="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg transition text-xs flex items-center gap-1.5"
+                className="px-3.5 py-1.5 bg-amber-700 hover:bg-amber-800 text-white font-bold rounded-lg transition text-xs flex items-center gap-1.5"
               >
                 <Building2 className="w-3.5 h-3.5" />
                 تعریف محل کار
@@ -355,7 +355,7 @@ export default function NewPersonnelPage() {
       >
         
         {/* ۱. اطلاعات حساب کاربری */}
-        <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+        <div className="bg-surface dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
           <h2 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
             <Lock className="w-4 h-4 text-purple-600" />
             <span>۱. حساب کاربری (ورود به پورتال موبایل و پنل)</span>
@@ -389,7 +389,7 @@ export default function NewPersonnelPage() {
         </div>
 
         {/* ۲. اطلاعات هویتی و پرسنلی */}
-        <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+        <div className="bg-surface dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
           <h2 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
             <User className="w-4 h-4 text-purple-600" />
             <span>۲. مشخصات هویتی و فردی</span>
@@ -397,7 +397,7 @@ export default function NewPersonnelPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                نام <span className="text-rose-500">*</span>
+                نام <span className="text-rose-700 dark:text-rose-300">*</span>
               </label>
               <input
                 type="text"
@@ -410,7 +410,7 @@ export default function NewPersonnelPage() {
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                نام خانوادگی <span className="text-rose-500">*</span>
+                نام خانوادگی <span className="text-rose-700 dark:text-rose-300">*</span>
               </label>
               <input
                 type="text"
@@ -423,7 +423,7 @@ export default function NewPersonnelPage() {
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                کد ملی ۱۰ رقمی <span className="text-rose-500">*</span>
+                کد ملی ۱۰ رقمی <span className="text-rose-700 dark:text-rose-300">*</span>
               </label>
               <input
                 type="text"
@@ -439,7 +439,7 @@ export default function NewPersonnelPage() {
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                شماره تلفن همراه <span className="text-rose-500">*</span>
+                شماره تلفن همراه <span className="text-rose-700 dark:text-rose-300">*</span>
               </label>
               <input
                 type="tel"
@@ -462,7 +462,7 @@ export default function NewPersonnelPage() {
         </div>
 
         {/* ۳. اطلاعات سازمانی و شغلی */}
-        <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+        <div className="bg-surface dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
           <h2 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
             <Briefcase className="w-4 h-4 text-purple-600" />
             <span>۳. مشخصات شغلی و واحد سازمانی</span>
@@ -470,7 +470,7 @@ export default function NewPersonnelPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                کد پرسنلی اختصاصی <span className="text-rose-500">*</span>
+                کد پرسنلی اختصاصی <span className="text-rose-700 dark:text-rose-300">*</span>
               </label>
               <input
                 type="text"
@@ -483,7 +483,7 @@ export default function NewPersonnelPage() {
 
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                محل کار مجاز <span className="text-rose-500">*</span>
+                محل کار مجاز <span className="text-rose-700 dark:text-rose-300">*</span>
               </label>
               <select
                 value={workplaceId}
@@ -546,7 +546,7 @@ export default function NewPersonnelPage() {
         </div>
 
         {/* ۴. کشوی انتساب شیفت */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div className="bg-surface dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
           <button
             type="button"
             onClick={() => setShiftDrawerOpen(!shiftDrawerOpen)}
@@ -555,7 +555,7 @@ export default function NewPersonnelPage() {
             <div className="flex items-center gap-2">
               <Calendar className="w-4 h-4 text-purple-600" />
               <h2 className="text-sm font-bold text-slate-800 dark:text-white">
-                ۴. انتساب شیفت کاری و تقویم حضور <span className="text-rose-500">*</span>
+                ۴. انتساب شیفت کاری و تقویم حضور <span className="text-rose-700 dark:text-rose-300">*</span>
               </h2>
             </div>
             {shiftDrawerOpen ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
@@ -565,7 +565,7 @@ export default function NewPersonnelPage() {
             <div className="px-6 pb-6 pt-2 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                  انتخاب شیفت کاری <span className="text-rose-500">*</span>
+                  انتخاب شیفت کاری <span className="text-rose-700 dark:text-rose-300">*</span>
                 </label>
                 <select
                   value={shiftId}
@@ -610,7 +610,7 @@ export default function NewPersonnelPage() {
         </div>
 
         {/* ۵. روش‌های مجاز احراز هویت */}
-        <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+        <div className="bg-surface dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
           <h2 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
             <Smartphone className="w-4 h-4 text-purple-600" />
             <span>۵. روش‌های مجاز ثبت تردد توسط پرسنل</span>
@@ -657,7 +657,7 @@ export default function NewPersonnelPage() {
           <div className="flex flex-wrap justify-between items-center gap-3"><h2 id="custom-fields-title" className="font-bold text-sm flex items-center gap-2"><Sliders size={18} className="text-purple-600" />۶. اطلاعات اختصاصی پرسنل</h2><button type="button" onClick={() => { setFieldError(''); setCustomFieldModalOpen(true); }} className="text-purple-700 dark:text-purple-300 text-xs font-bold flex items-center gap-1"><Plus size={16} />افزودن فیلد</button></div>
           {customFieldDefs.length === 0 && <p className="text-sm text-slate-500 leading-7">هنوز فیلد اختصاصی تعریف نشده است. فیلدهای جدید به انتهای همین بخش اضافه می‌شوند.</p>}
           <div className="grid sm:grid-cols-2 gap-4">{customFieldDefs.map(field => <label key={field.id} htmlFor={`custom-${field.id}`} className="block space-y-2 text-xs font-bold text-slate-700 dark:text-slate-200">
-            <span>{field.label}{field.required && <span className="text-rose-600"> *</span>}</span>
+            <span>{field.label}{field.required && <span className="text-rose-700 dark:text-rose-300"> *</span>}</span>
             {field.type === 'BOOLEAN' ? <select id={`custom-${field.id}`} required={field.required} className="form-control" value={customFieldValues[field.id] === undefined ? '' : String(customFieldValues[field.id])} onChange={e => setCustomFieldValues(v => ({ ...v, [field.id]: e.target.value === '' ? undefined : e.target.value === 'true' }))}><option value="">انتخاب کنید</option><option value="true">بله</option><option value="false">خیر</option></select>
               : field.type === 'DROPDOWN' ? <select id={`custom-${field.id}`} required={field.required} className="form-control" value={customFieldValues[field.id] ?? ''} onChange={e => setCustomFieldValues(v => ({ ...v, [field.id]: e.target.value }))}><option value="">انتخاب کنید</option>{field.options?.map(option => <option key={option} value={option}>{option}</option>)}</select>
               : <input id={`custom-${field.id}`} required={field.required} type={field.type === 'NUMBER' ? 'number' : 'text'} step={field.type === 'NUMBER' ? 'any' : undefined} className="form-control" value={customFieldValues[field.id] ?? ''} onChange={e => { const value = e.target.value; setCustomFieldValues(v => ({ ...v, [field.id]: field.type === 'NUMBER' && value !== '' ? Number(value) : value })); }} />}
@@ -679,7 +679,7 @@ export default function NewPersonnelPage() {
       {/* Modal for Creating Dynamic Custom Field */}
       {customFieldModalOpen && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 overflow-y-auto flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-700 animate-in zoom-in-95 text-right" dir="rtl">
+          <div className="bg-surface dark:bg-slate-800 rounded-2xl p-6 max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-700 animate-in zoom-in-95 text-right" dir="rtl">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700 mb-4">
               <h3 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
                 <Sliders className="w-4 h-4 text-purple-600" />

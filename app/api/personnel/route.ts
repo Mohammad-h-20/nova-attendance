@@ -1,3 +1,4 @@
+import { requireActiveLicense } from '@/lib/license-access';
 import { NextResponse } from 'next/server';
 import { dataStore } from '@/lib/store';
 import { validateCustomValues } from '@/lib/custom-fields';
@@ -6,6 +7,7 @@ export const dynamic = 'force-dynamic';
 const publicPersonnel = ({ password, ...personnel }: any) => personnel;
 
 export async function GET(req: Request) {
+  const denied = await requireActiveLicense(); if (denied) return denied;
   try {
     const { searchParams } = new URL(req.url);
     const search = searchParams.get('q')?.toLowerCase();
@@ -25,6 +27,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const denied = await requireActiveLicense(); if (denied) return denied;
   try {
     const body = await req.json();
     if (!body.firstName || !body.lastName || !body.personnelCode) {
@@ -84,6 +87,7 @@ export async function POST(req: Request) {
 }
 
 export async function DELETE(req: Request) {
+  const denied = await requireActiveLicense(); if (denied) return denied;
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get('id');
@@ -96,6 +100,7 @@ export async function DELETE(req: Request) {
 }
 
 export async function PATCH(req: Request) {
+  const denied = await requireActiveLicense(); if (denied) return denied;
   try {
     const body = await req.json();
     if (!body.id) {

@@ -5,7 +5,7 @@ import { Home, ArrowLeft, Search, HelpCircle, ShieldAlert } from 'lucide-react';
 export default function NotFound() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex items-center justify-center p-4" dir="rtl">
-      <div className="max-w-lg w-full bg-white dark:bg-slate-900 rounded-3xl p-8 sm:p-12 shadow-2xl border border-slate-200 dark:border-slate-800 text-center space-y-6 animate-in zoom-in-95">
+      <div className="max-w-lg w-full bg-surface dark:bg-slate-900 rounded-3xl p-8 sm:p-12 shadow-2xl border border-slate-200 dark:border-slate-800 text-center space-y-6 animate-in zoom-in-95">
         
         {/* Graphical Illustration */}
         <div className="relative w-36 h-36 mx-auto flex items-center justify-center">

@@ -1,7 +1,9 @@
+import { requireActiveLicense } from '@/lib/license-access';
 import { NextResponse } from 'next/server';
 import { dataStore } from '@/lib/store';
 
 export async function GET() {
+  const denied = await requireActiveLicense(); if (denied) return denied;
   try {
     const list = dataStore.getDevices();
     return NextResponse.json({ success: true, data: list });
@@ -11,6 +13,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const denied = await requireActiveLicense(); if (denied) return denied;
   try {
     const body = await req.json();
     if (!body.name) {
@@ -31,6 +34,7 @@ export async function POST(req: Request) {
 }
 
 export async function DELETE(req: Request) {
+  const denied = await requireActiveLicense(); if (denied) return denied;
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get('id');

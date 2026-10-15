@@ -6,17 +6,17 @@ import { useTheme } from '@/components/ThemeProvider';
 import { Sun, Moon, Menu, X, ArrowLeft, ShieldCheck, ChevronDown } from 'lucide-react';
 
 export default function LandingHeader() {
-  const { theme, toggleTheme } = useTheme();
+  const { isDark, toggleTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [productDropdown, setProductDropdown] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors">
+    <header className="sticky top-0 z-50 bg-surface/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
           
           {/* Logo */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1 sm:gap-3">
             <Link href="/" className="flex items-center gap-2.5 group">
               <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-purple-700 via-purple-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-purple-500/25 group-hover:scale-105 transition-transform">
                 <span className="text-white font-extrabold text-2xl tracking-tighter">نـ</span>
@@ -25,7 +25,7 @@ export default function LandingHeader() {
                 <span className="text-2xl font-black bg-gradient-to-r from-purple-700 to-indigo-600 dark:from-purple-400 dark:to-indigo-300 bg-clip-text text-transparent">
                   حضورک
                 </span>
-                <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">
+                <span className="hidden sm:block text-[10px] text-slate-500 dark:text-slate-400 font-medium">
                   سامانه ابری حضور و غیاب و منابع انسانی
                 </span>
               </div>
@@ -33,7 +33,7 @@ export default function LandingHeader() {
           </div>
 
           {/* Desktop Nav Links */}
-          <nav className="hidden md:flex items-center gap-8">
+          <nav className="hidden xl:flex items-center gap-8">
             {/* Products Dropdown */}
             <div className="relative">
               <button
@@ -48,7 +48,7 @@ export default function LandingHeader() {
               {productDropdown && (
                 <div 
                   onMouseLeave={() => setProductDropdown(false)}
-                  className="absolute top-full right-0 w-72 bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-700 py-3 px-2 animate-in fade-in slide-in-from-top-2"
+                  className="absolute top-full right-0 w-72 bg-surface dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-700 py-3 px-2 animate-in fade-in slide-in-from-top-2"
                 >
                   <Link href="/dashboard" className="flex items-start gap-3 p-3 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-700/50 transition-colors">
                     <div className="w-9 h-9 rounded-lg bg-purple-100 dark:bg-purple-950 text-purple-600 flex items-center justify-center font-bold">🎯</div>
@@ -91,36 +91,37 @@ export default function LandingHeader() {
           </nav>
 
           {/* Action Buttons & Theme Switch */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1 sm:gap-3">
             {/* Dark Mode Toggle */}
             <button
               onClick={toggleTheme}
               aria-label="تغییر تم"
               className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all"
             >
-              {theme === 'dark' ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5 text-purple-600" />}
+              {isDark ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5 text-purple-600" />}
             </button>
 
             {/* Login / Register */}
             <Link
               href="/auth/login"
-              className="hidden sm:inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-bold text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 hover:bg-purple-50 dark:hover:bg-purple-950/40 transition-all"
+              className="hidden lg:inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-bold text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 hover:bg-purple-50 dark:hover:bg-purple-950/40 transition-all"
             >
               ورود به سامانه
             </Link>
 
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-purple-700 to-indigo-600 hover:from-purple-800 hover:to-indigo-700 shadow-md shadow-purple-600/20 hover:shadow-purple-600/30 active:scale-95 transition-all"
+              className="inline-flex items-center gap-1 px-2 sm:px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-purple-700 to-indigo-600 hover:from-purple-800 hover:to-indigo-700 shadow-md shadow-purple-600/20 hover:shadow-purple-600/30 active:scale-95 transition-all"
             >
-              <span>ورود به پنل کارگزینی</span>
+              <span className="hidden sm:inline">ورود به پنل کارگزینی</span><span className="sm:hidden">ورود به پنل</span>
               <ArrowLeft className="w-4 h-4" />
             </Link>
 
             {/* Mobile Hamburger */}
             <button
+              aria-label="منوی سایت" aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="xl:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -131,7 +132,7 @@ export default function LandingHeader() {
 
       {/* Mobile Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 pt-4 pb-6 space-y-3">
+        <div className="xl:hidden border-t border-slate-200 dark:border-slate-800 bg-surface dark:bg-slate-900 px-4 pt-4 pb-6 space-y-3">
           <Link
             href="/dashboard"
             onClick={() => setMobileMenuOpen(false)}

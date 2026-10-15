@@ -21,7 +21,7 @@ export default function MessagesPage() {
 
   return (
     <div className="space-y-6 max-w-4xl">
-      <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+      <div className="bg-surface dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
         <div className="text-xs text-slate-400 mb-1">سامانه / پیام‌ها و اعلانات</div>
         <h1 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
           <MessageSquare className="w-5 h-5 text-purple-600" />
@@ -31,7 +31,7 @@ export default function MessagesPage() {
 
       <div className="space-y-4">
         {messages.map((m, idx) => (
-          <div key={idx} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-2 shadow-sm">
+          <div key={idx} className="bg-surface dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-2 shadow-sm">
             <div className="flex items-center justify-between">
               <span className="font-bold text-sm text-slate-800 dark:text-white">{m.title}</span>
               <span className="text-[11px] font-bold text-slate-400">{m.date}</span>

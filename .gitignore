@@ -21,3 +21,8 @@ yarn-error.log*
 .DS_Store
 Thumbs.db
 *.tsbuildinfo
+
+# Private central licensing state
+/licenses.json
+/license-installation.json
+/license-admin-session*

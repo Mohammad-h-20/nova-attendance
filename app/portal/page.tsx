@@ -355,12 +355,12 @@ export default function MobilePortalPage() {
     <div className="min-h-screen bg-gradient-to-br from-slate-100 via-purple-50 to-slate-100 dark:from-slate-950 dark:via-slate-950 dark:to-indigo-950 text-slate-900 dark:text-slate-100 flex flex-col items-center justify-start py-4 px-3 sm:px-4" dir="rtl">
       
       {/* Mobile Shell Container */}
-      <div className="portal-shell w-full max-w-lg bg-white dark:bg-slate-900 rounded-[2rem] shadow-xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col min-h-[92vh]">
+      <div className="portal-shell w-full max-w-lg bg-surface dark:bg-slate-900 rounded-[2rem] shadow-xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col min-h-[92vh]">
         
         {/* Top App Bar */}
         <div className="bg-gradient-to-r from-purple-800 to-indigo-700 p-6 text-white flex items-center justify-between shadow-md">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center font-black text-base shadow-sm">
+            <div className="w-10 h-10 rounded-2xl bg-surface/20 backdrop-blur flex items-center justify-center font-black text-base shadow-sm">
               نـ
             </div>
             <div>
@@ -370,7 +370,7 @@ export default function MobilePortalPage() {
           </div>
           <Link
             href="/dashboard"
-            className="text-[11px] px-2.5 py-1 bg-white/15 hover:bg-white/25 rounded-xl font-bold transition flex items-center gap-1"
+            className="text-[11px] px-2.5 py-1 bg-surface/15 hover:bg-surface/25 rounded-xl font-bold transition flex items-center gap-1"
           >
             <span>پنل ادمین</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -393,7 +393,7 @@ export default function MobilePortalPage() {
                 aria-label="انتخاب پرسنل" className="font-bold text-xs max-w-[170px] sm:max-w-[260px] truncate bg-transparent border-none focus:outline-none cursor-pointer text-slate-800 dark:text-white"
               >
                 {personnelList.map(p => (
-                  <option key={p.id} value={p.id} className="bg-white dark:bg-slate-800 text-slate-800 dark:text-white">
+                  <option key={p.id} value={p.id} className="bg-surface dark:bg-slate-800 text-slate-800 dark:text-white">
                     {p.firstName} {p.lastName} ({p.jobTitle})
                   </option>
                 ))}
@@ -422,7 +422,7 @@ export default function MobilePortalPage() {
           </div>
         )}
 
-        <nav aria-label="بخش‌های پورتال" className="sticky top-0 z-20 grid grid-cols-4 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 p-2 gap-1">{[
+        <nav aria-label="بخش‌های پورتال" className="sticky top-0 z-20 grid grid-cols-4 bg-surface dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 p-2 gap-1">{[
           { id: 'ATTENDANCE', title: 'ثبت تردد', icon: QrCode },
           { id: 'REQUESTS', title: 'درخواست‌ها', icon: Send },
           { id: 'MESSAGES', title: 'پیام‌ها', icon: Briefcase },
@@ -444,7 +444,7 @@ export default function MobilePortalPage() {
                   <button
                     onClick={() => { setAuthMethod2FA('FACE'); setFaceVerified(false); }}
                     className={`px-2 py-1 rounded-lg text-[10px] font-bold transition ${
-                      authMethod2FA === 'FACE' ? 'bg-purple-700 text-white shadow-sm' : 'bg-white dark:bg-slate-800 text-slate-600'
+                      authMethod2FA === 'FACE' ? 'bg-purple-700 text-white shadow-sm' : 'bg-surface dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                     }`}
                   >
                     چهره‌سنجی
@@ -452,7 +452,7 @@ export default function MobilePortalPage() {
                   <button
                     onClick={() => { setAuthMethod2FA('VOICE'); setVoiceVerified(false); }}
                     className={`px-2 py-1 rounded-lg text-[10px] font-bold transition ${
-                      authMethod2FA === 'VOICE' ? 'bg-purple-700 text-white shadow-sm' : 'bg-white dark:bg-slate-800 text-slate-600'
+                      authMethod2FA === 'VOICE' ? 'bg-purple-700 text-white shadow-sm' : 'bg-surface dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                     }`}
                   >
                     تشخیص صدا
@@ -463,7 +463,7 @@ export default function MobilePortalPage() {
               {/* Face 2FA Screen */}
               {authMethod2FA === 'FACE' && (
                 <div className="text-center space-y-2 pt-1">
-                  <div className="w-24 h-24 mx-auto rounded-2xl border-2 border-dashed border-purple-400 dark:border-purple-600 flex flex-col items-center justify-center bg-white/70 dark:bg-slate-900/70 relative overflow-hidden">
+                  <div className="w-24 h-24 mx-auto rounded-2xl border-2 border-dashed border-purple-400 dark:border-purple-600 flex flex-col items-center justify-center bg-surface/70 dark:bg-slate-900/70 relative overflow-hidden">
                     {isScanningFace ? (
                       <div className="absolute inset-0 flex flex-col items-center justify-center bg-purple-900/20">
                         <div className="w-full h-1 bg-purple-500 animate-bounce" />
@@ -482,7 +482,7 @@ export default function MobilePortalPage() {
                       disabled={isScanningFace}
                       className={`px-4 py-1.5 rounded-xl text-xs font-bold transition shadow-sm ${
                         faceVerified
-                          ? 'bg-emerald-600 text-white'
+                          ? 'bg-emerald-700 text-white'
                           : 'bg-purple-700 text-white hover:bg-purple-800'
                       }`}
                     >
@@ -495,7 +495,7 @@ export default function MobilePortalPage() {
               {/* Voice 2FA Screen */}
               {authMethod2FA === 'VOICE' && (
                 <div className="text-center space-y-2 pt-1">
-                  <div className="w-24 h-24 mx-auto rounded-2xl border-2 border-dashed border-indigo-400 dark:border-indigo-600 flex flex-col items-center justify-center bg-white/70 dark:bg-slate-900/70 relative overflow-hidden">
+                  <div className="w-24 h-24 mx-auto rounded-2xl border-2 border-dashed border-indigo-400 dark:border-indigo-600 flex flex-col items-center justify-center bg-surface/70 dark:bg-slate-900/70 relative overflow-hidden">
                     {isListeningVoice ? (
                       <div className="flex items-center gap-1">
                         <span className="w-1 h-6 bg-indigo-500 animate-pulse" />
@@ -514,7 +514,7 @@ export default function MobilePortalPage() {
                     disabled={isListeningVoice}
                     className={`px-4 py-1.5 rounded-xl text-xs font-bold transition shadow-sm ${
                       voiceVerified
-                        ? 'bg-emerald-600 text-white'
+                        ? 'bg-emerald-700 text-white'
                         : 'bg-indigo-600 text-white hover:bg-indigo-700'
                     }`}
                   >
@@ -532,7 +532,7 @@ export default function MobilePortalPage() {
                   setQrScanningType('CHECK_IN');
                   setIsQrScannerOpen(true);
                 }}
-                className="p-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-bold text-sm shadow-lg shadow-emerald-600/20 active:scale-95 transition flex flex-col items-center gap-2"
+                className="p-4 bg-emerald-700 hover:bg-emerald-800 text-white rounded-2xl font-bold text-sm shadow-lg shadow-emerald-600/20 active:scale-95 transition flex flex-col items-center gap-2"
               >
                 <QrCode className="w-6 h-6" />
                 <span>ثبت ورود پرسنل</span>
@@ -545,7 +545,7 @@ export default function MobilePortalPage() {
                   setQrScanningType('CHECK_OUT');
                   setIsQrScannerOpen(true);
                 }}
-                className="p-4 bg-rose-600 hover:bg-rose-700 text-white rounded-2xl font-bold text-sm shadow-lg shadow-rose-600/20 active:scale-95 transition flex flex-col items-center gap-2"
+                className="p-4 bg-rose-700 hover:bg-rose-800 text-white rounded-2xl font-bold text-sm shadow-lg shadow-rose-600/20 active:scale-95 transition flex flex-col items-center gap-2"
               >
                 <LogOut className="w-6 h-6" />
                 <span>ثبت خروج پرسنل</span>
@@ -583,7 +583,7 @@ export default function MobilePortalPage() {
                     onClick={() => setManualTrafficType('CHECK_IN')}
                     className={`py-2 rounded-xl font-bold flex items-center justify-center gap-1.5 transition ${
                       manualTrafficType === 'CHECK_IN'
-                        ? 'bg-emerald-600 text-white shadow-sm'
+                        ? 'bg-emerald-700 text-white shadow-sm'
                         : 'bg-slate-50 dark:bg-slate-800 text-slate-600 border'
                     }`}
                   >
@@ -594,7 +594,7 @@ export default function MobilePortalPage() {
                     onClick={() => setManualTrafficType('CHECK_OUT')}
                     className={`py-2 rounded-xl font-bold flex items-center justify-center gap-1.5 transition ${
                       manualTrafficType === 'CHECK_OUT'
-                        ? 'bg-rose-600 text-white shadow-sm'
+                        ? 'bg-rose-700 text-white shadow-sm'
                         : 'bg-slate-50 dark:bg-slate-800 text-slate-600 border'
                     }`}
                   >
@@ -628,7 +628,7 @@ export default function MobilePortalPage() {
                     <select
                       value={manualTime.split(':')[0] || '08'}
                       onChange={(e) => setManualTime(`${e.target.value.padStart(2, '0')}:${manualTime.split(':')[1] || '00'}`)}
-                      className="bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg px-2 py-1 text-xs font-bold text-purple-700 dark:text-purple-300 text-center"
+                      className="bg-surface dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg px-2 py-1 text-xs font-bold text-purple-700 dark:text-purple-300 text-center"
                       title="ساعت (۰۰ تا ۲۳)"
                     >
                       {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map(h => (
@@ -644,7 +644,7 @@ export default function MobilePortalPage() {
                     <select
                       value={manualTime.split(':')[1] || '00'}
                       onChange={(e) => setManualTime(`${manualTime.split(':')[0] || '08'}:${e.target.value.padStart(2, '0')}`)}
-                      className="bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg px-2 py-1 text-xs font-bold text-purple-700 dark:text-purple-300 text-center"
+                      className="bg-surface dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg px-2 py-1 text-xs font-bold text-purple-700 dark:text-purple-300 text-center"
                       title="دقیقه (۰۰ تا ۵۹)"
                     >
                       {Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0')).map(m => (
@@ -734,7 +734,7 @@ export default function MobilePortalPage() {
                   className={`p-3.5 rounded-2xl border transition cursor-pointer space-y-1.5 ${
                     !msg.read
                       ? 'bg-purple-50/70 dark:bg-purple-950/40 border-purple-200 dark:border-purple-800 shadow-xs'
-                      : 'bg-white dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 opacity-80'
+                      : 'bg-surface dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 opacity-80'
                   }`}
                 >
                   <div className="flex items-center justify-between">
@@ -771,7 +771,7 @@ export default function MobilePortalPage() {
         {/* Bottom Status Bar */}
         <div className="p-3 bg-slate-50 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-400 text-center flex items-center justify-between">
           <span>حضورک نسخه وب اپلیکیشن (PWA)</span>
-          <span className="text-emerald-600 font-semibold flex items-center gap-1">
+          <span className="text-emerald-700 dark:text-emerald-300 font-semibold flex items-center gap-1">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             سوابق ثبت‌شده سامانه
           </span>
@@ -788,7 +788,7 @@ export default function MobilePortalPage() {
             </span>
             <button
               onClick={() => setIsQrScannerOpen(false)}
-              className="px-3 py-1 bg-white/20 rounded-xl text-xs"
+              className="px-3 py-1 bg-surface/20 rounded-xl text-xs"
             >
               انصراف
             </button>

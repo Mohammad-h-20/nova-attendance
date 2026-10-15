@@ -1,7 +1,9 @@
+import { requireActiveLicense } from '@/lib/license-access';
 import { NextResponse } from 'next/server';
 import { dataStore } from '@/lib/store';
 
 export async function GET(req: Request) {
+  const denied = await requireActiveLicense(); if (denied) return denied;
   try {
     const { searchParams } = new URL(req.url);
     const date = searchParams.get('date');
@@ -21,6 +23,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const denied = await requireActiveLicense(); if (denied) return denied;
   try {
     const body = await req.json();
     const personnel = dataStore.getPersonnel();

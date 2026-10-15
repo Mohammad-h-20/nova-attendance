@@ -80,7 +80,7 @@ function PricingContent() {
         </div>
 
         {/* Tab Navigation (7 Submenu Items Matching Image 4) */}
-        <div className="flex items-center justify-start sm:justify-center overflow-x-auto gap-1.5 p-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm scrollbar-none">
+        <div className="flex items-center justify-start sm:justify-center overflow-x-auto gap-1.5 p-1.5 bg-surface dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm scrollbar-none">
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = currentTab === tab.id;
@@ -109,20 +109,20 @@ function PricingContent() {
               <div className="bg-slate-100 dark:bg-slate-900 p-1 rounded-2xl flex items-center border border-slate-200 dark:border-slate-800 text-xs font-bold">
                 <button
                   onClick={() => setBillingCycle('monthly')}
-                  className={`px-4 py-2 rounded-xl transition ${billingCycle === 'monthly' ? 'bg-white dark:bg-slate-800 text-purple-700 dark:text-purple-300 shadow-sm' : 'text-slate-500'}`}
+                  className={`px-4 py-2 rounded-xl transition ${billingCycle === 'monthly' ? 'bg-surface dark:bg-slate-800 text-purple-700 dark:text-purple-300 shadow-sm' : 'text-slate-500'}`}
                 >
                   ماهانه
                 </button>
                 <button
                   onClick={() => setBillingCycle('quarterly')}
-                  className={`px-4 py-2 rounded-xl transition flex items-center gap-1 ${billingCycle === 'quarterly' ? 'bg-white dark:bg-slate-800 text-purple-700 dark:text-purple-300 shadow-sm' : 'text-slate-500'}`}
+                  className={`px-4 py-2 rounded-xl transition flex items-center gap-1 ${billingCycle === 'quarterly' ? 'bg-surface dark:bg-slate-800 text-purple-700 dark:text-purple-300 shadow-sm' : 'text-slate-500'}`}
                 >
                   <span>۳ ماهه</span>
                   <span className="text-[10px] bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 px-1.5 py-0.5 rounded-full">۱۰٪ تخفیف</span>
                 </button>
                 <button
                   onClick={() => setBillingCycle('yearly')}
-                  className={`px-4 py-2 rounded-xl transition flex items-center gap-1 ${billingCycle === 'yearly' ? 'bg-white dark:bg-slate-800 text-purple-700 dark:text-purple-300 shadow-sm' : 'text-slate-500'}`}
+                  className={`px-4 py-2 rounded-xl transition flex items-center gap-1 ${billingCycle === 'yearly' ? 'bg-surface dark:bg-slate-800 text-purple-700 dark:text-purple-300 shadow-sm' : 'text-slate-500'}`}
                 >
                   <span>۱ ساله</span>
                   <span className="text-[10px] bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 rounded-full">۲۵٪ تخفیف</span>
@@ -132,7 +132,7 @@ function PricingContent() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {/* Bronze */}
-              <div className="p-7 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-6 flex flex-col justify-between shadow-sm">
+              <div className="p-7 bg-surface dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-6 flex flex-col justify-between shadow-sm">
                 <div>
                   <span className="text-xs font-bold text-slate-400">مناسب تیم‌های کوچک</span>
                   <h3 className="font-bold text-lg text-slate-900 dark:text-white mt-1">پکیج برنزی (تا ۱۵ پرسنل)</h3>
@@ -188,7 +188,7 @@ function PricingContent() {
               </div>
 
               {/* Enterprise */}
-              <div className="p-7 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-6 flex flex-col justify-between shadow-sm">
+              <div className="p-7 bg-surface dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-6 flex flex-col justify-between shadow-sm">
                 <div>
                   <span className="text-xs font-bold text-slate-400">سازمان‌ها و کارخانجات</span>
                   <h3 className="font-bold text-lg text-slate-900 dark:text-white mt-1">پکیج نامحدود سازمانی</h3>
@@ -216,7 +216,7 @@ function PricingContent() {
 
         {/* TAB 2: سوابق خرید (History) */}
         {currentTab === 'history' && (
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm animate-in fade-in space-y-4 p-6">
+          <div className="bg-surface dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm animate-in fade-in space-y-4 p-6">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
               <h2 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
                 <FileText className="w-4 h-4 text-purple-600" />
@@ -283,7 +283,7 @@ function PricingContent() {
 
         {/* TAB 3: پرسنل اضافه (Extra Personnel) */}
         {currentTab === 'extra-personnel' && (
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 md:p-10 shadow-sm animate-in fade-in space-y-8">
+          <div className="bg-surface dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 md:p-10 shadow-sm animate-in fade-in space-y-8">
             <div className="max-w-xl mx-auto text-center space-y-2">
               <h2 className="text-xl font-bold text-slate-900 dark:text-white">افزایش ظرفیت پرسنل سامانه</h2>
               <p className="text-xs text-slate-500">
@@ -301,7 +301,7 @@ function PricingContent() {
                 <button
                   type="button"
                   onClick={() => setExtraCount(Math.max(5, extraCount - 5))}
-                  className="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 border shadow-sm font-bold flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-700"
+                  className="w-10 h-10 rounded-xl bg-surface dark:bg-slate-800 border shadow-sm font-bold flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-700"
                 >
                   <Minus className="w-4 h-4" />
                 </button>
@@ -311,7 +311,7 @@ function PricingContent() {
                 <button
                   type="button"
                   onClick={() => setExtraCount(extraCount + 5)}
-                  className="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 border shadow-sm font-bold flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-700"
+                  className="w-10 h-10 rounded-xl bg-surface dark:bg-slate-800 border shadow-sm font-bold flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-700"
                 >
                   <Plus className="w-4 h-4" />
                 </button>
@@ -336,7 +336,7 @@ function PricingContent() {
 
         {/* TAB 4: فضای ذخیره‌سازی (Storage) */}
         {currentTab === 'storage' && (
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 md:p-10 shadow-sm animate-in fade-in space-y-8">
+          <div className="bg-surface dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 md:p-10 shadow-sm animate-in fade-in space-y-8">
             <div className="max-w-xl mx-auto text-center space-y-2">
               <h2 className="text-xl font-bold text-slate-900 dark:text-white">فضای ذخیره‌سازی ابری پیوست‌ها</h2>
               <p className="text-xs text-slate-500">
@@ -391,7 +391,7 @@ function PricingContent() {
 
         {/* TAB 5: ماژول رهگیری (Tracking) */}
         {currentTab === 'tracking' && (
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 md:p-10 shadow-sm animate-in fade-in space-y-6">
+          <div className="bg-surface dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 md:p-10 shadow-sm animate-in fade-in space-y-6">
             <div className="max-w-xl mx-auto text-center space-y-2">
               <h2 className="text-xl font-bold text-slate-900 dark:text-white">ماژول رهگیری موقعیت مکانی (GPS Live)</h2>
               <p className="text-xs text-slate-500">
@@ -425,7 +425,7 @@ function PricingContent() {
 
         {/* TAB 6: ماژول API (API) */}
         {currentTab === 'api' && (
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 md:p-10 shadow-sm animate-in fade-in space-y-6">
+          <div className="bg-surface dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 md:p-10 shadow-sm animate-in fade-in space-y-6">
             <div className="max-w-xl mx-auto text-center space-y-2">
               <h2 className="text-xl font-bold text-slate-900 dark:text-white">ماژول وب‌سرویس و API یکپارچه‌سازی</h2>
               <p className="text-xs text-slate-500">
@@ -459,7 +459,7 @@ function PricingContent() {
 
         {/* TAB 7: پنل پیامک (SMS) */}
         {currentTab === 'sms' && (
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 md:p-10 shadow-sm animate-in fade-in space-y-8">
+          <div className="bg-surface dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 md:p-10 shadow-sm animate-in fade-in space-y-8">
             <div className="max-w-xl mx-auto text-center space-y-2">
               <h2 className="text-xl font-bold text-slate-900 dark:text-white">شارژ آنلاین پنل پیامک اطلاع‌رسانی</h2>
               <p className="text-xs text-slate-500">

@@ -1,8 +1,10 @@
+import { requireActiveLicense } from '@/lib/license-access';
 import { NextResponse } from 'next/server';
 import { dataStore } from '@/lib/store';
 import { normalizeDate, today } from '@/lib/request-rules';
 
 export async function GET(req: Request) {
+  const denied = await requireActiveLicense(); if (denied) return denied;
   try {
     const { searchParams } = new URL(req.url);
     const date = normalizeDate(searchParams.get('date') || today());
@@ -10,7 +12,7 @@ export async function GET(req: Request) {
     const personnel = dataStore.getPersonnel().filter(p => p.status === 'ACTIVE');
     const logs = dataStore.getAttendanceLogs().filter(l => normalizeDate(l.date) === date && l.type === 'CHECK_IN' && personnel.some(p => p.id === l.personnelId));
     const allRequests = dataStore.getRequests();
-    const activeRequests = allRequests.filter(r => normalizeDate(r.startDate) <= date && normalizeDate(r.endDate) >= date && personnel.some(p => p.id === r.personnelId));
+    const activeRequests = allRequests.filter(r => normalizeDate(r.startDate) <= date && normalizeDate(r.endDate || r.startDate) >= date && personnel.some(p => p.id === r.personnelId));
 
     const leaveRequests = activeRequests.filter(r => r.status === 'تایید شده' && r.type.includes('مرخصی'));
     const missionRequests = activeRequests.filter(r => r.status === 'تایید شده' && r.type.includes('ماموریت'));

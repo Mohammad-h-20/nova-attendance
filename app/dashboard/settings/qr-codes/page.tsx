@@ -80,7 +80,7 @@ export default function QrCodesPage() {
       </div>
 
       {/* Control Card */}
-      <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+      <div className="bg-surface dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
@@ -109,7 +109,7 @@ export default function QrCodesPage() {
                 className={`py-2 px-3 rounded-xl text-xs font-bold border transition ${
                   qrType === 'CHECK_IN'
                     ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 text-emerald-700 dark:text-emerald-300'
-                    : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600'
+                    : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                 }`}
               >
                 ثبت ورود (Entrance)
@@ -120,7 +120,7 @@ export default function QrCodesPage() {
                 className={`py-2 px-3 rounded-xl text-xs font-bold border transition ${
                   qrType === 'CHECK_OUT'
                     ? 'bg-rose-50 dark:bg-rose-950/50 border-rose-500 text-rose-700 dark:text-rose-300'
-                    : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600'
+                    : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                 }`}
               >
                 ثبت خروج (Exit)
@@ -131,7 +131,7 @@ export default function QrCodesPage() {
       </div>
 
       {/* Printable QR Display Poster */}
-      <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-8 shadow-lg max-w-lg mx-auto text-center space-y-6 print:border-none print:shadow-none">
+      <div className="bg-surface dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4 sm:p-8 shadow-lg max-w-lg mx-auto text-center space-y-6 print:border-none print:shadow-none">
         <div className="space-y-1">
           <div className="inline-block px-3 py-1 bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 rounded-full text-xs font-black">
             سامانه حضور و غیاب هوشمند حضورک
@@ -146,8 +146,8 @@ export default function QrCodesPage() {
         </div>
 
         {/* QR Simulation Box */}
-        <div className="p-6 bg-slate-50 dark:bg-slate-800/80 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 inline-block">
-          <div className="w-64 h-64 mx-auto bg-white p-4 rounded-xl shadow-inner flex flex-col items-center justify-center relative">
+        <div className="w-full p-3 sm:p-6 bg-slate-50 dark:bg-slate-800/80 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 inline-block">
+          <div className="w-full max-w-64 aspect-square mx-auto bg-white p-4 rounded-xl shadow-inner flex flex-col items-center justify-center relative">
             <QRCode 
               value={token} 
               size={256}
@@ -160,7 +160,7 @@ export default function QrCodesPage() {
               </div>
             </div>
           </div>
-          <div className="font-mono text-[11px] text-slate-500 mt-3 dir-ltr">
+          <div className="font-mono text-[11px] text-slate-500 mt-3 break-all dir-ltr">
             {token}
           </div>
         </div>

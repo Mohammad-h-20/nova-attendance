@@ -17,6 +17,11 @@ require.extensions['.ts'] = (module, filename) => module._compile(ts.transpileMo
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true }
 }).outputText, filename);
 
+process.env.LICENSE_MASTER_SECRET = 'isolated-regression-signing-secret-123456789';
+process.env.LICENSE_PATH = path.join(temporary, 'license.json');
+process.env.LICENSE_REGISTRY_PATH = path.join(temporary, 'licenses.json');
+const { generateLicenseKey } = require('../lib/license-keys.ts');
+fs.writeFileSync(process.env.LICENSE_PATH, JSON.stringify({ isActive: true, key: generateLicenseKey({ companyName: 'Regression', licenseType: 'ENTERPRISE', maxPersonnel: 100, validUntil: '2099-12-31', issuedAt: new Date().toISOString() }) }));
 const { dataStore } = require('../lib/store.ts');
 const requests = require('../app/api/requests/route.ts');
 const fields = require('../app/api/custom-fields/route.ts');
@@ -130,6 +135,10 @@ const request = (body, method = 'POST') => new Request('http://localhost/api', {
     const response = await stats.GET(new Request('http://localhost/api/stats?date=1405-08-01'));
     const result = (await response.json()).data;
     assert.equal(result.onMissionToday, 0); assert.equal(result.onLeaveToday, 0);
+    const legacyLeave = dataStore.addRequest({ personnelId: person.id, personnelName: person.firstName, personnelCode: person.personnelCode, type: 'مرخصی ساعتی', status: 'در دست بررسی', startDate: '1405-08-01', startTime: '09:00', endTime: '10:00' });
+    dataStore.updateRequestStatus(legacyLeave.id, 'تایید شده');
+    const legacyStats = await stats.GET(new Request('http://localhost/api/stats?date=1405-08-01'));
+    assert.equal(legacyStats.status, 200); assert.equal((await legacyStats.json()).data.onLeaveToday, 1);
   });
   await test('request filtering matches category and date', async () => {
     const response = await requests.GET(new Request('http://localhost/api/requests?type=' + encodeURIComponent('اضافه') + '&fromDate=1405-07-01&toDate=1405-07-02'));

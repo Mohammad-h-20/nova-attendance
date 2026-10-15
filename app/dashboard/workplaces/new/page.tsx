@@ -158,7 +158,7 @@ export default function NewWorkplacePage() {
     <div className="space-y-6">
       
       {/* Top Header & Breadcrumb (کپی دقیق تصویر ۲) */}
-      <div className="flex items-center justify-between bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+      <div className="flex items-center justify-between bg-surface dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
         <div className="flex items-center gap-2">
           <Link href="/dashboard/workplaces" className="text-xs text-slate-400 hover:text-purple-600">
             محل کار
@@ -185,7 +185,7 @@ export default function NewWorkplacePage() {
       )}
 
       {/* Main Form */}
-      <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 md:p-8 space-y-8">
+      <form onSubmit={handleSubmit} className="bg-surface dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 md:p-8 space-y-8">
         
         {/* Row 1: Name, City, Address */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -199,7 +199,7 @@ export default function NewWorkplacePage() {
               onChange={(e) => setName(e.target.value)}
               placeholder="نام محل کار را وارد کنید"
               required
-              className="w-full px-4 py-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600 transition-all"
+              className="w-full px-4 py-3 rounded-xl bg-surface dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600 transition-all"
             />
           </div>
 
@@ -213,7 +213,7 @@ export default function NewWorkplacePage() {
               onChange={(e) => setCity(e.target.value)}
               placeholder="شهر را وارد کنید"
               required
-              className="w-full px-4 py-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600 transition-all"
+              className="w-full px-4 py-3 rounded-xl bg-surface dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600 transition-all"
             />
           </div>
 
@@ -227,7 +227,7 @@ export default function NewWorkplacePage() {
               onChange={(e) => setAddress(e.target.value)}
               placeholder="آدرس را وارد کنید"
               required
-              className="w-full px-4 py-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600 transition-all"
+              className="w-full px-4 py-3 rounded-xl bg-surface dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600 transition-all"
             />
           </div>
         </div>

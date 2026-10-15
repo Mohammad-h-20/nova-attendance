@@ -227,7 +227,7 @@ export default function WorkSummaryReportPage() {
     <div className="space-y-6">
       
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-surface dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
         <div>
           <div className="text-xs text-slate-400 mb-1">گزارشات / گزارش کارکرد پرسنل</div>
           <h1 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
@@ -257,7 +257,7 @@ export default function WorkSummaryReportPage() {
       </div>
 
       {/* Filter Bar (از تاریخ، تا تاریخ، گروه، پرسنل و باتن مشاهده گزارش کارکرد) */}
-      <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4 shadow-sm">
+      <div className="bg-surface dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4 shadow-sm">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
           
           <div>
@@ -334,7 +334,7 @@ export default function WorkSummaryReportPage() {
       </div>
 
       {/* Table (ستون‌ها به طور داینامیک بر اساس انتخابگر چرخ‌دنده نمایش داده می‌شوند) */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+      <div className="bg-surface dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-right whitespace-nowrap">
             <thead>
@@ -398,7 +398,7 @@ export default function WorkSummaryReportPage() {
       {/* Modal انتخاب ستون های گزارش (دقیقاً مطابق تصویر ۲ ارسالی کاربر) */}
       {columnModalOpen && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-800 rounded-3xl p-6 max-w-lg w-full shadow-2xl border border-slate-200 dark:border-slate-700 animate-in zoom-in-95 text-right" dir="rtl">
+          <div className="bg-surface dark:bg-slate-800 rounded-3xl p-6 max-w-lg w-full shadow-2xl border border-slate-200 dark:border-slate-700 animate-in zoom-in-95 text-right" dir="rtl">
             
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700 mb-4">
@@ -424,7 +424,7 @@ export default function WorkSummaryReportPage() {
                   {/* Purple Switch Toggle */}
                   <div className="relative inline-flex items-center cursor-pointer">
                     <div className={`w-11 h-6 rounded-full transition-colors ${col.enabled ? 'bg-[#7e22ce]' : 'bg-slate-300 dark:bg-slate-600'}`}>
-                      <div className={`w-5 h-5 rounded-full bg-white shadow-md transform transition-transform duration-200 mt-0.5 mr-0.5 ${col.enabled ? '-translate-x-5' : 'translate-x-0'}`} />
+                      <div className={`w-5 h-5 rounded-full bg-surface shadow-md transform transition-transform duration-200 mt-0.5 mr-0.5 ${col.enabled ? '-translate-x-5' : 'translate-x-0'}`} />
                     </div>
                   </div>
 
