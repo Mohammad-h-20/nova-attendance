@@ -435,8 +435,8 @@ function RequestsContent() {
                 <th className="py-3.5 px-4 font-bold">زمان پایان</th>
                 <th className="py-3.5 px-4 font-bold">تاریخ ثبت</th>
                 <th className="py-3.5 px-4 font-bold">توضیحات / محل کار</th>
-                <th className="py-3.5 px-4 font-bold text-center">وضعیت</th>
-                <th className="py-3.5 px-4 font-bold text-center w-36">عملیات</th>
+                <th className="py-3.5 px-3 font-bold text-center whitespace-nowrap">وضعیت</th>
+                <th className="py-3.5 px-3 font-bold text-center whitespace-nowrap">عملیات</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
@@ -499,9 +499,9 @@ function RequestsContent() {
                     {req.coordinationComment && <p>نتیجه هماهنگی: {req.coordinationComment}</p>}
                     {req.reviewComment && <p>نظر بررسی‌کننده: {req.reviewComment}</p>}
                   </td>
-                  <td className="py-3.5 px-4 text-center">
+                  <td className="py-3.5 px-3 text-center whitespace-nowrap">
                     <span
-                      className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${
+                      className={`inline-flex items-center whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] leading-5 font-bold ${
                         req.status === 'تایید شده'
                           ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
                           : req.status === 'رد شده'
@@ -512,26 +512,26 @@ function RequestsContent() {
                       {req.status}
                     </span>
                   </td>
-                  <td className="py-3.5 px-4 text-center">
+                  <td className="py-3.5 px-3 text-center whitespace-nowrap">
                     {req.status === 'در دست بررسی' ? (
-                      <div className="flex items-center justify-center gap-1.5">
+                      <div className="flex flex-nowrap items-center justify-center gap-1.5 w-max mx-auto">
                         <button
                           onClick={() => handleUpdateStatus(req.id, 'تایید شده')}
-                          className="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[10px] flex items-center gap-1 shadow-sm transition active:scale-95"
+                          className="h-8 min-h-8 shrink-0 px-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[11px] inline-flex items-center justify-center gap-1 transition active:scale-95"
                         >
                           <Check className="w-3 h-3" />
                           <span>تایید</span>
                         </button>
                         <button
                           onClick={() => handleUpdateStatus(req.id, 'رد شده')}
-                          className="px-2.5 py-1 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-bold text-[10px] flex items-center gap-1 shadow-sm transition active:scale-95"
+                          className="h-8 min-h-8 shrink-0 px-2.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-bold text-[11px] inline-flex items-center justify-center gap-1 transition active:scale-95"
                         >
                           <X className="w-3 h-3" />
                           <span>رد</span>
                         </button>
                       </div>
                     ) : (
-                      <div className="space-y-2"><span className="text-[11px] text-slate-500 font-medium">بررسی شده</span>{req.type.includes('ماموریت') && req.status === 'تایید شده' && req.coordinationStatus !== 'READY' && <button className="btn-primary text-xs" onClick={() => { setReview({ item: req, coordination: true }); setReviewComment(''); setError(''); }}>ثبت آماده‌سازی</button>}</div>
+                      <div className="inline-flex items-center justify-center gap-2 whitespace-nowrap"><span className="text-[11px] text-slate-500 font-medium">بررسی شده</span>{req.type.includes('ماموریت') && req.status === 'تایید شده' && req.coordinationStatus !== 'READY' && <button className="h-8 min-h-8 px-2.5 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-[11px] font-bold whitespace-nowrap" onClick={() => { setReview({ item: req, coordination: true }); setReviewComment(''); setError(''); }}>ثبت آماده‌سازی</button>}</div>
                     )}
                   </td>
                 </tr>
