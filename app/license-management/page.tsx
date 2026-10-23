@@ -10,6 +10,7 @@ import gregorian from 'react-date-object/calendars/gregorian';
 import persian_fa from 'react-date-object/locales/persian_fa';
 import gregorian_en from 'react-date-object/locales/gregorian_en';
 import { ManagedLicense, LicenseInfo } from '@/lib/types';
+import { readApiResponse } from '@/lib/api-response';
 
 type Item = ManagedLicense & LicenseInfo;
 type Mode = 'create' | 'edit' | 'days' | 'toggle';
@@ -51,11 +52,11 @@ export default function LicenseManagementPage() {
     setLoading(true);
     try {
       const response = await fetch('/api/license-admin', { cache: 'no-store' });
-      const result = await response.json();
+      const result = await readApiResponse(response);
       if (response.status === 401) { setAuthenticated(false); setItems([]); return; }
       if (!result.success) throw new Error(result.error);
       setAuthenticated(true); setItems(result.data); setSelectedId(id => id || result.data[0]?.id || '');
-      const active = await fetch('/api/license?refresh=1', { cache: 'no-store' }).then(r => r.json());
+      const active = await fetch('/api/license?refresh=1', { cache: 'no-store' }).then(readApiResponse);
       setCurrentId(active.data?.id || '');
     } catch (e: any) { setError(e.message || 'دریافت اطلاعات ناموفق بود.'); }
     finally { setLoading(false); }
@@ -85,7 +86,7 @@ export default function LicenseManagementPage() {
   async function login(e: React.FormEvent) {
     e.preventDefault(); setBusy(true); setError('');
     try {
-      const result = await fetch('/api/license-admin/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password }) }).then(r => r.json());
+      const result = await fetch('/api/license-admin/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password }) }).then(readApiResponse);
       if (!result.success) throw new Error(result.error);
       setPassword(''); await load();
     } catch (e: any) { setError(e.message || 'ورود ناموفق بود.'); }
@@ -104,7 +105,7 @@ export default function LicenseManagementPage() {
     try {
       const body = mode === 'create' ? form : { id: target!.id, expectedUpdatedAt: target!.updatedAt, ...(mode === 'edit' ? { ...form, action: 'EDIT' } : mode === 'days' ? { action: 'ADJUST_DAYS', days: days * direction } : { action: 'TOGGLE', enabled: !target!.enabled }) };
       const response = await fetch('/api/license-admin', { method: mode === 'create' ? 'POST' : 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      const result = await response.json();
+      const result = await readApiResponse(response);
       if (response.status === 401) { setAuthenticated(false); setMode(null); throw new Error('نشست مدیریت تمام شده است؛ دوباره وارد شوید.'); }
       if (!result.success) throw new Error(result.error);
       setSelectedId(result.data.id); setMode(null); setNotice(mode === 'create' ? 'لایسنس صادر شد. کلید آن را کپی و در نصب مشتری فعال کنید.' : 'تغییرات ذخیره شد و در اعتبارسنجی بعدی نصب‌های متصل اعمال می‌شود.');

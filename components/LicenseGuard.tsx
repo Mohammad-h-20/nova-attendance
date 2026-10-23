@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { LicenseInfo } from '@/lib/types';
+import { readApiResponse } from '@/lib/api-response';
 import { Lock, ShieldAlert, Key, CheckCircle2, AlertTriangle, RefreshCw } from 'lucide-react';
 
 export default function LicenseGuard({ children }: { children: React.ReactNode }) {
@@ -47,14 +48,14 @@ export default function LicenseGuard({ children }: { children: React.ReactNode }
     if (!background) setLoading(true);
     try {
       const res = await fetch('/api/license?refresh=1', { cache: 'no-store' });
-      const data = await res.json();
+      const data = await readApiResponse(res);
       if (data.success && data.data) {
         setLicense(data.data);
       } else {
         setLicense({ isActive: false });
       }
-    } catch {
-      setLicense({ isActive: false });
+    } catch (error:any) {
+      setLicense({ isActive: false, status:'UNAVAILABLE', message:error.message || 'ارتباط با سرور اعتبارسنجی برقرار نشد.' });
     } finally {
       setLoading(false);
     }
@@ -81,15 +82,15 @@ export default function LicenseGuard({ children }: { children: React.ReactNode }
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ licenseKey: activationKey.trim() })
       });
-      const d = await res.json();
+      const d = await readApiResponse(res);
       if (d.success) {
         setSuccessMsg('لایسنس با موفقیت فعال شد!');
         setLicense(d.data);
       } else {
         setErrorMsg(d.error || 'کلید لایسنس نامعتبر است');
       }
-    } catch {
-      setErrorMsg('خطا در برقراری ارتباط با سرور اعتبارسنجی');
+    } catch (error:any) {
+      setErrorMsg(error.message || 'خطا در برقراری ارتباط با سرور اعتبارسنجی');
     } finally {
       setActivating(false);
     }
