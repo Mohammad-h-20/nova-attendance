@@ -26,6 +26,6 @@ export async function GET(req:Request){
   }
  }
  const leaves=requests.filter(r=>ids.has(r.personnelId)&&r.type.includes('مرخصی')&&normalizeDate(r.startDate)<=to&&normalizeDate(r.endDate||r.startDate)>=from);
- return NextResponse.json({success:true,data:{from,to,summaries,leaves,rawLogs:logs.filter(l=>ids.has(l.personnelId)&&normalizeDate(l.date)>=from&&normalizeDate(l.date)<=to).sort((a,b)=>(normalizeDate(a.date)+' '+a.time).localeCompare(normalizeDate(b.date)+' '+b.time)),canEdit:actor.systemAdmin}},{headers:{'Cache-Control':'no-store'}});
+ return NextResponse.json({success:true,data:{from,to,summaries,trafficRows:summaries.flatMap(s=>s.rows.filter(r=>r.hasTraffic)).sort((a,b)=>a.date.localeCompare(b.date)||a.personnelName.localeCompare(b.personnelName)),leaves,rawLogs:logs.filter(l=>ids.has(l.personnelId)&&normalizeDate(l.date)>=from&&normalizeDate(l.date)<=to).sort((a,b)=>(normalizeDate(a.date)+' '+a.time).localeCompare(normalizeDate(b.date)+' '+b.time)),canEdit:actor.systemAdmin}},{headers:{'Cache-Control':'no-store'}});
  }catch{return NextResponse.json({success:false,error:'ساخت گزارش از پایگاه داده ناموفق بود.'},{status:503});}
 }

@@ -47,6 +47,9 @@ def encode_face(encoded):
 @app.get('/health')
 def health(): return {'ready': True}
 
+@app.get('/ready', dependencies=[Depends(authenticate)])
+def readiness(): return {'ready': True}
+
 @app.post('/face', dependencies=[Depends(authenticate)])
 def face(body: FaceInput):
     feature, image = encode_face(body.image)

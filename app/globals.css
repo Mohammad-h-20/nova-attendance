@@ -182,3 +182,47 @@ input, select, textarea { min-width: 0; }
 [data-theme="dark"] { --slate-400: 161 161 170; --slate-500: 161 161 170; }
 
 :root { --accent-50:250 245 255; --accent-100:243 232 255; --accent-200:233 213 255; --accent-300:216 180 254; --accent-400:192 132 252; --accent-500:168 85 247; --accent-600:147 51 234; --accent-700:126 34 206; --accent-800:107 33 168; --accent-900:88 28 135; --accent-950:59 7 100; }
+
+/* Attendance reports share readable tables and keep raw-record actions within reach. */
+@layer components {
+ .report-card { @apply rounded-2xl border border-slate-200 dark:border-slate-700 bg-surface shadow-sm overflow-hidden; }
+ .report-card-heading { @apply flex flex-wrap gap-4 justify-between items-center p-5 sm:p-6; }
+ .report-heading-icon { @apply flex shrink-0 items-center justify-center w-11 h-11 rounded-2xl bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300; }
+ .report-action { @apply inline-flex items-center justify-center gap-1.5 min-h-9 rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-bold whitespace-nowrap hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors disabled:opacity-50; }
+ .report-table-scroll { @apply overflow-auto max-w-full; }
+ .report-table-scroll:focus-visible { @apply outline outline-2 outline-purple-600 outline-offset-[-2px]; }
+ .report-table { @apply w-full text-xs whitespace-nowrap border-separate border-spacing-0; }
+ .report-table thead th { @apply text-slate-500 font-bold border-y border-slate-200 dark:border-slate-700; background:rgb(var(--surface)); }
+ .report-table th,.report-table td { @apply px-5 py-4 text-right align-middle; border-bottom:1px solid rgb(var(--foreground)/.07); }
+ .report-table th.text-center,.report-table td.text-center { text-align:center; }
+ .report-table tbody tr:nth-child(even) { background:rgb(var(--foreground)/.018); }
+ .report-table tbody tr:hover { background:rgb(var(--foreground)/.04); }
+ .report-table tfoot { @apply font-bold text-purple-700 dark:text-purple-300; background:rgb(var(--accent-500)/.07); }
+ .report-table .report-person-cell { min-width:150px; }
+ .report-actions-cell { @apply text-center; }
+ .report-number { font-variant-numeric:tabular-nums; font-feature-settings:'tnum'; }
+ .report-time { @apply inline-block rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-1.5 font-bold text-sm; font-variant-numeric:tabular-nums; }
+ .report-traffic-badge { @apply inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold; }
+ .report-table-hint { @apply border-t border-slate-200 dark:border-slate-700 px-5 py-3 text-[11px] leading-6 text-slate-500; }
+}
+@media(min-width:768px) {
+ .report-table .report-person-cell { position:sticky; right:0; z-index:1; background:rgb(var(--surface)); border-left:1px solid rgb(var(--foreground)/.08); }
+ .report-table .report-actions-cell { position:sticky; left:0; z-index:1; background:rgb(var(--surface)); border-right:1px solid rgb(var(--foreground)/.08); }
+}
+@media(max-width:639px) {
+ .traffic-table,.traffic-table tbody { display:block; width:100%; white-space:normal; }
+ .traffic-table thead { display:none; }
+ .traffic-table tbody tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; padding:18px; border-top:1px solid rgb(var(--foreground)/.1); }
+ .traffic-table th,.traffic-table td { display:block; min-width:0; padding:0; border:0; }
+ .traffic-table .report-person-cell,.traffic-table .report-actions-cell { grid-column:1/-1; }
+ .traffic-table .report-actions-cell { padding-top:8px; border-top:1px solid rgb(var(--foreground)/.08); }
+ .traffic-table td[data-label]::before { content:attr(data-label); display:block; margin-bottom:6px; font-size:11px; color:rgb(var(--slate-500)); }
+ .traffic-table .report-action { min-height:44px; }
+ .traffic-table+.report-table-hint { display:none; }
+}
+
+@media(min-width:640px) {
+ .traffic-scroll { max-height:65vh; }
+ .traffic-table thead th { position:sticky; top:0; z-index:2; }
+ .traffic-table thead .report-person-cell,.traffic-table thead .report-actions-cell { z-index:3; }
+}
