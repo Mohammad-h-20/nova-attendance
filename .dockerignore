@@ -1,0 +1,14 @@
+node_modules
+.next*
+.git
+.env*
+.local-backups
+.local-models
+data-storage.json
+license.json
+licenses.json
+license-installation.json
+services/verification/models
+*.log
+
+services/verification/model-cache

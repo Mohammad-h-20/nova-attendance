@@ -1,4 +1,5 @@
 'use client';
+import BrandMark from '@/components/BrandMark';
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -154,6 +155,15 @@ interface SidebarProps {
 
 export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname();
+  const [account,setAccount]=useState<any>(null);
+  useEffect(()=>{fetch('/api/auth/session').then(r=>r.json()).then(d=>{if(d.success)setAccount(d.data)})},[]);
+  const canHref=(href:string)=>{
+    if(!account)return false;if(account.systemAdmin)return true;
+    if(href.startsWith('/portal')||href.startsWith('/pricing'))return true;
+    const module=href.includes('/roles')?'access':href.includes('/settings')?'settings':href.includes('/personnel')?'personnel':href.includes('/workplaces')?'workplaces':href.includes('/shifts')?'shifts':href.includes('/requests')?'requests':href.includes('/reports')?'reports':'dashboard';
+    return module==='requests'&&account.inboxReviewer||account.permissions.some((p:any)=>p.module===module&&p.view);
+  };
+  const visibleItems=menuItems.map(item=>({...item,submenus:item.submenus?.filter(sub=>canHref(sub.href))})).filter(item=>item.href?canHref(item.href):!!item.submenus?.length);
   const search = useSearchParams();
   const [expanded, setExpanded] = useState<string | null>(null);
   const matches = (href: string) => {
@@ -175,8 +185,8 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   return <>
     {isOpen && <button aria-label="بستن منوی کناری" onClick={onClose} className="fixed inset-0 bg-slate-950/50 z-40 lg:hidden" />}
     <aside aria-label="منوی اصلی" className={`app-sidebar fixed inset-y-0 right-0 z-40 w-64 max-w-[85vw] bg-surface dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 flex flex-col transition-transform lg:translate-x-0 ${isOpen ? 'translate-x-0 visible' : 'translate-x-full invisible lg:visible'}`}>
-      <div className="h-20 px-5 flex items-center justify-between border-b border-slate-100 dark:border-slate-800 shrink-0"><Link href="/dashboard" onClick={onClose} className="flex items-center gap-3"><div className="h-10 w-10 rounded-xl bg-purple-700 text-white font-black flex items-center justify-center">حـ</div><div><strong className="block text-lg">حضورک</strong><span className="text-[11px] text-slate-500">مدیریت حضور و منابع انسانی</span></div></Link><button id="sidebar-close" aria-label="بستن منو" onClick={onClose} className="lg:hidden p-2"><X size={18} /></button></div>
-      <nav className="flex-1 overflow-y-auto p-3 space-y-1">{menuItems.map(item => {
+      <div className="h-20 px-5 flex items-center justify-between border-b border-slate-100 dark:border-slate-800 shrink-0"><Link href="/dashboard" onClick={onClose} className="flex items-center gap-3"><div className="h-10 w-10 rounded-xl bg-purple-700 text-white font-black flex items-center justify-center"><BrandMark className="w-full h-full"/></div><div><strong className="block text-lg">حضورک</strong><span className="text-[11px] text-slate-500">مدیریت حضور و منابع انسانی</span></div></Link><button id="sidebar-close" aria-label="بستن منو" onClick={onClose} className="lg:hidden p-2"><X size={18} /></button></div>
+      <nav className="flex-1 overflow-y-auto p-3 space-y-1">{visibleItems.map(item => {
         const Icon = item.icon;
         const active = item.href ? matches(item.href) : item.submenus?.some(sub => matches(sub.href));
         const style = `w-full flex items-center gap-3 rounded-xl px-3 py-3 text-sm transition-colors ${active ? 'bg-purple-50 dark:bg-purple-950/50 text-purple-800 dark:text-purple-200 font-bold' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'}`;

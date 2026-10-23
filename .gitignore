@@ -26,3 +26,15 @@ Thumbs.db
 /licenses.json
 /license-installation.json
 /license-admin-session*
+/.local-backups/
+/.local-models/
+/services/verification/models/
+*.log
+
+/.next-dev/
+
+/data-storage.json
+/license.json
+!.env.example
+/services/verification/model-cache/*
+!/services/verification/model-cache/.gitkeep

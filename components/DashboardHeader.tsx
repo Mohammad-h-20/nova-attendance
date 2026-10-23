@@ -1,5 +1,6 @@
 'use client';
 
+import NotificationBell from '@/components/NotificationBell';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useTheme } from '@/components/ThemeProvider';
@@ -83,29 +84,7 @@ export default function DashboardHeader({ onToggleSidebar, title = 'داشبور
             </button>
           </div>
 
-          {/* Notification Bell with Badge */}
-          <div className="relative">
-            <button
-              aria-label="اعلان‌ها" aria-expanded={notifOpen}
-              onClick={() => { setNotifOpen(!notifOpen); setProfileOpen(false); }}
-              className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors relative"
-              title="اعلان‌ها"
-            >
-              <Bell className="w-4 h-4" />
-            </button>
-
-            {notifOpen && (
-              <div className="fixed top-16 left-4 right-4 sm:absolute sm:top-auto sm:right-auto sm:left-0 mt-2 sm:w-80 bg-surface dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 py-3 z-50 animate-in fade-in slide-in-from-top-2">
-                <div className="px-4 pb-2 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center">
-                  <span className="text-xs font-bold text-slate-800 dark:text-slate-100">اعلان‌های سامانه</span>
-                  <span className="text-[10px] text-slate-500 bg-slate-100 dark:bg-slate-700 px-2 py-0.5 rounded-full font-bold">۰ جدید</span>
-                </div>
-                <div className="p-6 text-center text-xs text-slate-400">
-                  در حال حاضر اعلانی برای نمایش وجود ندارد.
-                </div>
-              </div>
-            )}
-          </div>
+          <NotificationBell />
 
           {/* Purple Pill Button: ویدیو آموزش کار با پنل */}
           <Link
@@ -185,14 +164,13 @@ export default function DashboardHeader({ onToggleSidebar, title = 'داشبور
                   <Settings className="w-3.5 h-3.5 text-slate-400" />
                   <span>تنظیمات سیستم</span>
                 </Link>
-                <Link
-                  href="/"
-                  onClick={() => setProfileOpen(false)}
+                <button
+                  onClick={async()=>{await fetch('/api/auth/session',{method:'DELETE'});window.location.assign('/auth/login')}}
                   className="flex items-center gap-2.5 px-4 py-2 text-xs text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30"
                 >
                   <LogOut className="w-3.5 h-3.5 text-rose-500" />
                   <span>خروج از پنل</span>
-                </Link>
+                </button>
               </div>
             )}
           </div>

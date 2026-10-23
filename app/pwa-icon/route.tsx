@@ -1,0 +1,3 @@
+import { ImageResponse } from 'next/og';
+export const runtime='edge';
+export async function GET(req:Request){const size=new URL(req.url).searchParams.get('size')==='192'?192:512;return new ImageResponse(<div style={{width:'100%',height:'100%',display:'flex',background:'#7e22ce',alignItems:'center',justifyContent:'center'}}><svg width="76%" height="76%" viewBox="0 0 64 64"><circle cx="30" cy="28" r="18" fill="none" stroke="white" strokeWidth="4"/><path d="M30 16v13l-8 5m13 10 7 7 13-16" fill="none" stroke="white" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/></svg></div>,{width:size,height:size});}

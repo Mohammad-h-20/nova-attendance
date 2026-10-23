@@ -1,3 +1,4 @@
+import { readSetting, writeSetting } from './store';
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
@@ -45,12 +46,11 @@ export async function resolveLicense(key: string, refresh = false): Promise<Lice
 
 export async function getActiveLicense(refresh = false): Promise<LicenseInfo> {
   try {
-    if (!fs.existsSync(licenseFile())) return { isActive: false, status: 'INVALID', remainingDays: 0, message: 'هنوز لایسنسی فعال نشده است.' };
-    const stored = JSON.parse(fs.readFileSync(licenseFile(), 'utf8'));
+    const stored = await readSetting<any>('active-license', {});
     if (!stored.key) return { isActive: false, status: 'INVALID', message: 'کلید لایسنس ثبت نشده است.' };
     return await resolveLicense(stored.key, refresh);
   } catch {
-    return { isActive: false, status: 'INVALID', remainingDays: 0, message: 'فایل لایسنس یا اطلاعات مرکزی معتبر نیست.' };
+    return { isActive: false, status: 'UNAVAILABLE', remainingDays: 0, message: 'ارتباط با پایگاه داده یا مرکز لایسنس برقرار نیست.' };
   }
 }
 
@@ -59,7 +59,7 @@ export async function saveActiveLicense(key: string): Promise<{ success: boolean
     if (typeof key !== 'string' || key.length > 8192) return { success: false, error: 'کلید لایسنس معتبر نیست.' };
     const info = await resolveLicense(key.trim(), true);
     if (!info.isActive) return { success: false, error: info.message || 'این لایسنس فعال نیست.' };
-    writeLicenseFile(licenseFile(), { ...info, key: key.trim() });
+    await writeSetting('active-license', { ...info, key: key.trim() });
     cache = undefined;
     return { success: true, info };
   } catch (error: any) { return { success: false, error: error.message || 'ذخیره لایسنس ناموفق بود.' }; }

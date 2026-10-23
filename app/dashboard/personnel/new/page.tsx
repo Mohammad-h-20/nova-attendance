@@ -1,5 +1,6 @@
 'use client';
 
+import PersonnelPhotoInput from '@/components/PersonnelPhotoInput';
 import React, { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -52,6 +53,7 @@ export default function NewPersonnelPage() {
   const [nationalCodeError, setNationalCodeError] = useState('');
   const [phone, setPhone] = useState('');
   const [avatar, setAvatar] = useState('');
+  const [photoFile,setPhotoFile]=useState<File|null>(null);
 
   // 3. اطلاعات شغلی
   const [personnelCode, setPersonnelCode] = useState(`100${Math.floor(Math.random() * 90) + 10}`);
@@ -230,6 +232,8 @@ export default function NewPersonnelPage() {
 
     setSaving(true);
     try {
+      let photoToken:string|undefined;
+      if(photoFile){const form=new FormData();form.set('file',photoFile);const response=await fetch('/api/personnel/photo',{method:'POST',body:form});const result=await response.json();if(!response.ok){alert(result.error||'بررسی عکس ناموفق بود.');return;}photoToken=result.photoToken;}
       const res = await fetch('/api/personnel', {
         method: editId ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -242,6 +246,7 @@ export default function NewPersonnelPage() {
           nationalCode,
           phone,
           avatar,
+          photoToken,
           personnelCode,
           workplaceId,
           workPolicyId,
@@ -657,13 +662,14 @@ export default function NewPersonnelPage() {
           <div className="flex flex-wrap justify-between items-center gap-3"><h2 id="custom-fields-title" className="font-bold text-sm flex items-center gap-2"><Sliders size={18} className="text-purple-600" />۶. اطلاعات اختصاصی پرسنل</h2><button type="button" onClick={() => { setFieldError(''); setCustomFieldModalOpen(true); }} className="text-purple-700 dark:text-purple-300 text-xs font-bold flex items-center gap-1"><Plus size={16} />افزودن فیلد</button></div>
           {customFieldDefs.length === 0 && <p className="text-sm text-slate-500 leading-7">هنوز فیلد اختصاصی تعریف نشده است. فیلدهای جدید به انتهای همین بخش اضافه می‌شوند.</p>}
           <div className="grid sm:grid-cols-2 gap-4">{customFieldDefs.map(field => <label key={field.id} htmlFor={`custom-${field.id}`} className="block space-y-2 text-xs font-bold text-slate-700 dark:text-slate-200">
-            <span>{field.label}{field.required && <span className="text-rose-700 dark:text-rose-300"> *</span>}</span>
+            <span className="flex items-center justify-between gap-3"><span>{field.label}</span><button type="button" aria-label={`حذف فیلد ${field.label}`} className="text-rose-700 dark:text-rose-300 text-xs" onClick={async()=>{if(!window.confirm('این فیلد از فرم‌های فعال حذف می‌شود؛ اطلاعات قبلی حفظ خواهد شد.'))return;const r=await fetch('/api/custom-fields?id='+field.id,{method:'DELETE'});const d=await r.json();if(d.success)setCustomFieldDefs(v=>v.filter(f=>f.id!==field.id));else setFieldError(d.error)}}>حذف فیلد</button>{field.required && <span className="text-rose-700 dark:text-rose-300"> *</span>}</span>
             {field.type === 'BOOLEAN' ? <select id={`custom-${field.id}`} required={field.required} className="form-control" value={customFieldValues[field.id] === undefined ? '' : String(customFieldValues[field.id])} onChange={e => setCustomFieldValues(v => ({ ...v, [field.id]: e.target.value === '' ? undefined : e.target.value === 'true' }))}><option value="">انتخاب کنید</option><option value="true">بله</option><option value="false">خیر</option></select>
               : field.type === 'DROPDOWN' ? <select id={`custom-${field.id}`} required={field.required} className="form-control" value={customFieldValues[field.id] ?? ''} onChange={e => setCustomFieldValues(v => ({ ...v, [field.id]: e.target.value }))}><option value="">انتخاب کنید</option>{field.options?.map(option => <option key={option} value={option}>{option}</option>)}</select>
               : <input id={`custom-${field.id}`} required={field.required} type={field.type === 'NUMBER' ? 'number' : 'text'} step={field.type === 'NUMBER' ? 'any' : undefined} className="form-control" value={customFieldValues[field.id] ?? ''} onChange={e => { const value = e.target.value; setCustomFieldValues(v => ({ ...v, [field.id]: field.type === 'NUMBER' && value !== '' ? Number(value) : value })); }} />}
           </label>)}</div>
         </section>
 
+        <PersonnelPhotoInput current={avatar} onChange={setPhotoFile}/>
         {/* دکمه نهایی ثبت پرسنل */}
         <div className="pt-2 flex justify-end">
           <button

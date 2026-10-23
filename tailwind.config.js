@@ -9,6 +9,7 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        purple: Object.fromEntries([50,100,200,300,400,500,600,700,800,900,950].map(shade => [shade, `rgb(var(--accent-${shade}) / <alpha-value>)`])),
         surface: 'rgb(var(--surface) / <alpha-value>)',
         slate: Object.fromEntries([50,100,200,300,400,500,600,700,800,900,950].map(shade => [shade, `rgb(var(--slate-${shade}) / <alpha-value>)`])),
         nova: {

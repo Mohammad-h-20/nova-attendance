@@ -1,4 +1,5 @@
 "use client";
+import InboxSettings from '@/components/InboxSettings';
 import { useEffect, useState } from 'react';
 import { Sliders, Clock, UserCheck } from 'lucide-react';
 import { Personnel, RequestSettings } from '@/lib/types';
@@ -37,5 +38,6 @@ export default function RequestSettingsPage() {
       {(['overtimeApproverId', 'missionCoordinatorId'] as const).map((key, i) => <label key={key} className="block text-sm space-y-2"><span>{i === 0 ? 'مسئول تأیید اضافه‌کاری' : 'مسئول هماهنگی مأموریت'}</span><select value={settings[key]} onChange={e => { setSaved(false); setSettings({ ...settings, [key]: e.target.value }); }} className="form-control"><option value="">{i === 0 ? 'کارتابل عمومی مدیر / منابع انسانی' : 'کارتابل عمومی هماهنگی مأموریت'}</option>{personnel.map(p => <option key={p.id} value={p.id}>{p.firstName} {p.lastName} — {p.jobTitle}</option>)}</select></label>)}
       <button disabled={saving} className="btn-primary">{saving ? 'در حال ذخیره…' : 'ذخیره تنظیمات'}</button>
     </form>}
+    <InboxSettings/>
   </div>;
 }

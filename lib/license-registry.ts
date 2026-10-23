@@ -1,3 +1,5 @@
+import { database, transaction } from './database';
+import { recordData, unwrap } from './store';
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
@@ -23,32 +25,13 @@ function history(action: string, detail: string) {
   return { id: crypto.randomUUID(), action, detail, at: new Date().toISOString() };
 }
 
-function readRegistry(): ManagedLicense[] {
-  const file = registryFile();
-  if (fs.existsSync(file)) {
-    const data = JSON.parse(fs.readFileSync(file, 'utf8'));
-    if (data.version !== 1 || !Array.isArray(data.licenses)) throw new LicenseError('فایل لایسنس‌ها معتبر نیست؛ اطلاعات بازنویسی نشد.', 500);
-    return data.licenses;
-  }
-  const records: ManagedLicense[] = [];
-  if (fs.existsSync(licenseFile())) {
-    const current = JSON.parse(fs.readFileSync(licenseFile(), 'utf8'));
-    if (current.key) {
-      const verified = verifyLicenseKey(current.key, undefined, true);
-      if (verified.valid && verified.payload) {
-        const now = new Date().toISOString();
-        records.push({ ...verified.payload, id: verified.payload.licenseId || crypto.randomUUID(),
-          key: current.key, name: current.name || 'سازمان اصلی حضورک', enabled: current.isActive !== false,
-          maxInstallations: 1, updatedAt: now, notes: 'لایسنس فعلی سامانه', installations: [],
-          history: [history('IMPORTED', 'لایسنس فعلی بدون تغییر تاریخ اعتبار به کنسول مدیریت منتقل شد.')] });
-      }
-    }
-  }
-  saveRegistry(records);
-  return records;
+async function readRegistry(): Promise<ManagedLicense[]> {
+  return (await database().managedLicense.findMany()).map(r => unwrap<ManagedLicense>(r));
 }
-
-function saveRegistry(licenses: ManagedLicense[]) { writeLicenseFile(registryFile(), { version: 1, licenses }); }
+async function saveRegistry(records: ManagedLicense[]) {
+ for(const record of records) await database().managedLicense.upsert({where:{id:record.id},create:recordData('ManagedLicense',record),update:recordData('ManagedLicense',record)});
+}
+export async function listLicenses(): Promise<ManagedLicense[]> { return readRegistry(); }
 
 export function licenseInfo(record: ManagedLicense): LicenseInfo {
   const expired = expiryTime(record.validUntil) < Date.now();
@@ -61,12 +44,12 @@ export function licenseInfo(record: ManagedLicense): LicenseInfo {
     message: status === 'DISABLED' ? 'این لایسنس توسط مدیر غیرفعال شده است.' : expired ? 'مدت اعتبار لایسنس تمام شده است.' : undefined };
 }
 
-export function listLicenses() { return readRegistry(); }
 
-export function resolveManagedKey(key: string): LicenseInfo {
+
+async function resolveManagedKeyUnlocked(key: string): Promise<LicenseInfo> {
   const verification = verifyLicenseKey(key, undefined, true);
   if (!verification.valid) throw new LicenseError(verification.error || 'کلید نامعتبر است.');
-  const record = readRegistry().find(item => item.key === key);
+  const record = (await readRegistry()).find(item => item.key === key);
   if (!record) throw new LicenseError('این کلید در سرور مرکزی ثبت نشده است.', 404);
   return licenseInfo(record);
 }
@@ -84,19 +67,19 @@ function fields(input: any) {
     maxPersonnel: input.maxPersonnel, maxInstallations: input.maxInstallations, validUntil: input.validUntil, notes: input.notes || '' };
 }
 
-export function createLicense(input: unknown): ManagedLicense {
+async function createLicenseUnlocked(input: unknown): Promise<ManagedLicense> {
   const values = fields(input);
   if (expiryTime(values.validUntil) < Date.now()) throw new LicenseError('برای صدور، تاریخ امروز یا بعد از آن را انتخاب کنید.');
-  const records = readRegistry();
+  const records = await readRegistry();
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
   const record: ManagedLicense = { ...values, id, enabled: true, issuedAt: now, updatedAt: now,
     key: generateLicenseKey({ companyName: values.companyName, licenseType: values.licenseType, maxPersonnel: values.maxPersonnel, validUntil: values.validUntil, licenseId: id, issuedAt: now }), installations: [], history: [history('CREATED', 'صدور لایسنس جدید')] };
-  records.unshift(record); saveRegistry(records); return record;
+  records.unshift(record); await saveRegistry(records); return record;
 }
 
-export function updateLicense(id: string, input: any): ManagedLicense {
-  const records = readRegistry();
+async function updateLicenseUnlocked(id: string, input: any): Promise<ManagedLicense> {
+  const records = await readRegistry();
   const record = records.find(item => item.id === id);
   if (!record) throw new LicenseError('لایسنس پیدا نشد.', 404);
   if (input.expectedUpdatedAt !== record.updatedAt) throw new LicenseError('اطلاعات توسط مدیر دیگری تغییر کرده است؛ فهرست را تازه‌سازی کنید.', 409);
@@ -121,14 +104,14 @@ export function updateLicense(id: string, input: any): ManagedLicense {
   } else throw new LicenseError('عملیات معتبر نیست.');
   record.updatedAt = new Date(Math.max(Date.now(), Date.parse(record.updatedAt) + 1)).toISOString();
   record.history.unshift(history(input.action, detail));
-  saveRegistry(records); return record;
+  await saveRegistry(records); return record;
 }
 
-export function validateInstallation(key: string, installationId: string, name: string): LicenseInfo {
+async function validateInstallationUnlocked(key: string, installationId: string, name: string): Promise<LicenseInfo> {
   if (typeof installationId !== 'string' || !/^[a-zA-Z0-9_-]{8,128}$/.test(installationId)) throw new LicenseError('شناسه نصب معتبر نیست.');
-  const info = resolveManagedKey(key);
+  const info = await resolveManagedKeyUnlocked(key);
   if (!info.isActive) return info;
-  const records = readRegistry();
+  const records = await readRegistry();
   const record = records.find(item => item.key === key)!;
   const existing = record.installations.find(item => item.id === installationId);
   const now = new Date().toISOString();
@@ -138,5 +121,10 @@ export function validateInstallation(key: string, installationId: string, name: 
     record.installations.push({ id: installationId, name: String(name || 'نصب مشتری').slice(0, 120), firstSeen: now, lastSeen: now });
     record.history.unshift(history('INSTALLATION', 'یک نصب جدید به لایسنس متصل شد.'));
   }
-  saveRegistry(records); return info;
+  await saveRegistry(records); return info;
 }
+
+export const resolveManagedKey = (key:string) => resolveManagedKeyUnlocked(key);
+export const createLicense = (input:unknown) => transaction(()=>createLicenseUnlocked(input));
+export const updateLicense = (id:string,input:any) => transaction(()=>updateLicenseUnlocked(id,input));
+export const validateInstallation = (key:string,id:string,name:string) => transaction(()=>validateInstallationUnlocked(key,id,name));

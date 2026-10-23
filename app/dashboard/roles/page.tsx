@@ -1,5 +1,6 @@
 'use client';
 
+import { modules,normalizePermissions,moduleLabel } from '@/lib/permissions';
 import React, { useState, useEffect } from 'react';
 import { RolePermission, ModulePermission } from '@/lib/types';
 import { 
@@ -8,21 +9,11 @@ import {
   Check, AlertCircle, X, ShieldAlert 
 } from 'lucide-react';
 
-const DEFAULT_MODULES = [
-  'داشبورد و آمار کل',
-  'پرسنل و پرونده پرسنلی',
-  'مدیریت شیفت‌ها و تقویم کاری',
-  'محل‌های کار و محدوده‌های جغرافیایی',
-  'ترددها و ثبت لاگ حضور و غیاب',
-  'درخواست‌های مرخصی و ماموریت',
-  'گزارش‌گیری و خروجی اکسل',
-  'تنظیمات سیستم و دستگاه‌ها / QR',
-  'پشتیبان‌گیری و پایگاه داده',
-  'مدیریت کاربران، نقش‌ها و لایسنس'
-];
+const DEFAULT_MODULES = modules.map(m=>m[0]);
 
 export default function RolesPage() {
   const [activeTab, setActiveTab] = useState<'PRIMARY' | 'SUBSTITUTE'>('PRIMARY');
+  const [groups,setGroups]=useState<any[]>([]);
   const [roles, setRoles] = useState<RolePermission[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -56,7 +47,7 @@ export default function RolesPage() {
       const res = await fetch('/api/roles');
       const data = await res.json();
       if (data.success && data.roles) {
-        setRoles(data.roles);
+        setRoles(data.roles);setGroups(data.groups||[]);
       }
     } catch (err) {
       console.error(err);
@@ -104,8 +95,8 @@ export default function RolesPage() {
         type: formType,
         mobile: formMobile.trim(),
         title: formTitle.trim(),
-        expiresAt: formExpiry || undefined,
-        groupName: formGroup || undefined,
+        expiresAt: formExpiry || null,
+        groupName: formGroup || null,
         permissions
       };
       
@@ -149,7 +140,7 @@ export default function RolesPage() {
     if (role.permissions) {
       // Merge with default modules in case some are missing
       const mergedPermissions = DEFAULT_MODULES.map(m => {
-        const existing = role.permissions?.find(p => p.module === m);
+        const existing = normalizePermissions(role.permissions).find(p => p.module === m);
         return existing ? existing : { module: m, view: false, edit: false, delete: false };
       });
       setPermissions(mergedPermissions);
@@ -392,7 +383,7 @@ export default function RolesPage() {
                       <td className="p-3.5 text-slate-400">{idx + 1}</td>
                       <td className="p-3.5 font-bold text-slate-800 dark:text-white flex items-center gap-2">
                         <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                        {role.title}
+                        {role.title}{(role as any).unmatched&&<span className="block text-xs text-amber-700 dark:text-amber-300 mt-1">بدون حساب متناظر؛ شمارهٔ همراه نقش را بررسی کنید.</span>}
                       </td>
                       <td className="p-3.5 text-slate-600 dark:text-slate-300 font-medium" dir="ltr">{role.mobile}</td>
                       <td className="p-3.5 text-slate-600 dark:text-slate-300">{role.groupName || 'عمومی'}</td>
@@ -407,7 +398,7 @@ export default function RolesPage() {
                       </td>
                       <td className="p-3.5">
                         <span className="px-2 py-0.5 bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 font-semibold rounded-md">
-                          {allowedModulesCount} از ۱۱ ماژول
+                          {allowedModulesCount} از {DEFAULT_MODULES.length.toLocaleString('fa-IR')} ماژول
                         </span>
                       </td>
                       <td className="p-3.5 text-center">
@@ -542,13 +533,7 @@ export default function RolesPage() {
                   <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
                     گروه شغلی مربوطه
                   </label>
-                  <input
-                    type="text"
-                    placeholder="مثال: واحد مالی"
-                    value={formGroup}
-                    onChange={(e) => setFormGroup(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
-                  />
+                  <select value={formGroup} onChange={e=>setFormGroup(e.target.value)} className="form-control"><option value="">تمام سازمان</option>{groups.map(g=><option key={g.id} value={g.name}>{g.name}</option>)}</select>
                 </div>
               </div>
 
@@ -574,10 +559,10 @@ export default function RolesPage() {
                       {permissions.map((perm, idx) => {
                         const isAll = perm.view && perm.edit && perm.delete;
                         return (
-                          <tr key={perm.module} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition">
+                          <tr key={moduleLabel(perm.module)} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition">
                             <td className="p-3 text-center text-slate-400">{idx + 1}</td>
                             <td className="p-3 font-semibold text-slate-700 dark:text-slate-200">
-                              {perm.module}
+                              {moduleLabel(perm.module)}
                             </td>
                             <td className="p-3 text-center">
                               <input

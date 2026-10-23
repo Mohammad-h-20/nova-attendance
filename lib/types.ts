@@ -98,6 +98,7 @@ export interface Personnel {
   nationalCode: string;
   phone: string;
   avatar?: string;
+  photoToken?: string;
   personnelCode: string;
   workplaceId?: string;
   workplaceName?: string;
@@ -238,9 +239,9 @@ export interface RolePermission {
   type: 'PRIMARY' | 'SUBSTITUTE'; // سطح دسترسی یا دسترسی جانشین
   mobile: string;
   title: string; // نام دسترسی (مثلا مدیر فروش)
-  expiresAt?: string; // تاریخ اتمام دسترسی
-  groupId?: string; // گروه شغلی
-  groupName?: string;
+  expiresAt?: string | null; // تاریخ اتمام دسترسی
+  groupName?: string | null;
+  groupId?: string | null;
   permissions: ModulePermission[];
   createdAt: string;
 }

@@ -1,4 +1,5 @@
 'use client';
+import BrandMark from '@/components/BrandMark';
 
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -19,7 +20,7 @@ export default function LandingHeader() {
           <div className="flex items-center gap-1 sm:gap-3">
             <Link href="/" className="flex items-center gap-2.5 group">
               <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-purple-700 via-purple-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-purple-500/25 group-hover:scale-105 transition-transform">
-                <span className="text-white font-extrabold text-2xl tracking-tighter">نـ</span>
+                <span className="text-white font-extrabold text-2xl tracking-tighter"><BrandMark className="w-full h-full"/></span>
               </div>
               <div className="flex flex-col">
                 <span className="text-2xl font-black bg-gradient-to-r from-purple-700 to-indigo-600 dark:from-purple-400 dark:to-indigo-300 bg-clip-text text-transparent">

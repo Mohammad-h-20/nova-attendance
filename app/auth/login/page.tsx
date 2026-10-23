@@ -1,4 +1,5 @@
 'use client';
+import BrandMark from '@/components/BrandMark';
 
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -21,8 +22,8 @@ export default function LoginPage() {
   const router = useRouter();
   const [selectedPillar, setSelectedPillar] = useState<PillarKey>('PERSONNEL');
   const [selectedSubmodule, setSelectedSubmodule] = useState<string>('حضور و غیاب');
-  const [username, setUsername] = useState('mohammadi');
-  const [password, setPassword] = useState('123456');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -50,16 +51,17 @@ export default function LoginPage() {
     }
   };
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
 
-    setTimeout(() => {
-      setLoading(false);
-      // If user selected personnel -> attendance, navigate directly to attendance dashboard
-      router.push('/dashboard');
-    }, 600);
+    try {
+      const response = await fetch('/api/auth/session', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});
+      const result = await response.json();
+      if(!response.ok || !result.success) throw new Error(result.error || 'ورود ناموفق بود.');
+      router.push(result.data.dashboardAccess ? '/dashboard' : '/portal');
+    } catch(error:any) { setError(error.message); } finally { setLoading(false); }
   };
 
   return (
@@ -74,9 +76,7 @@ export default function LoginPage() {
             {/* Top Logo */}
             <div className="flex items-center justify-between mb-8">
               <Link href="/" className="flex items-center gap-2">
-                <div className="w-10 h-10 rounded-2xl bg-purple-700 text-white font-black text-xl flex items-center justify-center shadow-md">
-                  نـ
-                </div>
+                <div className="w-10 h-10 rounded-2xl bg-purple-700 text-white font-black text-xl flex items-center justify-center shadow-md"><BrandMark className="w-full h-full"/></div>
                 <span className="text-xl font-black text-slate-800 dark:text-white">حضورک</span>
               </Link>
               <Link
@@ -173,7 +173,7 @@ export default function LoginPage() {
 
           <div className="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-400 flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-purple-600" />
-            <span>امنیت ورود دو مرحله‌ای و رمزنگاری داده‌های سازمانی</span>
+            <span>ورود امن و دسترسی اختصاصی کاربران سازمان</span>
           </div>
 
         </div>
@@ -204,7 +204,7 @@ export default function LoginPage() {
             
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                نام کاربری یا شماره موبایل
+                نام کاربری
               </label>
               <div className="relative">
                 <input
@@ -272,7 +272,7 @@ export default function LoginPage() {
           <div className="mt-8 text-center text-xs text-slate-500 dark:text-slate-400">
             حساب کاربری سازمانی ندارید؟{' '}
             <Link href="/auth/register" className="text-purple-600 dark:text-purple-400 font-bold hover:underline">
-              ثبت‌نام رایگان سازمان
+              راهنمای دریافت حساب
             </Link>
           </div>
 

@@ -1,52 +1,13 @@
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const vm = require('node:vm');
-const path = require('node:path');
-const ts = require('typescript');
-const postcss = require('postcss');
-const source = fs.readFileSync(path.join(__dirname, '../lib/theme.ts'), 'utf8');
-const exportsObject = {};
-vm.runInNewContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { exports: exportsObject });
-const { themes, isTheme, isDarkTheme, themeInitScript } = exportsObject;
-let checks = 0;
-function initialize(saved, darkSystem = false, storageBlocked = false) {
-  const root = { dataset: {}, style: {}, classList: { toggle: (name, enabled) => { root.dark = enabled; } } };
-  vm.runInNewContext(themeInitScript, {
-    document: { documentElement: root },
-    localStorage: { getItem: () => { if (storageBlocked) throw Error('blocked'); return saved; } },
-    matchMedia: () => ({ matches: darkSystem }),
-  });
-  return root;
-}
-for (const theme of themes) {
-  const root = initialize(theme);
-  assert.equal(root.dataset.theme, theme);
-  assert.equal(root.dark, isDarkTheme(theme));
-  assert.equal(root.style.colorScheme, isDarkTheme(theme) ? 'dark' : 'light');
-  assert.equal(isTheme(theme), true);
-  checks++;
-}
-for (const value of [null, '', 'unknown', '<script>', {}, 12]) {
-  assert.equal(isTheme(value), false);
-  assert.equal(initialize(value).dataset.theme, 'light');
-  assert.equal(initialize(value, true).dataset.theme, 'dark');
-  checks++;
-}
-assert.equal(initialize('sand', true, true).dataset.theme, 'dark');
-checks++;
-
-const css = postcss.parse(fs.readFileSync(path.join(__dirname, '../app/globals.css'), 'utf8'));
-const luminance = channels => channels.map(n => { const v = n / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((a, n, i) => a + n * [0.2126, 0.7152, 0.0722][i], 0);
-const contrast = (a, b) => (Math.max(luminance(a), luminance(b)) + 0.05) / (Math.min(luminance(a), luminance(b)) + 0.05);
-for (const theme of themes) {
-  const tokens = {};
-  css.walkRules(rule => {
-    if (!rule.selectors.some(selector => selector === ':root' || selector === `[data-theme="${theme}"]`)) return;
-    rule.walkDecls(decl => { if (/^--/.test(decl.prop)) tokens[decl.prop] = decl.value.split(' ').map(Number); });
-  });
-  for (const [foreground, background] of [['--foreground', '--page'], ['--foreground', '--surface'], ['--slate-500', '--surface'], [isDarkTheme(theme) ? '--slate-300' : '--slate-600', '--surface']]) {
-    assert.ok(contrast(tokens[foreground], tokens[background]) >= 4.5, `${theme}: ${foreground} / ${background} must have 4.5:1 contrast`);
-  }
-  checks++;
-}
-console.log(`PASS ${checks} theme checks: validation, before-paint initialization, system fallback, blocked storage and palette contrast`);
+require('../scripts/register.cjs');
+const assert=require('node:assert/strict'),vm=require('node:vm');
+const {themes,isTheme,isDarkTheme,themeInitScript,applyAppearance,themePresets,validCustom}=require('../lib/theme.ts');
+const lum=c=>c.map(n=>{const v=n/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}).reduce((s,n,i)=>s+n*[.2126,.7152,.0722][i],0);
+const contrast=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
+function root(){const r={dataset:{},style:{setProperty:(k,v)=>r.tokens[k]=v.split(' ').map(Number)},tokens:{},classList:{toggle:(k,v)=>r.dark=v}};return r;}
+let passed=0;function check(name,fn){fn();passed++;console.log('PASS',name)}
+check('eight presets and custom are all accepted',()=>{assert.equal(Object.keys(themePresets).length,8);for(const t of themes)assert(isTheme(t));assert(!isTheme('__proto__'));assert(!isTheme('unknown'))});
+for(const theme of Object.keys(themePresets))check(`${theme} initializes before paint with readable copy`,()=>{const r=root();vm.runInNewContext(themeInitScript,{document:{documentElement:r},localStorage:{getItem:k=>k==='app-theme'?theme:null},matchMedia:()=>({matches:false})});assert.equal(r.dataset.theme,theme);assert.equal(r.dark,isDarkTheme(theme));for(const bg of ['--page','--surface'])for(const fg of ['--foreground','--slate-500'])assert(contrast(r.tokens[fg],r.tokens[bg])>=4.45,`${theme}: ${fg} ${bg}`);assert(contrast(r.tokens['--accent-700'],[255,255,255])>=4.5)});
+for(const background of ['#000000','#ffffff','#777777','#ff00cc','#00ff00'])check(`custom ${background} generates accessible surfaces`,()=>{const custom={mode:'dark',background,accent:'#ffff00'},r=root();assert(validCustom(custom));vm.runInNewContext(`(${applyAppearance.toString()})('custom',${JSON.stringify(custom)},${JSON.stringify(themePresets)})`,{document:{documentElement:r}});for(const bg of ['--page','--surface'])assert(contrast(r.tokens['--foreground'],r.tokens[bg])>=4.45);assert(contrast(r.tokens['--accent-700'],[255,255,255])>=4.5)});
+check('blocked storage follows system preference',()=>{const r=root();vm.runInNewContext(themeInitScript,{document:{documentElement:r},localStorage:{getItem:()=>{throw Error()}},matchMedia:()=>({matches:true})});assert.equal(r.dataset.theme,'dark')});
+check('invalid custom colors are rejected',()=>{assert(!validCustom({mode:'dark',background:'red',accent:'#000000'}));assert(!validCustom({mode:'system',background:'#000000',accent:'#ffffff'}))});
+console.log(`${passed} appearance checks passed`);

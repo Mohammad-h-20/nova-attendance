@@ -1,5 +1,7 @@
 'use client';
 
+import RequestAssignee from '@/components/RequestAssignee';
+import BulkReviewBar from '@/components/BulkReviewBar';
 import React, { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
@@ -36,6 +38,10 @@ function RequestsContent() {
   const [selectedPersonnel, setSelectedPersonnel] = useState('همه');
   const [sortOrder, setSortOrder] = useState<'submit-desc' | 'submit-asc' | 'start-desc' | 'start-asc'>('submit-desc');
 
+  const [checked,setChecked]=useState<string[]>([]);
+  const [reviewer,setReviewer]=useState<any>(null);
+  useEffect(()=>{fetch('/api/auth/session').then(r=>r.json()).then(d=>{if(d.success)setReviewer(d.data)})},[]);
+  useEffect(()=>setChecked([]),[activeStatus,fromDate,toDate,selectedType,selectedPersonnel,sortOrder]);
   const [requests, setRequests] = useState<RequestItem[]>([]);
   const [personnelList, setPersonnelList] = useState<any[]>([]);
   const [workplaces, setWorkplaces] = useState<any[]>([]);
@@ -79,6 +85,8 @@ function RequestsContent() {
   const [reqReason, setReqReason] = useState('');
   const [coordinationNeeds, setCoordinationNeeds] = useState('');
   const [assigneeFilter, setAssigneeFilter] = useState('');
+  useEffect(()=>setChecked([]),[assigneeFilter]);
+  useEffect(()=>setChecked(v=>v.filter(id=>requests.some(r=>r.id===id&&r.status==='در دست بررسی'))),[requests]);
   const [review, setReview] = useState<{ item: RequestItem; status?: 'تایید شده' | 'رد شده'; coordination?: boolean } | null>(null);
   const [reviewComment, setReviewComment] = useState('');
   const [managerApproval, setManagerApproval] = useState(false);
@@ -249,6 +257,9 @@ function RequestsContent() {
     return (b.submitDate || '').localeCompare(a.submitDate || '');
   });
 
+  const mayReview=(req:RequestItem)=>reviewer&&(reviewer.systemAdmin||((reviewer.inboxReviewer||reviewer.permissions?.some((p:any)=>p.module==='requests'&&p.edit))&&req.assignedToId===reviewer.personnelId));
+  const selectable=sortedRequests.filter(r=>r.status==='در دست بررسی'&&mayReview(r));
+  const notified=requests.find(r=>r.id===searchParams.get('requestId'));
   const isHourly = selectedRequestName.includes('ساعتی') || selectedCategory === 'اضافه کاری';
   const isTraffic = selectedCategory === 'تردد';
 
@@ -423,13 +434,15 @@ function RequestsContent() {
         </div>
       </div>
 
+      <BulkReviewBar items={requests} ids={checked} clear={()=>setChecked([])} refresh={fetchRequests}/>
+      {notified&&<section className="surface-card space-y-3 border-purple-300 dark:border-purple-700"><h2 className="font-bold">درخواست ارجاع‌شده — {notified.personnelName}</h2><p>{notified.type} · {notified.startDate} تا {notified.endDate} · {notified.status}</p><p>{notified.reason}</p>{notified.destination&&<p>مقصد: {notified.destination}</p>}{notified.coordinationNeeds&&<p>نیازها: {notified.coordinationNeeds}</p>}{notified.status==='در دست بررسی'&&mayReview(notified)&&<div className="flex gap-3"><button className="btn-primary" onClick={()=>handleUpdateStatus(notified.id,'تایید شده')}>تأیید</button><button onClick={()=>handleUpdateStatus(notified.id,'رد شده')}>رد</button></div>}</section>}
       {/* Requests Table */}
       <div className="bg-surface dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-right">
             <thead>
               <tr className="border-b border-slate-100 dark:border-slate-800 text-slate-500 dark:text-slate-400 bg-slate-50/60 dark:bg-slate-800/40">
-                <th className="py-3.5 px-4 font-bold">نام پرسنل</th>
+                <th className="p-3"><input type="checkbox" aria-label="انتخاب همه درخواست‌های قابل بررسی" disabled={loading||!selectable.length} ref={el=>{if(el)el.indeterminate=checked.length>0&&!selectable.every(r=>checked.includes(r.id));}} checked={selectable.length>0&&selectable.every(r=>checked.includes(r.id))} onChange={e=>setChecked(e.target.checked?selectable.map(r=>r.id):[])} /></th><th className="py-3.5 px-4 font-bold">نام پرسنل</th>
                 <th className="py-3.5 px-4 font-bold">نوع درخواست</th>
                 <th className="py-3.5 px-4 font-bold">زمان شروع / تاریخ</th>
                 <th className="py-3.5 px-4 font-bold">زمان پایان</th>
@@ -442,6 +455,7 @@ function RequestsContent() {
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
               {sortedRequests.map((req) => (
                 <tr key={req.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
+                  <td className="p-3">{req.status==='در دست بررسی'&&mayReview(req)&&<input type="checkbox" aria-label={`انتخاب درخواست ${req.personnelName} ${req.startDate}`} checked={checked.includes(req.id)} onChange={e=>setChecked(v=>e.target.checked?[...v,req.id]:v.filter(id=>id!==req.id))}/>}</td>
                   <td className="py-3.5 px-4">
                     <div className="font-bold text-slate-900 dark:text-white">{req.personnelName}</div>
                     <div className="text-[10px] text-slate-400">کد: {req.personnelCode}</div>
@@ -493,6 +507,7 @@ function RequestsContent() {
                     {req.destination && <p>مقصد: {req.destination}</p>}
                     {req.coordinationNeeds && <p>نیازها: {req.coordinationNeeds}</p>}
                     {req.assignedToName && <p className="text-purple-700 dark:text-purple-300">مسئول: {req.assignedToName}</p>}
+                    {req.status==='در دست بررسی'&&(reviewer?.systemAdmin||reviewer?.permissions?.some((p:any)=>p.module==='settings'&&p.edit))&&<RequestAssignee id={req.id} type={req.type} current={req.assignedToId} onUpdated={fetchRequests}/>}
                     {req.durationMinutes != null && <p>مدت: {req.durationMinutes} دقیقه</p>}
                     {req.requiresManagerApproval && <p className="text-amber-700 dark:text-amber-300">مجوز مدیر: {req.approvalReason}</p>}
                     {req.coordinationStatus && <p>هماهنگی: {req.coordinationStatus === 'READY' ? 'امکانات آماده است' : 'در انتظار آماده‌سازی'}</p>}
@@ -513,7 +528,7 @@ function RequestsContent() {
                     </span>
                   </td>
                   <td className="py-3.5 px-3 text-center whitespace-nowrap">
-                    {req.status === 'در دست بررسی' ? (
+                    {req.status === 'در دست بررسی' && mayReview(req) ? (
                       <div className="flex flex-nowrap items-center justify-center gap-1.5 w-max mx-auto">
                         <button
                           onClick={() => handleUpdateStatus(req.id, 'تایید شده')}
@@ -531,14 +546,14 @@ function RequestsContent() {
                         </button>
                       </div>
                     ) : (
-                      <div className="inline-flex items-center justify-center gap-2 whitespace-nowrap"><span className="text-[11px] text-slate-500 font-medium">بررسی شده</span>{req.type.includes('ماموریت') && req.status === 'تایید شده' && req.coordinationStatus !== 'READY' && <button className="h-8 min-h-8 px-2.5 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-[11px] font-bold whitespace-nowrap" onClick={() => { setReview({ item: req, coordination: true }); setReviewComment(''); setError(''); }}>ثبت آماده‌سازی</button>}</div>
+                      <div className="inline-flex items-center justify-center gap-2 whitespace-nowrap"><span className="text-[11px] text-slate-500 font-medium">{req.status==='در دست بررسی'?'در انتظار مسئول':'بررسی شده'}</span>{req.type.includes('ماموریت') && req.status === 'تایید شده' && req.coordinationStatus !== 'READY' && <button className="h-8 min-h-8 px-2.5 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-[11px] font-bold whitespace-nowrap" onClick={() => { setReview({ item: req, coordination: true }); setReviewComment(''); setError(''); }}>ثبت آماده‌سازی</button>}</div>
                     )}
                   </td>
                 </tr>
               ))}
               {sortedRequests.length === 0 && !loading && (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-slate-400">
+                  <td colSpan={9} className="py-12 text-center text-slate-400">
                     <Clock className="w-10 h-10 mx-auto mb-2 text-slate-300 dark:text-slate-600" />
                     <div className="font-bold text-slate-600 dark:text-slate-300 text-sm">
                       هیچ درخواستی ثبت نشده است

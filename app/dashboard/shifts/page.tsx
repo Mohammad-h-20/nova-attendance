@@ -324,7 +324,7 @@ function ShiftsContent() {
         }),
         overtimeStartMinutes,
         overtimeMidMinutes,
-        overtimeEndMinutes: dailyOvertimeLimitMinutes || overtimeEndMinutes,
+        overtimeEndMinutes: dailyOvertimeLimitMinutes,
         allowedDelayMinutes,
         allowedEarlyLeaveMinutes,
         floatingPreShiftMinutes

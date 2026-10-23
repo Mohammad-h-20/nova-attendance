@@ -1,0 +1,2 @@
+import type { MetadataRoute } from 'next';
+export default function manifest():MetadataRoute.Manifest{return {id:'/portal',name:'حضورک — پورتال پرسنل',short_name:'حضورک',description:'ثبت تردد و مشاهدهٔ کارکرد و درخواست‌ها',start_url:'/portal',scope:'/',display:'standalone',lang:'fa',dir:'rtl',background_color:'#f8fafc',theme_color:'#7e22ce',icons:[{src:'/pwa-icon?size=192',sizes:'192x192',type:'image/png',purpose:'any'},{src:'/pwa-icon?size=512',sizes:'512x512',type:'image/png',purpose:'maskable'}]};}

@@ -1,4 +1,5 @@
 'use client';
+import SessionGuard from '@/components/SessionGuard';
 
 import React, { useState, Suspense } from 'react';
 import Sidebar from '@/components/Sidebar';
@@ -15,7 +16,7 @@ export default function DashboardLayout({
   const [quickHelpOpen, setQuickHelpOpen] = useState(false);
 
   return (
-    <LicenseGuard>
+    <SessionGuard><LicenseGuard>
       <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col transition-colors">
       
       <a href="#main-content" className="skip-link">رفتن به محتوای صفحه</a>
@@ -84,6 +85,6 @@ export default function DashboardLayout({
       </div>
 
       </div>
-    </LicenseGuard>
+    </LicenseGuard></SessionGuard>
   );
 }

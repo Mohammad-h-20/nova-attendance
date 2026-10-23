@@ -23,6 +23,7 @@ export default function IncompleteTrafficReportPage() {
   const [personnelList, setPersonnelList] = useState<any[]>([]);
   const [groups, setGroups] = useState<any[]>([]);
   const [records, setRecords] = useState<any[]>([]);
+  const [error,setError]=useState('');
   const [detailModal, setDetailModal] = useState<any | null>(null);
 
   useEffect(() => {
@@ -35,54 +36,20 @@ export default function IncompleteTrafficReportPage() {
   }, []);
 
   const generateReport = async () => {
+    setError('');
     try {
-      const res = await fetch('/api/attendance');
-      const d = await res.json();
-      if (d.success && Array.isArray(d.data)) {
-        let filteredLogs = d.data.filter((log: any) => {
-          return (!fromDate || log.date >= fromDate) && (!toDate || log.date <= toDate);
-        });
-
-        if (selectedPersonnel !== 'همه') {
-          filteredLogs = filteredLogs.filter((log: any) => log.personnelId === selectedPersonnel);
-        }
-
-        const incompleteLogs = filteredLogs.filter((log: any) => {
-          return (log.checkIn && !log.checkOut) || (!log.checkIn && log.checkOut);
-        });
-
-        const mapByPersonnel: { [key: string]: { personnelCode: string; name: string; incompleteCount: number; detailsList: string[] } } = {};
-
-        incompleteLogs.forEach((log: any) => {
-          const pId = log.personnelId;
-          const p = personnelList.find(item => item.id === pId);
-          if (!mapByPersonnel[pId]) {
-            mapByPersonnel[pId] = {
-              personnelCode: p?.personnelCode || log.personnelCode || '-',
-              name: p ? `${p.firstName} ${p.lastName}` : log.personnelName || 'پرسنل',
-              incompleteCount: 0,
-              detailsList: []
-            };
-          }
-          mapByPersonnel[pId].incompleteCount += 1;
-          const reason = log.checkIn && !log.checkOut 
-            ? `${log.date}: عدم ثبت خروج (ورود: ${log.checkIn})`
-            : `${log.date}: عدم ثبت ورود (خروج: ${log.checkOut})`;
-          mapByPersonnel[pId].detailsList.push(reason);
-        });
-
-        setRecords(Object.values(mapByPersonnel));
-      } else {
-        setRecords([]);
-      }
-    } catch {
-      setRecords([]);
-    }
+      const params=new URLSearchParams({from:fromDate,to:toDate});
+      if(selectedPersonnel!=='همه')params.set('personnelId',selectedPersonnel);
+      if(selectedGroup!=='همه')params.set('groupId',selectedGroup);
+      const response=await fetch('/api/reports?'+params,{cache:'no-store'}),data=await response.json();
+      if(!response.ok||!data.success)throw Error(data.error||'دریافت گزارش ناموفق بود.');
+      setRecords(data.data.summaries.filter((p:any)=>p.totals.incomplete>0).map((p:any)=>({personnelCode:p.code,name:p.name,incompleteCount:p.totals.incomplete,detailsList:p.rows.filter((r:any)=>r.incomplete>0).map((r:any)=>`${r.date}: ${r.incomplete.toLocaleString('fa-IR')} تردد بدون جفت معتبر`)})));
+    } catch(e:any) {setRecords([]);setError(e.message||'ارتباط با سرور برقرار نیست.');}
   };
 
   useEffect(() => {
     generateReport();
-  }, [personnelList, fromDate, toDate, selectedPersonnel]);
+  }, [personnelList, fromDate, toDate, selectedPersonnel, selectedGroup]);
 
   const exportExcel = () => {
     const ws = XLSX.utils.json_to_sheet(records.map(r => ({
@@ -98,6 +65,7 @@ export default function IncompleteTrafficReportPage() {
 
   return (
     <div className="space-y-6">
+      {error&&<p role="alert" className="surface-card text-rose-700 dark:text-rose-300">{error}</p>}
       
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-surface dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">

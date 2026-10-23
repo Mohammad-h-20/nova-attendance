@@ -5,12 +5,15 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "test": "node tests/regression.cjs && node tests/license-regression.cjs && node tests/theme-regression.cjs",
+    "test": "node tests/attendance-engine.cjs && node tests/theme-regression.cjs && node tests/postgres-regression.cjs",
     "typecheck": "tsc --noEmit",
     "start": "next start",
     "prisma:generate": "prisma generate",
     "prisma:push": "prisma db push",
-    "seed": "node prisma/seed.js"
+    "seed": "node prisma/seed.js",
+    "db:migrate": "prisma migrate deploy",
+    "db:import": "node scripts/migrate-data.cjs",
+    "db:owner": "node scripts/bootstrap-owner.cjs"
   },
   "dependencies": {
     "@prisma/client": "^5.21.1",

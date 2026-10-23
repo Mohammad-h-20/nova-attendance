@@ -1,0 +1,82 @@
+require('../scripts/register.cjs');
+const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto'),{spawn,execFileSync}=require('node:child_process');
+const root=path.resolve(__dirname,'..'),schema='test_'+crypto.randomBytes(8).toString('hex'),base=new URL(process.env.DATABASE_URL);
+base.searchParams.set('schema',schema);process.env.DATABASE_URL=base.toString();
+process.env.BOOTSTRAP_ADMIN_USERNAME='test-owner';process.env.BOOTSTRAP_ADMIN_PASSWORD='isolated-owner-password-12345';process.env.LICENSE_ADMIN_PASSWORD='isolated-license-password-12345';
+const {prisma}=require('../lib/prisma.ts');
+const temporary=fs.mkdtempSync(path.join(os.tmpdir(),'hozurak-pg-'));
+const sample=require('../lib/mock-data.ts');
+const fixture={};for(const [key,value]of Object.entries(sample))if(key.startsWith('initial'))fixture[key[7].toLowerCase()+key.slice(8)]=structuredClone(value);
+for(const p of fixture.personnel)p.password='isolated-personnel-password';
+fixture.attendanceLogs=[];fixture.requests=[];
+const file=path.join(temporary,'source.json');fs.writeFileSync(file,JSON.stringify(fixture));process.env.LEGACY_STORAGE_PATH=file;
+const originalFile=fs.existsSync(path.join(root,'data-storage.json'))?crypto.createHash('sha256').update(fs.readFileSync(path.join(root,'data-storage.json'))).digest('hex'):null;
+process.env.LICENSE_MASTER_SECRET='isolated-signing-secret-never-used-for-production';
+const {generateLicenseKey}=require('../lib/license-keys.ts');
+const payload={companyName:'Isolated',licenseType:'ENTERPRISE',maxPersonnel:500,validUntil:'2099-12-31',issuedAt:new Date().toISOString()};
+const licenseKey=generateLicenseKey(payload);
+process.env.LEGACY_LICENSE_PATH=path.join(temporary,'license.json');process.env.LEGACY_REGISTRY_PATH=path.join(temporary,'licenses.json');
+fs.writeFileSync(process.env.LEGACY_LICENSE_PATH,JSON.stringify({key:licenseKey}));fs.writeFileSync(process.env.LEGACY_REGISTRY_PATH,JSON.stringify({version:1,licenses:[{...payload,key:licenseKey,id:'isolated-license',name:'Isolated license',enabled:true,maxInstallations:5,updatedAt:new Date().toISOString(),notes:'',installations:[],history:[]}]}));
+let server,passed=0,output='';
+const origin='http://localhost:3101';
+async function test(name,fn){await fn();passed++;console.log('PASS',name)}
+async function api(url,method='GET',body,cookie){const response=await fetch(origin+url,{method,headers:{...(body?{'Content-Type':'application/json'}:{}),...(cookie?{Cookie:cookie}:{}),Origin:origin},body:body?JSON.stringify(body):undefined});let data;try{data=await response.json()}catch{data={}}return {status:response.status,data,cookie:response.headers.get('set-cookie')?.split(';')[0]};}
+async function main(){
+ execFileSync(process.execPath,['node_modules/prisma/build/index.js','migrate','deploy'],{cwd:root,env:process.env,stdio:'pipe'});
+ execFileSync(process.execPath,['scripts/migrate-data.cjs'],{cwd:root,env:process.env,stdio:'pipe'});
+ await test('migration preserves IDs and a repeat does not overwrite',async()=>{assert.equal(await prisma.personnel.count(),fixture.personnel.length);execFileSync(process.execPath,['scripts/migrate-data.cjs'],{cwd:root,env:process.env,stdio:'pipe'});assert.equal(await prisma.personnel.count(),fixture.personnel.length);assert(await prisma.personnel.findUnique({where:{id:fixture.personnel[0].id}}));});
+ server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-p','3101'],{cwd:root,env:process.env,windowsHide:true,stdio:['ignore','pipe','pipe']});server.stdout.on('data',d=>output+=d);server.stderr.on('data',d=>output+=d);
+ for(let i=0;i<100;i++){try{await fetch(origin+'/api/auth/session');break}catch{await new Promise(r=>setTimeout(r,200));}}
+ let owner,employee,person=fixture.personnel[0];
+ await test('anonymous operational API access is denied',async()=>assert.equal((await api('/api/personnel')).status,401));
+ await test('owner login uses a protected session',async()=>{const r=await api('/api/auth/session','POST',{username:'test-owner',password:process.env.BOOTSTRAP_ADMIN_PASSWORD});assert.equal(r.status,200);assert(r.cookie);owner=r.cookie;const me=await api('/api/auth/session','GET',null,owner);assert.equal(me.data.data.systemAdmin,true);});
+ await test('personnel login scopes records to their identity',async()=>{const r=await api('/api/auth/session','POST',{username:person.username,password:'isolated-personnel-password'});assert.equal(r.status,200);employee=r.cookie;const people=await api('/api/personnel','GET',null,employee);assert.deepEqual(people.data.data.map(p=>p.id),[person.id]);assert(!('password'in people.data.data[0]));});
+ await test('ordinary user cannot edit attendance or administer roles',async()=>{assert.equal((await api('/api/attendance','PATCH',{id:'x',reason:'test'},employee)).status,403);assert.equal((await api('/api/roles','GET',null,employee)).status,403);assert.equal((await api('/api/request-settings','PUT',{},employee)).status,403);assert.equal((await api('/api/request-settings','PUT',{})).status,401)});
+ await test('forged verification and another personnel ID are rejected',async()=>{assert.equal((await api('/api/attendance','POST',{personnelId:person.id,type:'CHECK_IN',verificationGrant:'forged'},employee)).status,400);assert.equal((await api('/api/requests','POST',{personnelId:fixture.personnel[1].id,type:'مرخصی استحقاقی روزانه',startDate:'1405-06-02',reason:'test'},employee)).status,403)});
+ let first,second;
+ const make=async(type='تردد دستی')=>{const r=await api('/api/requests','POST',{personnelId:person.id,type,startDate:'1405-06-02',endDate:'1405-06-02',startTime:'08:00',endTime:'09:00',trafficType:'CHECK_IN',reason:'isolated test'},owner);assert.equal(r.status,201,JSON.stringify(r.data));return r.data.data;};
+ await test('requests create owner notifications',async()=>{first=await make();second=await make();const r=await api('/api/notifications','GET',null,owner);assert(r.data.data.some(n=>n.requestId===first.id));});
+ await test('bulk review returns per-item results and is idempotent',async()=>{const r=await api('/api/requests/bulk','POST',{ids:[first.id,second.id,'missing'],status:'تایید شده'},owner);assert.equal(r.data.results.filter(r=>r.success).length,2);assert.equal(r.data.results.filter(r=>!r.success).length,1);assert.equal(await prisma.attendanceLog.count(),2);await api('/api/requests/bulk','POST',{ids:[first.id,second.id],status:'تایید شده'},owner);assert.equal(await prisma.attendanceLog.count(),2);});
+ await test('concurrent review creates one manual traffic event',async()=>{const row=await make();await Promise.all([api('/api/requests/bulk','POST',{ids:[row.id],status:'تایید شده'},owner),api('/api/requests/bulk','POST',{ids:[row.id],status:'تایید شده'},owner)]);assert.equal(await prisma.attendanceLog.count({where:{id:'manual-'+row.id}}),1);});
+ await test('employee cannot approve their own request',async()=>{const r=await make();const result=await api('/api/requests/bulk','POST',{ids:[r.id],status:'تایید شده'},employee);assert.equal(result.data.results[0].success,false);});
+ let record;
+ await test('attendance correction saves before/after with actor and reason',async()=>{record=await prisma.attendanceLog.findFirst();const r=await api('/api/attendance','PATCH',{id:record.id,date:record.date,time:'08:15',type:record.type,reason:'correct isolated typo',expected:{date:record.date,time:record.time,type:record.type}},owner);assert.equal(r.status,200);const h=await prisma.auditEvent.findFirst({where:{entity:'attendance',entityId:record.id}});assert.equal(h.before.time,'08:00');assert.equal(h.after.time,'08:15');assert.equal(h.actorRole,'مالک سازمان');});
+ await test('stale edit is rejected and soft deletion keeps history',async()=>{const stale=await api('/api/attendance','PATCH',{id:record.id,date:record.date,time:'09:00',type:record.type,reason:'stale test',expected:{date:record.date,time:'08:00',type:record.type}},owner);assert.equal(stale.status,400);assert.equal((await api('/api/attendance','DELETE',{id:record.id,reason:'remove duplicate'},owner)).status,200);assert((await prisma.attendanceLog.findUnique({where:{id:record.id}})).deletedAt);const r=await api('/api/attendance','GET',null,owner);assert(!r.data.data.some(l=>l.id===record.id));assert.equal(await prisma.auditEvent.count({where:{entity:'attendance',entityId:record.id}}),2);});
+ await test('report keeps historical date range and ascending days',async()=>{const r=await api(`/api/reports?personnelId=${person.id}&from=1404-06-01&to=1404-06-04`,'GET',null,owner);assert.equal(r.status,200);assert.equal(r.data.data.from,'1404-06-01');assert.deepEqual(r.data.data.summaries[0].rows.map(x=>x.date),['1404-06-01','1404-06-02','1404-06-03','1404-06-04']);});
+ await test('custom field archive preserves existing personnel values',async()=>{const r=await api('/api/custom-fields','POST',{label:'Isolated field',type:'TEXT',required:false},owner);assert.equal(r.status,200);const id=r.data.field.id;await prisma.personnel.update({where:{id:person.id},data:{customFields:{[id]:'retained'}}});await api('/api/custom-fields?id='+id,'DELETE',null,owner);const defs=await api('/api/custom-fields','GET',null,owner);assert(!defs.data.customFields.some(f=>f.id===id));assert.equal((await prisma.personnel.findUnique({where:{id:person.id}})).customFields[id],'retained');});
+ await test('inbox defaults, direct assignment and replacement preserve notifications',async()=>{
+ const other=fixture.personnel.find(p=>p.id!==person.id&&p.status==='ACTIVE');
+ assert.equal((await api('/api/inbox-members','POST',{personnelId:person.id,category:'LEAVE',active:true,isDefault:true},owner)).status,200);
+ assert.equal((await api('/api/inbox-members','POST',{personnelId:other.id,category:'LEAVE',active:true},owner)).status,200);
+ const request=await api('/api/requests','POST',{personnelId:other.id,type:'مرخصی استحقاقی روزانه',startDate:'1405-06-02',endDate:'1405-06-02',reason:'inbox test',assignedToId:person.id},owner);
+ assert.equal(request.status,201);assert.equal(request.data.data.assignedToId,person.id);
+ const notices=await api('/api/notifications','GET',null,employee);assert(notices.data.data.some(n=>n.requestId===request.data.data.id));
+ assert.equal((await api('/api/inbox-members','POST',{personnelId:person.id,category:'LEAVE',active:false},owner)).status,400);
+ assert.equal((await api('/api/inbox-members','POST',{personnelId:person.id,category:'LEAVE',active:false,replacementId:other.id},owner)).status,200);
+ assert.equal((await prisma.request.findUnique({where:{id:request.data.data.id}})).assignedToId,other.id);
+ assert(await prisma.auditEvent.findFirst({where:{entityId:request.data.data.id,action:'REASSIGNED'}}));
+ assert.equal((await api('/api/inbox-members','POST',{personnelId:person.id,category:'LEAVE',active:true},owner)).status,200);assert.equal((await api('/api/requests','PATCH',{id:request.data.data.id,assignedToId:person.id},owner)).status,200);assert.equal((await prisma.request.findUnique({where:{id:request.data.data.id}})).assignedToId,person.id);
+ });
+ await test('appearance is account-specific and invalid custom color fails',async()=>{assert.equal((await api('/api/preferences','PUT',{theme:'custom',custom:{mode:'dark',background:'#121212',accent:'#008800'}},owner)).status,200);assert.equal((await api('/api/preferences','GET',null,owner)).data.data.theme,'custom');assert.equal((await api('/api/preferences','GET',null,employee)).data.data,null);assert.equal((await api('/api/preferences','PUT',{theme:'custom',custom:{mode:'dark',background:'invalid',accent:'#008800'}},owner)).status,400);});
+ if(fs.existsSync(path.join(root,'.local-backups/face-fixture.jpg'))){
+ await test('real face service normalizes private photos and rejects a different face',async()=>{
+  const image=fs.readFileSync(path.join(root,'.local-backups/face-fixture.jpg'));
+  const form=new FormData();form.set('file',new Blob([image],{type:'image/jpeg'}),'reference.jpg');
+  const upload=await fetch(origin+'/api/personnel/photo',{method:'POST',headers:{Cookie:owner,Origin:origin},body:form});const result=await upload.json();assert.equal(upload.status,200,JSON.stringify(result));
+  assert.equal((await api('/api/personnel','PATCH',{id:person.id,photoToken:result.photoToken},owner)).status,200);
+  const photo=await fetch(origin+'/api/personnel/photo?id='+person.id,{headers:{Cookie:employee}});assert.equal(photo.status,200);assert.match(photo.headers.get('cache-control'),/private/);assert.match(photo.headers.get('cache-control'),/no-store/);
+  for(const [name,expected]of [['face-fixture.jpg',true],['face-other.jpg',false]]){
+   const data=new FormData();data.set('method','FACE');data.set('file',new Blob([fs.readFileSync(path.join(root,'.local-backups',name))],{type:'image/jpeg'}),'capture.jpg');
+   const response=await fetch(origin+'/api/verification',{method:'POST',headers:{Cookie:employee,Origin:origin},body:data});const answer=await response.json();assert.equal(answer.success,expected);if(expected)assert(answer.grant);
+  }
+  const invalid=new FormData();invalid.set('method','VOICE');invalid.set('file',new Blob(['invalid audio']),'voice.webm');assert.equal((await fetch(origin+'/api/verification',{method:'POST',headers:{Cookie:employee,Origin:origin},body:invalid})).status,422);
+ });
+ }else if(process.env.TEST_REQUIRE_VERIFICATION==='1')throw Error('Download the documented public verification fixtures first.');
+ await test('verification grant is consumed exactly once',async()=>{await prisma.personnel.update({where:{id:person.id},data:{authGps:false}});const account=await prisma.userAccount.findUnique({where:{personnelId:person.id}});await prisma.verificationGrant.create({data:{id:'isolated-single-use',userId:account.id,method:'FACE',expiresAt:new Date(Date.now()+60000)}});const body={personnelId:person.id,type:'CHECK_IN',verificationGrant:'isolated-single-use'};assert.equal((await api('/api/attendance','POST',body,employee)).status,201);assert.equal((await api('/api/attendance','POST',body,employee)).status,400);});
+ await test('license console requires separate authentication',async()=>{assert.equal((await api('/api/license-admin','GET',null,owner)).status,401);const r=await api('/api/license-admin/session','POST',{password:process.env.LICENSE_ADMIN_PASSWORD});assert.equal(r.status,200);const list=await api('/api/license-admin','GET',null,r.cookie);assert.equal(list.status,200);assert(list.data.data.length>0);});
+ await test('logout invalidates the server session',async()=>{assert.equal((await api('/api/auth/session','DELETE',null,employee)).status,200);assert.equal((await api('/api/personnel','GET',null,employee)).status,401);});
+ if(originalFile)assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(root,'data-storage.json'))).digest('hex'),originalFile);
+ console.log(`${passed} PostgreSQL/HTTP checks passed; original data untouched.`);
+ if(process.env.TEST_REVIEW_UI==='1'){console.log('Temporary UI review: http://localhost:3101/auth/login ; username='+person.username+' ; password=isolated-personnel-password. Press Enter to stop and remove the isolated schema.');await new Promise(resolve=>process.stdin.once('data',resolve));}
+}
+main().catch(e=>{console.error(e.stack);if(output.includes('Error'))console.error(output.slice(-1000));process.exitCode=1}).finally(async()=>{if(server)server.kill();await prisma.$executeRawUnsafe(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`);await prisma.$disconnect();for(const name of [file,process.env.LEGACY_LICENSE_PATH,process.env.LEGACY_REGISTRY_PATH])fs.rmSync(name,{force:true});fs.rmdirSync(temporary);});
