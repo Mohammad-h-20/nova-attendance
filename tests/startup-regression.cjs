@@ -1,0 +1,31 @@
+require('../scripts/register.cjs');
+const assert=require('node:assert/strict'),crypto=require('node:crypto'),path=require('node:path'),{execFileSync,spawnSync}=require('node:child_process');
+const root=path.resolve(__dirname,'..'),schema='startup_'+crypto.randomBytes(8).toString('hex');
+const url=new URL(process.env.DATABASE_URL);url.searchParams.set('schema',schema);process.env.DATABASE_URL=url.toString();
+const {prisma}=require('../lib/prisma.ts');
+const run=args=>execFileSync(process.execPath,args,{cwd:root,env:process.env,stdio:'pipe'}).toString();
+async function main(){
+ assert.equal(require('../package.json').scripts.prestart,'npm run db:migrate && node scripts/bootstrap-owner.cjs --if-configured');
+ run(['node_modules/prisma/build/index.js','migrate','deploy']);
+ assert.equal(await prisma.userAccount.count(),0);
+ console.log('PASS startup migrations create UserAccount in an empty isolated schema');
+ process.env.BOOTSTRAP_ADMIN_USERNAME='';process.env.BOOTSTRAP_ADMIN_PASSWORD='';
+ assert.match(run(['scripts/bootstrap-owner.cjs','--if-configured']),/^$/);
+ assert.equal(await prisma.userAccount.count(),0);
+ console.log('PASS missing bootstrap settings never create a default account');
+ process.env.BOOTSTRAP_ADMIN_USERNAME='startup-owner';process.env.BOOTSTRAP_ADMIN_PASSWORD='isolated-startup-password-12345';
+ run(['scripts/bootstrap-owner.cjs','--if-configured']);
+ const owner=await prisma.userAccount.findUnique({where:{username:'startup-owner'}});assert(owner.systemAdmin);
+ console.log('PASS configured bootstrap creates an organization owner');
+ process.env.BOOTSTRAP_ADMIN_PASSWORD='changed-env-password-not-applied';
+ run(['node_modules/prisma/build/index.js','migrate','deploy']);
+ run(['scripts/bootstrap-owner.cjs','--if-configured']);
+ const unchanged=await prisma.userAccount.findUnique({where:{username:'startup-owner'}});
+ assert.equal(unchanged.id,owner.id);assert.equal(unchanged.passwordHash,owner.passwordHash);assert.equal(await prisma.userAccount.count(),1);
+ console.log('PASS repeated startup preserves existing account and password');
+ process.env.BOOTSTRAP_ADMIN_PASSWORD='';
+ const invalid=spawnSync(process.execPath,['scripts/bootstrap-owner.cjs','--if-configured'],{cwd:root,env:process.env,stdio:'pipe'});
+ assert.equal(invalid.status,1);
+ console.log('PASS partially configured bootstrap fails with an explicit error');
+}
+main().catch(e=>{console.error(e);process.exitCode=1}).finally(async()=>{await prisma.$executeRawUnsafe(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`);await prisma.$disconnect()});

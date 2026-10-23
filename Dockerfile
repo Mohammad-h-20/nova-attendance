@@ -8,4 +8,4 @@ COPY . .
 RUN npx prisma generate && npm run build
 ENV NODE_ENV=production
 EXPOSE 3000
-CMD ["sh","-c","npx prisma migrate deploy && node scripts/bootstrap-owner.cjs && npm run start"]
+CMD ["npm","run","start"]
