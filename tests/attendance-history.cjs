@@ -1,0 +1,14 @@
+require('../scripts/register.cjs');
+const fs=require('node:fs'),ts=require('typescript'),assert=require('node:assert/strict'),React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
+require.extensions['.tsx']=(module,filename)=>module._compile(ts.transpileModule(fs.readFileSync(filename,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText,filename);
+const Entry=require('../components/AttendanceHistoryEntry.tsx').default;
+const snapshot={personnelName:'پرسنل نمونه',personnelCode:'P-42',date:'1405-06-04',time:'16:30',type:'CHECK_OUT'};
+const event={action:'DELETE',actorName:'مدیر نمونه',actorRole:'مالک سازمان',at:'2026-10-23T12:30:00Z',reason:'اصلاح ثبت اشتباه',before:snapshot,after:{...snapshot,deletedAt:'2026-10-23T12:30:00Z'}};
+const render=event=>renderToStaticMarkup(React.createElement(Entry,{event}));
+const removed=render(event);
+for(const value of ['پرسنل نمونه','P-42','1405/06/04','16:30','خروج','حذف تردد','تردد حذف‌شده','مدیر نمونه','مالک سازمان','اصلاح ثبت اشتباه','زمان ثبت تغییر:'])assert(removed.includes(value),value);
+assert(!removed.includes('بعد از ویرایش'));
+const edited=render({...event,action:'EDIT',after:{...snapshot,date:'1405-06-05',time:'17:45',type:'CHECK_IN'}});
+for(const value of ['قبل از ویرایش','بعد از ویرایش','1405/06/04','16:30','1405/06/05','17:45','ورود','خروج'])assert(edited.includes(value),value);
+const missing=render({...event,before:null,after:null});assert(missing.includes('نامشخص'));assert(!missing.includes('>خروج<'));
+console.log('3 attendance history rendering cases passed: deleted identity, edit snapshots, missing historical data.');
