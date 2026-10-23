@@ -32,6 +32,7 @@ Thumbs.db
 *.log
 
 /.next-dev/
+/.next-origin-check/
 
 /data-storage.json
 /license.json

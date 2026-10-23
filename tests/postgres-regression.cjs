@@ -26,7 +26,7 @@ async function main(){
  execFileSync(process.execPath,['node_modules/prisma/build/index.js','migrate','deploy'],{cwd:root,env:process.env,stdio:'pipe'});
  execFileSync(process.execPath,['scripts/migrate-data.cjs'],{cwd:root,env:process.env,stdio:'pipe'});
  await test('migration preserves IDs and a repeat does not overwrite',async()=>{assert.equal(await prisma.personnel.count(),fixture.personnel.length);execFileSync(process.execPath,['scripts/migrate-data.cjs'],{cwd:root,env:process.env,stdio:'pipe'});assert.equal(await prisma.personnel.count(),fixture.personnel.length);assert(await prisma.personnel.findUnique({where:{id:fixture.personnel[0].id}}));});
- server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-p','3101'],{cwd:root,env:process.env,windowsHide:true,stdio:['ignore','pipe','pipe']});server.stdout.on('data',d=>output+=d);server.stderr.on('data',d=>output+=d);
+ server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-p','3101'],{cwd:root,env:{...process.env,APP_ORIGIN:'https://nova-attendance-3o0-present-system2.runflare.cloud'},windowsHide:true,stdio:['ignore','pipe','pipe']});server.stdout.on('data',d=>output+=d);server.stderr.on('data',d=>output+=d);
  for(let i=0;i<100;i++){try{await fetch(origin+'/api/auth/session');break}catch{await new Promise(r=>setTimeout(r,200));}}
  let owner,employee,person=fixture.personnel[0];
  await test('anonymous operational API access is denied',async()=>assert.equal((await api('/api/personnel')).status,401));
@@ -36,6 +36,16 @@ async function main(){
   const response=await fetch(origin+'/api/auth/session',{method:'POST',headers,body:JSON.stringify({username:'test-owner',password:process.env.BOOTSTRAP_ADMIN_PASSWORD})});assert.equal(response.status,200);const cookie=response.headers.get('set-cookie');assert.match(cookie,/; Secure/i);assert.match(cookie,/HttpOnly/i);assert.match(cookie,/SameSite=strict/i);
   const logout=await fetch(origin+'/api/auth/session',{method:'DELETE',headers:{...headers,Cookie:cookie.split(';')[0]}});assert.equal(logout.status,200);
   const denied=await fetch(origin+'/api/auth/session',{method:'POST',headers:{...headers,Origin:'https://foreign.example'},body:'{}'});assert.equal(denied.status,403);
+ });
+ await test('changed Runflare HTTP alias accepts login despite stale configured domain and persists session',async()=>{
+  const host='nova-attendance-gy6-present-system2.runflare.cloud';
+  const headers={'Content-Type':'application/json',Origin:'http://'+host,'X-Forwarded-Host':host,'X-Forwarded-Proto':'http','Sec-Fetch-Site':'same-origin'};
+  const response=await fetch(origin+'/api/auth/session',{method:'POST',headers,body:JSON.stringify({username:'test-owner',password:process.env.BOOTSTRAP_ADMIN_PASSWORD})});assert.equal(response.status,200);
+  const cookie=response.headers.get('set-cookie');assert(cookie);assert(!/; Secure/i.test(cookie));assert.match(cookie,/HttpOnly/i);assert.match(cookie,/SameSite=strict/i);
+  const sessionHeaders={...headers,Cookie:cookie.split(';')[0]};const me=await fetch(origin+'/api/auth/session',{headers:sessionHeaders});assert.equal(me.status,200);assert.equal((await me.json()).data.systemAdmin,true);
+  assert.equal((await fetch(origin+'/api/personnel',{headers:sessionHeaders})).status,200);
+  assert.equal((await fetch(origin+'/api/auth/session',{method:'POST',headers:{...headers,Origin:'http://foreign.example'},body:'{}'})).status,403);
+  assert.equal((await fetch(origin+'/api/auth/session',{method:'DELETE',headers:sessionHeaders})).status,200);
  });
  await test('license admin uses the same proxy origin rules and secure cookies',async()=>{
   const headers={'Content-Type':'application/json',Origin:'https://public.example','X-Forwarded-Host':'public.example','X-Forwarded-Proto':'https'};

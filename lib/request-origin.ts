@@ -8,16 +8,22 @@ function publicHost(req:Request){
  try{return new URL('http://'+value).host;}catch{return null;}
 }
 export function checkOrigin(req:Request){
+ if(req.headers.get('sec-fetch-site')==='cross-site')return false;
  const supplied=req.headers.get('origin');
- if(supplied===null)return req.headers.get('sec-fetch-site')!=='cross-site';
+ if(supplied===null)return true;
  const origin=parseOrigin(supplied);if(!origin)return false;
+ // Public aliases may change; the proxy's actual destination host is authoritative.
+ if(origin.host===publicHost(req))return true;
  const configured=process.env.APP_ORIGIN;
  if(configured){const expected=parseOrigin(configured);return !!expected&&origin.origin===expected.origin;}
- return origin.host===publicHost(req);
+ return false;
 }
 export function isSecureRequest(req:Request){
+ const origin=req.headers.get('origin');
+ if(origin&&checkOrigin(req))return parseOrigin(origin)?.protocol==='https:';
+ const protocol=req.headers.get('x-forwarded-proto')?.split(',')[0].trim();
+ if(protocol==='https'||protocol==='http')return protocol==='https';
  const configured=process.env.APP_ORIGIN;
  if(configured)return parseOrigin(configured)?.protocol==='https:';
- const protocol=req.headers.get('x-forwarded-proto')?.split(',')[0].trim();
- return protocol?protocol==='https':new URL(req.url).protocol==='https:';
+ return new URL(req.url).protocol==='https:';
 }
