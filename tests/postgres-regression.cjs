@@ -94,7 +94,7 @@ async function main(){
  assert.equal((await api('/api/inbox-members','POST',{personnelId:person.id,category:'LEAVE',active:true},owner)).status,200);assert.equal((await api('/api/requests','PATCH',{id:request.data.data.id,assignedToId:person.id},owner)).status,200);assert.equal((await prisma.request.findUnique({where:{id:request.data.data.id}})).assignedToId,person.id);
  });
  await test('appearance is account-specific and invalid custom color fails',async()=>{assert.equal((await api('/api/preferences','PUT',{theme:'custom',custom:{mode:'dark',background:'#121212',accent:'#008800'}},owner)).status,200);assert.equal((await api('/api/preferences','GET',null,owner)).data.data.theme,'custom');assert.equal((await api('/api/preferences','GET',null,employee)).data.data,null);assert.equal((await api('/api/preferences','PUT',{theme:'custom',custom:{mode:'dark',background:'invalid',accent:'#008800'}},owner)).status,400);});
- if(fs.existsSync(path.join(root,'.local-backups/face-fixture.jpg'))){
+ if(process.env.TEST_SKIP_VERIFICATION!=='1'&&fs.existsSync(path.join(root,'.local-backups/face-fixture.jpg'))){
  await test('dependency readiness confirms database and authenticated verification service',async()=>{const r=await api('/api/health');assert.equal(r.status,200);assert.equal(r.data.checks.database.status,'ready');assert.equal(r.data.checks.verification.status,'ready');assert(!JSON.stringify(r.data).includes(process.env.VERIFICATION_SERVICE_SECRET))});
  await test('real face service normalizes private photos and rejects a different face',async()=>{
   const image=fs.readFileSync(path.join(root,'.local-backups/face-fixture.jpg'));
@@ -108,7 +108,8 @@ async function main(){
   }
   const invalid=new FormData();invalid.set('method','VOICE');invalid.set('file',new Blob(['invalid audio']),'voice.webm');assert.equal((await fetch(origin+'/api/verification',{method:'POST',headers:{Cookie:employee,Origin:origin},body:invalid})).status,422);
  });
- }else if(process.env.TEST_REQUIRE_VERIFICATION==='1')throw Error('Download the documented public verification fixtures first.');
+ }else if(process.env.TEST_REQUIRE_VERIFICATION==='1')throw Error('Live verification requires fixtures and cannot be skipped.');
+ else if(process.env.TEST_SKIP_VERIFICATION==='1')console.log('SKIP live image/audio checks: TEST_SKIP_VERIFICATION=1');
  await test('verification grant is consumed exactly once',async()=>{await prisma.personnel.update({where:{id:person.id},data:{authGps:false}});const account=await prisma.userAccount.findUnique({where:{personnelId:person.id}});await prisma.verificationGrant.create({data:{id:'isolated-single-use',userId:account.id,method:'FACE',expiresAt:new Date(Date.now()+60000)}});const body={personnelId:person.id,type:'CHECK_IN',verificationGrant:'isolated-single-use'};assert.equal((await api('/api/attendance','POST',body,employee)).status,201);assert.equal((await api('/api/attendance','POST',body,employee)).status,400);});
  await test('license console requires separate authentication',async()=>{assert.equal((await api('/api/license-admin','GET',null,owner)).status,401);const r=await api('/api/license-admin/session','POST',{password:process.env.LICENSE_ADMIN_PASSWORD});assert.equal(r.status,200);const list=await api('/api/license-admin','GET',null,r.cookie);assert.equal(list.status,200);assert(list.data.data.length>0);});
  await test('logout invalidates the server session',async()=>{assert.equal((await api('/api/auth/session','DELETE',null,employee)).status,200);assert.equal((await api('/api/personnel','GET',null,employee)).status,401);});
