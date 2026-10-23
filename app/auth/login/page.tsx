@@ -58,7 +58,10 @@ export default function LoginPage() {
 
     try {
       const response = await fetch('/api/auth/session', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});
-      const result = await response.json();
+      const result = await response.json().catch(() => null);
+      if (!result) throw new Error(response.status >= 500
+        ? 'سرور سایت در دسترس نیست؛ وضعیت اجرا و لاگ سرویس را در رانفلر بررسی کنید.'
+        : 'پاسخ نامعتبر از سرور دریافت شد؛ دوباره تلاش کنید.');
       if(!response.ok || !result.success) throw new Error(result.error || 'ورود ناموفق بود.');
       router.push(result.data.dashboardAccess ? '/dashboard' : '/portal');
     } catch(error:any) { setError(error.message); } finally { setLoading(false); }
@@ -209,6 +212,9 @@ export default function LoginPage() {
               <div className="relative">
                 <input
                   type="text"
+                  id="username"
+                  name="username"
+                  autoComplete="username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="مثال: mohammadi"
@@ -231,6 +237,9 @@ export default function LoginPage() {
               <div className="relative">
                 <input
                   type="password"
+                  id="password"
+                  name="password"
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
