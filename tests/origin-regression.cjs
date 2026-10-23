@@ -18,7 +18,9 @@ try{
  test('HTTPS behind TLS termination keeps Secure cookies',()=>assert(isSecureRequest(request({'X-Forwarded-Proto':'https'}))));
  test('direct HTTPS keeps Secure cookies',()=>assert(isSecureRequest(request({},'https://public.example/api/auth/session'))));
  test('local HTTP stays usable',()=>assert(!isSecureRequest(request())));
+ test('public HTTP works behind a proxy without canonical configuration',()=>{const req=request({Origin:'http://public.example',Host:'internal:3000','X-Forwarded-Host':'public.example','X-Forwarded-Proto':'http'});assert(checkOrigin(req));assert(!isSecureRequest(req))});
  test('canonical configured origin pins the public domain',()=>{process.env.APP_ORIGIN='https://public.example/';assert(checkOrigin(request({Origin:'https://public.example',Host:'internal:3000'})));assert(!checkOrigin(request({Origin:'https://foreign.example','X-Forwarded-Host':'foreign.example'})));assert(!checkOrigin(request({Origin:'http://public.example',Host:'public.example'})));assert(isSecureRequest(request()))});
+ test('configured HTTP temporary domain accepts login and permits HTTP session cookies',()=>{process.env.APP_ORIGIN='http://nova-attendance-3o0-present-system2.runflare.cloud';const req=request({Origin:process.env.APP_ORIGIN,Host:'internal:3000','X-Forwarded-Proto':'https'});assert(checkOrigin(req));assert(!isSecureRequest(req));assert(!checkOrigin(request({Origin:'http://foreign.example'})))});
  test('invalid canonical configuration fails closed',()=>{process.env.APP_ORIGIN='invalid';assert(!checkOrigin(request({Origin:'https://public.example',Host:'public.example'})))});
  console.log(`${passed} proxy/origin checks passed`);
 }finally{if(previous===undefined)delete process.env.APP_ORIGIN;else process.env.APP_ORIGIN=previous;}
