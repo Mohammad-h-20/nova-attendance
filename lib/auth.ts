@@ -30,10 +30,7 @@ export async function requireAccess(module?: string,action: 'view'|'edit'|'delet
     return user;
   }catch{return NextResponse.json({success:false,error:'ارتباط با پایگاه داده برقرار نیست.'},{status:503});}
 }
-export function checkOrigin(req: Request) {
-  const origin=req.headers.get('origin');
-  return !origin || origin===new URL(req.url).origin;
-}
+export {checkOrigin} from './request-origin';
 export async function createSession(userId:string){
   const token=randomBytes(32).toString('hex');
   await database().session.create({data:{id:tokenHash(token),userId,expiresAt:new Date(Date.now()+8*3600000)}});

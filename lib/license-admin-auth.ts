@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import {checkOrigin,isSecureRequest} from './request-origin';
 import { NextResponse } from 'next/server';
 
 export const adminCookie = 'hozurak-license-admin';
@@ -31,13 +32,12 @@ export function isLicenseAdmin(req: Request): boolean {
 }
 
 export function rejectAdminRequest(req: Request): NextResponse | null {
-  const origin = req.headers.get('origin');
-  if (origin && origin !== new URL(req.url).origin) return NextResponse.json({ success: false, error: 'مبدأ درخواست مجاز نیست.' }, { status: 403 });
+  if (!checkOrigin(req)) return NextResponse.json({ success: false, error: 'مبدأ درخواست مجاز نیست.' }, { status: 403 });
   if (!isLicenseAdmin(req)) return NextResponse.json({ success: false, error: 'ابتدا به کنسول مدیریت وارد شوید.' }, { status: 401 });
   if (process.env.LICENSE_SERVER_URL) return NextResponse.json({ success: false, error: 'این نصب مشتری است؛ مدیریت را از نشانی سرور مرکزی انجام دهید.' }, { status: 403 });
   return null;
 }
 
 export function sessionCookieOptions(req: Request) {
-  return { httpOnly: true, sameSite: 'strict' as const, secure: new URL(req.url).protocol === 'https:', path: '/api/license-admin', maxAge: duration };
+  return { httpOnly: true, sameSite: 'strict' as const, secure: isSecureRequest(req), path: '/api/license-admin', maxAge: duration };
 }

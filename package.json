@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "test": "node tests/attendance-engine.cjs && node tests/theme-regression.cjs && node tests/postgres-regression.cjs",
+    "test": "node tests/origin-regression.cjs && node tests/attendance-engine.cjs && node tests/theme-regression.cjs && node tests/postgres-regression.cjs",
     "typecheck": "tsc --noEmit",
     "start": "next start",
     "prisma:generate": "prisma generate",

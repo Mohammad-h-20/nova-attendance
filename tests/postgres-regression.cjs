@@ -3,6 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('nod
 const root=path.resolve(__dirname,'..'),schema='test_'+crypto.randomBytes(8).toString('hex'),base=new URL(process.env.DATABASE_URL);
 base.searchParams.set('schema',schema);process.env.DATABASE_URL=base.toString();
 process.env.BOOTSTRAP_ADMIN_USERNAME='test-owner';process.env.BOOTSTRAP_ADMIN_PASSWORD='isolated-owner-password-12345';process.env.LICENSE_ADMIN_PASSWORD='isolated-license-password-12345';
+delete process.env.APP_ORIGIN;
 const {prisma}=require('../lib/prisma.ts');
 const temporary=fs.mkdtempSync(path.join(os.tmpdir(),'hozurak-pg-'));
 const sample=require('../lib/mock-data.ts');
@@ -30,6 +31,18 @@ async function main(){
  let owner,employee,person=fixture.personnel[0];
  await test('anonymous operational API access is denied',async()=>assert.equal((await api('/api/personnel')).status,401));
  await test('owner login uses a protected session',async()=>{const r=await api('/api/auth/session','POST',{username:'test-owner',password:process.env.BOOTSTRAP_ADMIN_PASSWORD});assert.equal(r.status,200);assert(r.cookie);owner=r.cookie;const me=await api('/api/auth/session','GET',null,owner);assert.equal(me.data.data.systemAdmin,true);});
+ await test('proxy login and logout preserve secure cookies and reject foreign origins',async()=>{
+  const headers={'Content-Type':'application/json',Origin:'https://public.example','X-Forwarded-Host':'public.example','X-Forwarded-Proto':'https'};
+  const response=await fetch(origin+'/api/auth/session',{method:'POST',headers,body:JSON.stringify({username:'test-owner',password:process.env.BOOTSTRAP_ADMIN_PASSWORD})});assert.equal(response.status,200);const cookie=response.headers.get('set-cookie');assert.match(cookie,/; Secure/i);assert.match(cookie,/HttpOnly/i);assert.match(cookie,/SameSite=strict/i);
+  const logout=await fetch(origin+'/api/auth/session',{method:'DELETE',headers:{...headers,Cookie:cookie.split(';')[0]}});assert.equal(logout.status,200);
+  const denied=await fetch(origin+'/api/auth/session',{method:'POST',headers:{...headers,Origin:'https://foreign.example'},body:'{}'});assert.equal(denied.status,403);
+ });
+ await test('license admin uses the same proxy origin rules and secure cookies',async()=>{
+  const headers={'Content-Type':'application/json',Origin:'https://public.example','X-Forwarded-Host':'public.example','X-Forwarded-Proto':'https'};
+  const response=await fetch(origin+'/api/license-admin/session',{method:'POST',headers,body:JSON.stringify({password:process.env.LICENSE_ADMIN_PASSWORD})});assert.equal(response.status,200);const cookie=response.headers.get('set-cookie');assert.match(cookie,/; Secure/i);
+  assert.equal((await fetch(origin+'/api/license-admin',{headers:{...headers,Cookie:cookie.split(';')[0]}})).status,200);
+  assert.equal((await fetch(origin+'/api/license-admin/session',{method:'DELETE',headers:{...headers,Cookie:cookie.split(';')[0]}})).status,200);
+ });
  await test('personnel login scopes records to their identity',async()=>{const r=await api('/api/auth/session','POST',{username:person.username,password:'isolated-personnel-password'});assert.equal(r.status,200);employee=r.cookie;const people=await api('/api/personnel','GET',null,employee);assert.deepEqual(people.data.data.map(p=>p.id),[person.id]);assert(!('password'in people.data.data[0]));});
  await test('ordinary user cannot edit attendance or administer roles',async()=>{assert.equal((await api('/api/attendance','PATCH',{id:'x',reason:'test'},employee)).status,403);assert.equal((await api('/api/roles','GET',null,employee)).status,403);assert.equal((await api('/api/request-settings','PUT',{},employee)).status,403);assert.equal((await api('/api/request-settings','PUT',{})).status,401)});
  await test('forged verification and another personnel ID are rejected',async()=>{assert.equal((await api('/api/attendance','POST',{personnelId:person.id,type:'CHECK_IN',verificationGrant:'forged'},employee)).status,400);assert.equal((await api('/api/requests','POST',{personnelId:fixture.personnel[1].id,type:'مرخصی استحقاقی روزانه',startDate:'1405-06-02',reason:'test'},employee)).status,403)});
