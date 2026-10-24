@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { parseWorkplaceQr } from '@/lib/workplace-qr';
 import { requireAccess,allowed,inScope,checkOrigin } from '@/lib/auth';
 import { requireActiveLicense } from '@/lib/license-access';
 import { dataStore } from '@/lib/store';
@@ -24,6 +25,7 @@ export async function POST(req:Request){
  if(!target||target.status!=='ACTIVE')throw Error('پرسنل فعال یافت نشد.');
  if(body.personnelId&&body.personnelId!==target.id)throw Error('ثبت تردد برای شخص دیگر مجاز نیست.');
  if(!['CHECK_IN','CHECK_OUT'].includes(body.type))throw Error('نوع تردد معتبر نیست.');
+ if(body.qrCode!==undefined&&(typeof body.qrCode!=='string'||body.qrCode.length>4096||parseWorkplaceQr(body.qrCode,target.workplaceId)!==body.type))throw Error('بارکد با نوع تردد مطابقت ندارد.');
  const date=actor.systemAdmin&&body.date?normalizeDate(body.date):today(),time=actor.systemAdmin&&body.time?body.time:new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit'});
  if(!validDate(date))throw Error('تاریخ معتبر نیست.');timeMinutes(time);
  const created=await transaction(async()=>{

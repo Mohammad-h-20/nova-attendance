@@ -56,6 +56,15 @@ async function main(){
  await test('personnel login scopes records to their identity',async()=>{const r=await api('/api/auth/session','POST',{username:person.username,password:'isolated-personnel-password'});assert.equal(r.status,200);employee=r.cookie;const people=await api('/api/personnel','GET',null,employee);assert.deepEqual(people.data.data.map(p=>p.id),[person.id]);assert(!('password'in people.data.data[0]));});
  await test('ordinary user cannot edit attendance or administer roles',async()=>{assert.equal((await api('/api/attendance','PATCH',{id:'x',reason:'test'},employee)).status,403);assert.equal((await api('/api/roles','GET',null,employee)).status,403);assert.equal((await api('/api/request-settings','PUT',{},employee)).status,403);assert.equal((await api('/api/request-settings','PUT',{})).status,401)});
  await test('passkey API requires personnel session and rejects forged enrollment',async()=>{assert.equal((await api('/api/passkeys','POST',{action:'STATUS'})).status,401);assert.equal((await api('/api/passkeys','POST',{action:'STATUS'},owner)).status,400);const list=await api('/api/passkeys','POST',{action:'STATUS'},employee);assert.equal(list.status,200);assert.deepEqual(list.data.data,[]);const options=await api('/api/passkeys','POST',{action:'REGISTER_OPTIONS'},employee);assert.equal(options.status,200);assert.equal(options.data.data.options.authenticatorSelection.userVerification,'required');assert.equal((await api('/api/passkeys','POST',{action:'REGISTER_VERIFY',challengeId:options.data.data.challengeId,response:{id:'forged'}},employee)).status,400);assert.equal(await prisma.passkeyCredential.count(),0);});
+ await test('QR validation on server rejects another workplace and direction before creating attendance',async()=>{
+  const count=await prisma.attendanceLog.count();
+  const qrCode='http://localhost:3000/portal?action=scan&type=CHECK_OUT&wp=another-workplace';
+  const result=await api('/api/attendance','POST',{personnelId:person.id,type:'CHECK_OUT',qrCode},employee);
+  assert.equal(result.status,400);assert.match(result.data.error,/محل کار/);
+  const mismatch=await api('/api/attendance','POST',{personnelId:person.id,type:'CHECK_IN',qrCode:`https://expired.lhr.life/portal?action=scan&type=CHECK_OUT&wp=${person.workplaceId}`},employee);
+  assert.equal(mismatch.status,400);assert.match(mismatch.data.error,/نوع تردد/);
+  assert.equal(await prisma.attendanceLog.count(),count);
+ });
  await test('retired voice grants cannot authorize attendance',async()=>{const account=await prisma.userAccount.findUnique({where:{personnelId:person.id}});await prisma.verificationGrant.create({data:{id:'retired-voice-grant',userId:account.id,method:'VOICE',expiresAt:new Date(Date.now()+60000)}});assert.equal((await api('/api/attendance','POST',{personnelId:person.id,type:'CHECK_IN',verificationGrant:'retired-voice-grant'},employee)).status,400);});
  await test('forged verification and another personnel ID are rejected',async()=>{assert.equal((await api('/api/attendance','POST',{personnelId:person.id,type:'CHECK_IN',verificationGrant:'forged'},employee)).status,400);assert.equal((await api('/api/requests','POST',{personnelId:fixture.personnel[1].id,type:'مرخصی استحقاقی روزانه',startDate:'1405-06-02',reason:'test'},employee)).status,403)});
  let first,second;
@@ -112,6 +121,15 @@ async function main(){
  });
  }else if(process.env.TEST_REQUIRE_VERIFICATION==='1')throw Error('Live verification requires fixtures and cannot be skipped.');
  else if(process.env.TEST_SKIP_VERIFICATION==='1')console.log('SKIP live face checks: TEST_SKIP_VERIFICATION=1');
+ await test('old localhost QR registers an exit with a biometric grant and cannot replay it',async()=>{
+  await prisma.personnel.update({where:{id:person.id},data:{authGps:false}});
+  const account=await prisma.userAccount.findUnique({where:{personnelId:person.id}});
+  await prisma.verificationGrant.create({data:{id:'qr-exit-grant',userId:account.id,method:'BIOMETRIC',expiresAt:new Date(Date.now()+60000)}});
+  const body={personnelId:person.id,type:'CHECK_OUT',verificationGrant:'qr-exit-grant',qrCode:`http://localhost:3000/portal?action=scan&type=CHECK_OUT&wp=${person.workplaceId}`};
+  const result=await api('/api/attendance','POST',body,employee);
+  assert.equal(result.status,201,JSON.stringify(result.data));assert.equal(result.data.data.type,'CHECK_OUT');
+  assert.equal((await api('/api/attendance','POST',body,employee)).status,400);
+ });
  await test('face and biometric grants are consumed exactly once',async()=>{for(const verificationMethod of ['FACE','BIOMETRIC']){await prisma.personnel.update({where:{id:person.id},data:{authGps:false}});const account=await prisma.userAccount.findUnique({where:{personnelId:person.id}});await prisma.verificationGrant.create({data:{id:'isolated-single-use-'+verificationMethod,userId:account.id,method:verificationMethod,expiresAt:new Date(Date.now()+60000)}});const body={personnelId:person.id,type:'CHECK_IN',verificationGrant:'isolated-single-use-'+verificationMethod};assert.equal((await api('/api/attendance','POST',body,employee)).status,201);assert.equal((await api('/api/attendance','POST',body,employee)).status,400);}});
  await test('license console requires separate authentication',async()=>{assert.equal((await api('/api/license-admin','GET',null,owner)).status,401);const r=await api('/api/license-admin/session','POST',{password:process.env.LICENSE_ADMIN_PASSWORD});assert.equal(r.status,200);const list=await api('/api/license-admin','GET',null,r.cookie);assert.equal(list.status,200);assert(list.data.data.length>0);});
  await test('logout invalidates the server session',async()=>{assert.equal((await api('/api/auth/session','DELETE',null,employee)).status,200);assert.equal((await api('/api/personnel','GET',null,employee)).status,401);});
