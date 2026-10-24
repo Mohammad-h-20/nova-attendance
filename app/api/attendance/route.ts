@@ -30,7 +30,7 @@ export async function POST(req:Request){
   let method='MANUAL',verified2FA='NONE';
   if(!actor.systemAdmin){
    const grant=typeof body.verificationGrant==='string'?await database().verificationGrant.findUnique({where:{id:body.verificationGrant}}):null;
-   if(!grant||grant.userId!==actor.id||grant.consumedAt||grant.expiresAt.getTime()<=Date.now())throw Error('تأیید هویت معتبر لازم است؛ دوباره بررسی کنید.');
+   if(!grant||!['FACE','BIOMETRIC'].includes(grant.method)||grant.userId!==actor.id||grant.consumedAt||grant.expiresAt.getTime()<=Date.now())throw Error('تأیید هویت معتبر لازم است؛ دوباره بررسی کنید.');
    if(target.authGps){const place=await database().workplace.findUnique({where:{id:target.workplaceId||''}});if(!place||!Number.isFinite(body.latitude)||!Number.isFinite(body.longitude))throw Error('موقعیت معتبر و محل کار تخصیص‌یافته لازم است.');
     const rad=Math.PI/180,dlat=(body.latitude-place.latitude)*rad,dlon=(body.longitude-place.longitude)*rad,a=Math.sin(dlat/2)**2+Math.cos(place.latitude*rad)*Math.cos(body.latitude*rad)*Math.sin(dlon/2)**2;
     if(6371000*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a))>place.radiusMeters)throw Error('خارج از محدودهٔ مجاز محل کار هستید.');

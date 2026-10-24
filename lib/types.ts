@@ -128,7 +128,7 @@ export interface AttendanceLog {
   time: string;
   type: 'CHECK_IN' | 'CHECK_OUT';
   method: 'GPS' | 'WIFI' | 'DEVICE' | 'MANUAL' | 'QR_CODE';
-  verified2FA?: 'FACE' | 'VOICE' | 'NONE';
+  verified2FA?: 'FACE' | 'BIOMETRIC' | 'VOICE' | 'NONE'; // VOICE is retained only for historical records.
   workplaceId?: string;
   workplaceName?: string;
   projectId?: string;

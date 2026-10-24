@@ -1,18 +1,15 @@
-import base64, io, json, os, re, secrets, subprocess, threading
+import base64, io, os, secrets, threading
 import cv2
-import imageio_ffmpeg
 import numpy as np
 from PIL import Image, ImageOps
-from fastapi import FastAPI, HTTPException, Header, UploadFile, File, Form, Depends
+from fastapi import FastAPI, HTTPException, Header, Depends
 from pydantic import BaseModel
-from vosk import Model, KaldiRecognizer
 
 Image.MAX_IMAGE_PIXELS = 16_000_000
 app = FastAPI(docs_url=None, redoc_url=None)
 lock = threading.Lock()
 detector = cv2.FaceDetectorYN.create('models/detector.onnx', '', (320, 320), .9)
 recognizer = cv2.FaceRecognizerSF.create('models/recognizer.onnx', '')
-voice = Model('models/vosk-model-small-fa-0.42')
 
 def authenticate(x_verification_secret: str = Header(default='')):
     expected = os.environ.get('VERIFICATION_SERVICE_SECRET', '')
@@ -60,19 +57,3 @@ def face(body: FaceInput):
         raise HTTPException(422, 'عکس مرجع معتبر نیست؛ عکس پرسنلی را دوباره ثبت کنید.')
     score = float(np.dot(reference, feature) / (np.linalg.norm(reference) * np.linalg.norm(feature)))
     return {'matched': score >= float(os.environ.get('FACE_MATCH_THRESHOLD', '.363'))}
-
-def normalize(text):
-    return re.sub(r'[^\w\s]', '', text.replace('ي', 'ی').replace('ك', 'ک').replace('\u200c', ' ')).split()
-
-@app.post('/voice', dependencies=[Depends(authenticate)])
-async def speech(file: UploadFile = File(...), expected: str = Form(...)):
-    content = await file.read(5_000_001)
-    if not content or len(content) > 5_000_000 or len(expected) > 200:
-        raise HTTPException(422, 'صدای کوتاه و معتبر ضبط کنید.')
-    try:
-        decoded = subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-i', 'pipe:0', '-t', '12', '-ar', '16000', '-ac', '1', '-f', 's16le', 'pipe:1'], input=content, capture_output=True, timeout=15, check=True).stdout
-        rec = KaldiRecognizer(voice, 16000)
-        rec.AcceptWaveform(decoded)
-        text = json.loads(rec.FinalResult()).get('text', '')
-        return {'matched': ''.join(normalize(text)) == ''.join(normalize(expected)), 'transcript': text}
-    except Exception: raise HTTPException(422, 'پردازش صدا ناموفق بود؛ دوباره ضبط کنید.')

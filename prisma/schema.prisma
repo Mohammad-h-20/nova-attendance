@@ -262,6 +262,8 @@ model UserAccount {
  active Boolean @default(true)
  createdAt DateTime @default(now())
  sessions Session[]
+ passkeys PasskeyCredential[]
+ passkeyChallenges PasskeyChallenge[]
 }
 model Session {
  id String @id
@@ -340,4 +342,29 @@ model MigrationRecord {
  checksum String
  report Json
  createdAt DateTime @default(now())
+}
+
+model PasskeyCredential {
+ id String @id
+ userId String
+ rpId String
+ publicKey Bytes
+ counter BigInt @default(0)
+ transports String[] @default([])
+ createdAt DateTime @default(now())
+ user UserAccount @relation(fields:[userId], references:[id], onDelete:Cascade)
+ @@index([userId,rpId])
+}
+
+model PasskeyChallenge {
+ id String @id @default(uuid())
+ userId String
+ kind String
+ origin String
+ rpId String
+ challenge String
+ expiresAt DateTime
+ consumedAt DateTime?
+ user UserAccount @relation(fields:[userId], references:[id], onDelete:Cascade)
+ @@index([userId,expiresAt])
 }
