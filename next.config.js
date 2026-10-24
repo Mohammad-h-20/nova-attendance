@@ -3,7 +3,9 @@ const nextConfig = {
   reactStrictMode: false,
   distDir: process.env.NEXT_DIST_DIR || '.next',
   async headers() {
-    return [{ source: '/license-management', headers: [
+    return [{ source: '/portal/:path*', headers: [
+      { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), geolocation=(self)' }
+    ] }, { source: '/license-management', headers: [
       { key: 'X-Frame-Options', value: 'DENY' },
       { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" }
     ] }];
