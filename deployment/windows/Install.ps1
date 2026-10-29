@@ -16,6 +16,14 @@ function Secret {
 function PrivateFile([string]$file) {
  Native icacls.exe @($file,'/inheritance:r','/grant:r','*S-1-5-32-544:F','*S-1-5-18:F')
 }
+function InitdbPassword([string]$file,[string]$password) {
+ # initdb drops the Administrators group; its restricted token keeps the user's SID.
+ [IO.File]::WriteAllText($file,'')
+ $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+ Native icacls.exe @($file,'/inheritance:r','/grant:r','*S-1-5-32-544:F','*S-1-5-18:F',"*$($sid):(R,W)")
+ [IO.File]::WriteAllText($file,$password)
+ Native icacls.exe @($file,'/grant:r',"*$($sid):R")
+}
 function Readiness {
  try{ $r=Invoke-RestMethod http://127.0.0.1:3000/api/health -TimeoutSec 5; return $r.ready -eq $true }catch{return $false}
 }
@@ -82,9 +90,8 @@ try {
  if(!(Test-Path "$data\PG_VERSION")) {
   if((Test-Path $data) -and (Get-ChildItem $data -Force | Select-Object -First 1)) { throw 'Incomplete data directory found. It will not be deleted or reinitialized.' }
   New-Item -ItemType Directory -Path $data -Force | Out-Null
-  $pwFile="$root\install-private\init-password.txt"
-  [IO.File]::WriteAllText($pwFile,$settings.databaseAdmin)
-  PrivateFile $pwFile
+  $pwFile="$root\.initdb-password.txt"
+  InitdbPassword $pwFile $settings.databaseAdmin
   try{Native "$root\postgres\bin\initdb.exe" @('-D',$data,'-U','postgres','--encoding=UTF8','--locale=C','--auth-host=scram-sha-256','--auth-local=scram-sha-256',"--pwfile=$pwFile")}finally{Remove-Item -LiteralPath $pwFile -Force}
   Add-Content "$data\postgresql.conf" "`r`nlisten_addresses='127.0.0.1'`r`nport=15432`r`nshared_buffers='128MB'`r`nmax_connections=30`r`nlogging_collector=on`r`nlog_directory='log'"
  }
