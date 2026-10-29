@@ -24,6 +24,24 @@ function InitdbPassword([string]$file,[string]$password) {
  [IO.File]::WriteAllText($file,$password)
  Native icacls.exe @($file,'/grant:r',"*$($sid):R")
 }
+function DataPermissions([string]$data) {
+ # Do not traverse tablespace junctions or any path outside this owned cluster.
+ $pending=New-Object 'System.Collections.Generic.Queue[string]'
+ $pending.Enqueue($data)
+ while($pending.Count) {
+  $directory=$pending.Dequeue()
+  if((Get-Item -LiteralPath $directory -Force).Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'Data ACL repair refuses junctions and symlinks.'}
+  foreach($item in Get-ChildItem -LiteralPath $directory -Force) {
+   if($item.Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'Data ACL repair refuses junctions and symlinks.'}
+   if($item.PSIsContainer){$pending.Enqueue($item.FullName)}
+  }
+ }
+ # (OI)(CI) belongs on the directory. /T with these grants can empty file DACLs.
+ Native icacls.exe @($data,'/inheritance:r','/grant:r','*S-1-5-32-544:(OI)(CI)F','*S-1-5-18:(OI)(CI)F','*S-1-5-20:(OI)(CI)F','/Q')
+ if(Get-ChildItem -LiteralPath $data -Force | Select-Object -First 1) {
+  Native icacls.exe @((Join-Path $data '*'),'/reset','/T','/Q')
+ }
+}
 function Readiness {
  try{ $r=Invoke-RestMethod http://127.0.0.1:3000/api/health -TimeoutSec 5; return $r.ready -eq $true }catch{return $false}
 }
@@ -95,7 +113,7 @@ try {
   try{Native "$root\postgres\bin\initdb.exe" @('-D',$data,'-U','postgres','--encoding=UTF8','--locale=C','--auth-host=scram-sha-256','--auth-local=scram-sha-256',"--pwfile=$pwFile")}finally{Remove-Item -LiteralPath $pwFile -Force}
   Add-Content "$data\postgresql.conf" "`r`nlisten_addresses='127.0.0.1'`r`nport=15432`r`nshared_buffers='128MB'`r`nmax_connections=30`r`nlogging_collector=on`r`nlog_directory='log'"
  }
- Native icacls.exe @($data,'/inheritance:r','/grant:r','*S-1-5-32-544:(OI)(CI)F','*S-1-5-18:(OI)(CI)F','*S-1-5-20:(OI)(CI)F','/T','/Q')
+ DataPermissions $data
  $service=Get-CimInstance Win32_Service -Filter "Name='HozurakPostgres'"
  if($service -and $service.PathName -notlike "*$root\postgres\bin\pg_ctl.exe*") { throw 'Service ownership conflict.' }
  if(!$service) { Native "$root\postgres\bin\pg_ctl.exe" @('register','-N','HozurakPostgres','-D',$data,'-U','NT AUTHORITY\NetworkService','-S','auto') }

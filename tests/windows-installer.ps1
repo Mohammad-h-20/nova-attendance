@@ -50,5 +50,25 @@ if($PgBin) {
 }
 Native icacls.exe @($passwordFile,'/grant:r',"*$($sid):F")
 Remove-Item -LiteralPath $passwordFile -Force
+$data=Join-Path $temporary 'acl-data'
+New-Item -ItemType Directory (Join-Path $data 'nested') -Force | Out-Null
+Set-Content (Join-Path $data 'postgresql.conf') 'configuration preserved'
+Set-Content (Join-Path $data 'nested\records.bin') 'records preserved'
+# Keep the unprivileged test owner explicit, like initdb's cluster owner.
+Native icacls.exe @($data,'/grant:r',"*$($sid):(OI)(CI)F")
+$before=(Get-FileHash (Join-Path $data 'nested\records.bin')).Hash
+# Reproduce the old installer: inherited file rules are removed by the /T grant.
+Native icacls.exe @($data,'/inheritance:r','/grant:r','*S-1-5-32-544:(OI)(CI)F','*S-1-5-18:(OI)(CI)F','*S-1-5-20:(OI)(CI)F',"*$($sid):(OI)(CI)F",'/T','/Q')
+Assert ((Get-Acl (Join-Path $data 'postgresql.conf')).Access.Count -eq 0) 'Old file DACL bug was not reproduced'
+DataPermissions $data
+foreach($file in @((Join-Path $data 'postgresql.conf'),(Join-Path $data 'nested\records.bin'))) {
+ $rules=@((Get-Acl $file).Access | Where-Object {$_.IdentityReference.Translate([Security.Principal.SecurityIdentifier]).Value -eq 'S-1-5-20'})
+ Assert ($rules.Count -ge 1) 'NetworkService rule missing after repair'
+ Assert (($rules[0].FileSystemRights -band [Security.AccessControl.FileSystemRights]::ReadData) -ne 0) 'NetworkService cannot read data'
+ Assert ($rules[0].IsInherited) 'Data file should inherit directory policy'
+}
+Assert ((Get-FileHash (Join-Path $data 'nested\records.bin')).Hash -eq $before) 'Data content changed during ACL repair'
+DataPermissions $data
+Assert ((Get-FileHash (Join-Path $data 'nested\records.bin')).Hash -eq $before) 'Repeated ACL repair changed data'
 # Keep the tiny isolated test evidence; never touch installed services or real databases.
 Write-Output 'Installer checks passed: syntax, random secrets, native exit/arguments, ownership, rerun/version guard, tampering, traversal.'
