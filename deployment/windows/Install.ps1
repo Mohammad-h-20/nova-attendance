@@ -7,6 +7,12 @@ function Native([string]$exe,[string[]]$arguments) {
  & $exe @arguments
  if($LASTEXITCODE -ne 0) { throw "Native operation failed: $([IO.Path]::GetFileName($exe)) (exit $LASTEXITCODE)" }
 }
+function NativeScalar([string]$exe,[string[]]$arguments) {
+ $rows=@(& $exe @arguments)
+ if($LASTEXITCODE -ne 0){throw "Native query failed: $([IO.Path]::GetFileName($exe)) (exit $LASTEXITCODE)"}
+ # Windows PowerShell propagates empty native output even through a string cast.
+ return ($rows -join "`n").Trim()
+}
 function Secret {
  $bytes=New-Object byte[] 32
  $rng=[Security.Cryptography.RandomNumberGenerator]::Create()
@@ -113,22 +119,20 @@ try {
   try{Native "$root\postgres\bin\initdb.exe" @('-D',$data,'-U','postgres','--encoding=UTF8','--locale=C','--auth-host=scram-sha-256','--auth-local=scram-sha-256',"--pwfile=$pwFile")}finally{Remove-Item -LiteralPath $pwFile -Force}
   Add-Content "$data\postgresql.conf" "`r`nlisten_addresses='127.0.0.1'`r`nport=15432`r`nshared_buffers='128MB'`r`nmax_connections=30`r`nlogging_collector=on`r`nlog_directory='log'"
  }
- DataPermissions $data
  $service=Get-CimInstance Win32_Service -Filter "Name='HozurakPostgres'"
  if($service -and $service.PathName -notlike "*$root\postgres\bin\pg_ctl.exe*") { throw 'Service ownership conflict.' }
+ if(!$service -or $service.State -ne 'Running'){DataPermissions $data}
  if(!$service) { Native "$root\postgres\bin\pg_ctl.exe" @('register','-N','HozurakPostgres','-D',$data,'-U','NT AUTHORITY\NetworkService','-S','auto') }
  Start-Service HozurakPostgres
  $env:PGPASSWORD=$settings.databaseAdmin
  try {
-  $role=([string](& "$root\postgres\bin\psql.exe" -h 127.0.0.1 -p 15432 -U postgres -d postgres -tAc "SELECT 1 FROM pg_roles WHERE rolname='hozurak_app'")).Trim()
-  if($LASTEXITCODE -ne 0){throw 'Cannot connect to managed PostgreSQL.'}
+  $role=NativeScalar "$root\postgres\bin\psql.exe" @('-h','127.0.0.1','-p','15432','-U','postgres','-d','postgres','-tAc',"SELECT 1 FROM pg_roles WHERE rolname='hozurak_app'")
   if($role -ne '1') {
    $sql="$root\install-private\create-role.sql"
    [IO.File]::WriteAllText($sql,"CREATE ROLE hozurak_app LOGIN PASSWORD '$($settings.databaseApp)';")
    try{Native "$root\postgres\bin\psql.exe" @('-h','127.0.0.1','-p','15432','-U','postgres','-d','postgres','-v','ON_ERROR_STOP=1','-f',$sql)}finally{Remove-Item -LiteralPath $sql -Force}
   }
-  $db=([string](& "$root\postgres\bin\psql.exe" -h 127.0.0.1 -p 15432 -U postgres -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname='hozurak'")).Trim()
-  if($LASTEXITCODE -ne 0){throw 'Cannot inspect managed database.'}
+  $db=NativeScalar "$root\postgres\bin\psql.exe" @('-h','127.0.0.1','-p','15432','-U','postgres','-d','postgres','-tAc',"SELECT 1 FROM pg_database WHERE datname='hozurak'")
   if($db -ne '1') {Native "$root\postgres\bin\createdb.exe" @('-h','127.0.0.1','-p','15432','-U','postgres','-O','hozurak_app','hozurak')}
  }finally{Remove-Item Env:PGPASSWORD -ErrorAction SilentlyContinue}
  Write-Host '4/7 Configuring application and applying additive schema migrations...'
@@ -194,6 +198,7 @@ Database records and signing settings must be migrated together in a separate ba
  Start-Process notepad.exe -ArgumentList ('"'+$credentials+'"')
 }catch{
  Write-Host ('INSTALLATION STOPPED: '+$_.Exception.Message) -ForegroundColor Red
+ Write-Host ('Installer line: '+$_.InvocationInfo.ScriptLineNumber)
  Write-Host "No database was deleted. Details: $root\install-private\setup.log"
  try{Stop-Transcript | Out-Null}catch{}
  exit 1

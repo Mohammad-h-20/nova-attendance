@@ -14,6 +14,9 @@ Assert (($secrets | Select-Object -Unique).Count -eq 100) 'Secrets repeat'
 foreach($value in $secrets){Assert ($value -cmatch '^[a-f0-9]{64}$') 'Secret format'}
 Native $NodePath @('-e','if(process.argv[1].length!==11)process.exit(3)','with spaces')
 Reject {Native $NodePath @('-e','process.exit(7)')}
+Assert ((NativeScalar $NodePath @('-e','process.exit(0)')) -ceq '') 'Zero rows must return an empty string'
+Assert ((NativeScalar $NodePath @('-e','process.stdout.write(String(1))')) -ceq '1') 'Scalar value was lost'
+Reject {NativeScalar $NodePath @('-e','process.exit(7)')}
 $temporary=Join-Path $env:TEMP ('hozurak-installer-test-'+[guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory $temporary | Out-Null
 ValidateDestination "$temporary\missing" 'release-a'
