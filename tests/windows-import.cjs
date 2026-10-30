@@ -1,0 +1,53 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{spawnSync}=require('node:child_process');
+const {PrismaClient,Prisma}=require('@prisma/client');
+const {merge,prepareSource,localUrl,migrationsMatch}=require('../deployment/windows/import/Merge.cjs');
+const {snapshot,equal,createData}=require('../scripts/transfer-database.cjs');
+const root=path.resolve(__dirname,'..'),work=process.env.HOZURAK_IMPORT_TEST_WORK;
+if(!work||!path.resolve(work).startsWith(path.join(root,'.local-backups','import-test-')))throw Error('Isolated import test work directory required');
+const sourceDb=new PrismaClient({datasources:{db:{url:process.env.IMPORT_TEST_SOURCE_URL}},log:[]});
+const targetDb=new PrismaClient({datasources:{db:{url:process.env.IMPORT_TEST_TARGET_URL}},log:[]});
+const models=Prisma.dmmf.datamodel.models,secret='isolated-license-key-'.repeat(3);
+const info=JSON.parse(fs.readFileSync(path.join(root,'.local-backups/Runflare-Full-Backup-20261030.report.json'),'utf8'));
+let number=0;const newRun=()=>{const dir=path.join(work,'run-'+(++number));fs.mkdirSync(dir);return dir};
+function dump(file){const url=new URL(process.env.IMPORT_TEST_TARGET_URL);const result=spawnSync(path.join(root,'.local-backups/windows-installer-build/Hozurak-Setup/payload/postgres/bin/pg_dump.exe'),['-h','127.0.0.1','-p','16437','-U','hozurak_app','-d',url.pathname.slice(1),'-Fc','--no-owner','--no-privileges','-f',file],{env:{...process.env,PGPASSWORD:decodeURIComponent(url.password)},stdio:'pipe'});assert.equal(result.status,0);assert.equal(fs.readFileSync(file).subarray(0,5).toString(),'PGDMP')}
+async function main(){
+ for(const url of ['postgresql://x@remote.example:15432/hozurak','postgresql://x@127.0.0.1:5432/hozurak','postgresql://x@127.0.0.1:15432/other'])assert.throws(()=>localUrl(url,'hozurak'));
+ assert.equal(localUrl('postgresql://x@127.0.0.1:15432/hozurak','hozurak').hostname,'127.0.0.1');
+ const original=await snapshot(sourceDb),sourceOwner=original.UserAccount.find(x=>x.systemAdmin);
+ const owner=await targetDb.userAccount.create({data:{...sourceOwner,id:'preserve-windows-owner',passwordHash:'preserve-existing-password'}});
+ await targetDb.userPreference.create({data:{userId:owner.id,value:{theme:'rose'}}});
+ await targetDb.session.create({data:{id:'preserve-existing-session',userId:owner.id,expiresAt:new Date(Date.now()+3600000)}});
+ const before=await snapshot(targetDb);
+ const prepared=prepareSource(original,before,secret);
+ assert.notEqual(prepared.source.ManagedLicense[0].key,original.ManagedLicense[0].key);
+ assert.equal(original.ManagedLicense[0].key,(await sourceDb.managedLicense.findFirst()).key);
+ assert.deepEqual(prepared.source.ManagedLicense[0].history,original.ManagedLicense[0].history);
+ const bad=structuredClone(original);bad.ManagedLicense[0].maxPersonnel++;
+ assert.throws(()=>prepareSource(bad,before,secret));
+ const migrationRoot=path.join(root,'.local-backups/windows-installer-build/Hozurak-Setup/payload/app/prisma/migrations');
+ assert(!migrationsMatch([{migration_name:'one',checksum:'a'}],[{migration_name:'other',checksum:'a'}],migrationRoot));
+ const invoke=async(extra={})=>{const runDir=newRun();return {runDir,result:await merge({sourceDb,targetDb,secret,models,runDir,expectedCounts:info.counts,migrationRoot,backupTarget:()=>dump(path.join(runDir,'target-before.backup')),...extra})}};
+ const first=await invoke();assert(first.result.inserted>0);
+ assert.equal((await targetDb.userAccount.findUnique({where:{id:owner.id}})).passwordHash,'preserve-existing-password');
+ assert.deepEqual((await targetDb.userPreference.findUnique({where:{userId:owner.id}})).value,{theme:'rose'});
+ assert.equal(await targetDb.personnel.count(),10);assert.equal(await targetDb.attendanceLog.count(),42);assert.equal(await targetDb.request.count(),23);assert.equal(await targetDb.userAccount.count(),11);assert.equal(await targetDb.session.count(),1);
+ const after=await snapshot(targetDb);
+ for(const model of models){const pk=model.fields.find(x=>x.isId).name;for(const row of before[model.name])assert(equal(row,after[model.name].find(x=>x[pk]===row[pk])))}
+ const license=await targetDb.managedLicense.findFirst(),[encoded,sig]=license.key.slice(5).split('.');assert.equal(crypto.createHmac('sha256',secret).update(encoded).digest('hex').slice(0,32),sig);
+ for(const field of ['validUntil','licenseType','maxPersonnel','maxInstallations','enabled','issuedAt'])assert.equal(license[field],original.ManagedLicense[0][field]);
+ assert.equal((await targetDb.appSetting.findUnique({where:{id:'active-license'}})).value.key,license.key);
+ assert(JSON.parse(fs.readFileSync(path.join(first.runDir,'completed.json'),'utf8')).committed);
+ assert.equal((await invoke()).result.inserted,0);
+ const parallel=await Promise.allSettled([invoke(),invoke()]);assert(parallel.some(x=>x.status==='fulfilled'));assert.equal(await targetDb.personnel.count(),10);assert.equal(await targetDb.attendanceLog.count(),42);
+ console.log('PASS full merge: real native target backup, 10 personnel, 42 traffic, 23 requests, owner/password/session/preferences retained, license terms and signature, repeated and concurrent imports.');
+ const person=await targetDb.personnel.findFirst(),project=await targetDb.project.findFirst();
+ await targetDb.personnel.update({where:{id:person.id},data:{firstName:'keep-target-edit'}});await targetDb.project.delete({where:{id:project.id}});
+ await assert.rejects(invoke(),/Conflicting target/);
+ assert.equal((await targetDb.personnel.findUnique({where:{id:person.id}})).firstName,'keep-target-edit');assert.equal(await targetDb.project.findUnique({where:{id:project.id}}),null);
+ console.log('PASS conflicting existing data aborts the merge without adding otherwise missing records.');
+ const sourcePerson=original.Personnel.find(x=>x.id===person.id);await targetDb.personnel.update({where:{id:person.id},data:{firstName:sourcePerson.firstName}});
+ await assert.rejects(invoke({backupTarget:()=>{throw Error('backup-test-failed')}}),/backup-test-failed/);assert.equal(await targetDb.project.findUnique({where:{id:project.id}}),null);
+ const failCounts={...info.counts,Personnel:999};await assert.rejects(invoke({expectedCounts:failCounts}),/source count mismatch/);
+ console.log('PASS target backup failure and mismatched source cancel before insertion; URL guards reject remote/wrong databases.');
+}
+main().catch(error=>{console.error(error);process.exitCode=1}).finally(async()=>{await sourceDb.$disconnect();await targetDb.$disconnect()});
