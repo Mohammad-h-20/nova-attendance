@@ -1,0 +1,43 @@
+require('../scripts/register.cjs');
+const assert=require('node:assert/strict');
+const {execFileSync}=require('node:child_process');
+const fs=require('node:fs');
+const {PrismaClient}=require('@prisma/client');
+const {planTransfer}=require('../scripts/transfer-database.cjs');
+const source={UserAccount:[{id:'local-owner',username:'owner',systemAdmin:true,personnelId:null,active:true,passwordHash:'local'}],AuditEvent:[{id:'audit',userId:'local-owner'}],Personnel:[{id:'p',username:'worker',nationalCode:'n',personnelCode:'c'}]};
+const target={UserAccount:[{...source.UserAccount[0],id:'cloud-owner',passwordHash:'cloud'}]};
+const plan=planTransfer(source,target);
+assert.equal(plan.conflicts.length,0);assert.equal(plan.inserts.find(i=>i.model==='AuditEvent').row.userId,'cloud-owner');assert.equal(plan.inserts.filter(i=>i.model==='UserAccount').length,0);
+assert.equal(planTransfer(source,{...target,Personnel:[{...source.Personnel[0],id:'other'}]}).conflicts.length,1);
+assert.equal(planTransfer(source,{...target,Personnel:[{...source.Personnel[0],username:'changed'}]}).conflicts.length,1);
+assert.equal(planTransfer({Session:[{id:'s'}],VerificationGrant:[{id:'g'}]},{}).inserts.length,0);
+console.log('PASS owner mapping, unique collisions, content conflicts, transient exclusion');
+const schema='transfer_test_'+Date.now(),base=process.env.DATABASE_URL;
+const url=new URL(base);url.searchParams.set('schema',schema);
+const admin=new PrismaClient({datasources:{db:{url:base}}});
+const test=new PrismaClient({datasources:{db:{url:url.toString()}}});
+const file='.local-backups/transfer-test-'+Date.now()+'.json';
+async function main(){
+ await admin.$executeRawUnsafe(`CREATE SCHEMA "${schema}"`);
+ execFileSync(process.execPath,['node_modules/prisma/build/index.js','migrate','deploy'],{env:{...process.env,DATABASE_URL:url.toString()},stdio:'pipe'});
+ const owner=await admin.userAccount.findFirst({where:{systemAdmin:true}});
+ await test.userAccount.create({data:{...owner,id:'existing-cloud-owner',passwordHash:'preserve-test-password'}});
+ const license=await admin.managedLicense.findFirst();
+ await test.managedLicense.create({data:{...license,id:'existing-cloud-license',key:'cloud-test-license'}});
+ await test.appSetting.create({data:{id:'active-license',value:{key:'cloud-test-license'}}});
+ fs.writeFileSync(file,JSON.stringify({databaseUrl:url.toString()}),{mode:0o600});
+ const run=()=>JSON.parse(execFileSync(process.execPath,['scripts/transfer-database.cjs','--target-file',file,'--apply'],{env:process.env,encoding:'utf8'}).trim());
+ const first=run();assert(first.insertCount>0);
+ assert.equal(await test.personnel.count(),await admin.personnel.count());
+ assert.equal(await test.attendanceLog.count(),await admin.attendanceLog.count());
+ assert.equal((await test.userAccount.findUnique({where:{id:'existing-cloud-owner'}})).passwordHash,'preserve-test-password');
+ assert.equal(await test.managedLicense.count(),1);assert.equal(await test.session.count(),0);
+ assert.equal(run().insertCount,0);
+ console.log('PASS full transfer, target preservation, owner remapping, repeat import without duplicates');
+ // A target conflict must abort the entire import, including otherwise missing rows.
+ const person=await test.personnel.findFirst();await test.personnel.update({where:{id:person.id},data:{firstName:'target-change'}});
+ const project=await test.project.findFirst();await test.project.delete({where:{id:project.id}});
+ assert.throws(run);assert.equal(await test.project.findUnique({where:{id:project.id}}),null);
+ console.log('PASS conflicting target data aborts before any additions');
+}
+main().catch(e=>{console.error(e.message);process.exitCode=1}).finally(async()=>{await test.$disconnect();await admin.$executeRawUnsafe(`DROP SCHEMA "${schema}" CASCADE`);await admin.$disconnect();fs.rmSync(file,{force:true});});
