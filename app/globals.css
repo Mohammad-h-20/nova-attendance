@@ -200,7 +200,7 @@ input, select, textarea { min-width: 0; }
  .report-table tfoot { @apply font-bold text-purple-700 dark:text-purple-300; background:rgb(var(--accent-500)/.07); }
  .report-table .report-person-cell { min-width:150px; }
  .report-actions-cell { @apply text-center; }
- .report-number { font-variant-numeric:tabular-nums; font-feature-settings:'tnum'; }
+ .report-number { font-variant-numeric:tabular-nums; font-feature-settings: 'ss01' 1, 'cv01' 1, 'tnum' 1; letter-spacing: 0.015em; }
  .report-time { @apply inline-block rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-1.5 font-bold text-sm; font-variant-numeric:tabular-nums; }
  .report-traffic-badge { @apply inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold; }
  .report-table-hint { @apply border-t border-slate-200 dark:border-slate-700 px-5 py-3 text-[11px] leading-6 text-slate-500; }

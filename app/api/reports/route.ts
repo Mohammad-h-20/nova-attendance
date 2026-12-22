@@ -4,7 +4,7 @@ import { NextResponse } from 'next/server';
 import { requireAccess,allowed,inScope } from '@/lib/auth';
 import { database } from '@/lib/database';
 import { dataStore } from '@/lib/store';
-import { dailyAttendance,totalAttendance,dayNumber } from '@/lib/attendance-engine';
+import { dailyAttendance,equivalentWorkDays,totalAttendance,dayNumber } from '@/lib/attendance-engine';
 import { normalizeDate,validDate,currentMonthRange } from '@/lib/request-rules';
 export async function GET(req:Request){
  const actor=await requireAccess();if(actor instanceof NextResponse)return actor;
@@ -16,7 +16,7 @@ export async function GET(req:Request){
  if(q.get('personnelId'))people=people.filter(p=>p.id===q.get('personnelId'));
  if(q.get('groupId'))people=people.filter(p=>p.groupId===q.get('groupId'));
  const [logs,requests,shifts,holidays,settings,policies,shiftRevisions,assignments]=await Promise.all([dataStore.getAttendanceLogs(),dataStore.getRequests(),dataStore.getShifts(),dataStore.getHolidays(),dataStore.getRequestSettings(),dataStore.getWorkPolicies(),database().shiftRevision.findMany(),database().shiftAssignmentRevision.findMany()]);
- const summaries=people.map(person=>{const rows=dailyAttendance({person,logs,requests,shifts,holidays,settings,shiftRevisions,assignments},from,to);return {id:person.id,name:`${person.firstName} ${person.lastName}`,code:person.personnelCode,totals:totalAttendance(rows),rows,policy:policies.find(p=>p.id===person.workPolicyId)||null};});
+ const summaries=people.map(person=>{const rows=dailyAttendance({person,logs,requests,shifts,holidays,settings,shiftRevisions,assignments},from,to);return {id:person.id,name:`${person.firstName} ${person.lastName}`,code:person.personnelCode,totals:{...totalAttendance(rows),equivalentDays:equivalentWorkDays(rows,holidays)},rows,policy:policies.find(p=>p.id===person.workPolicyId)||null};});
  const ids=new Set(people.map(p=>p.id));
  if(['leaves','leave-details'].includes(q.get('mode')||'')){
   for(const summary of summaries){

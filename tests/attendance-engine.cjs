@@ -1,6 +1,6 @@
 require('../scripts/register.cjs');
 const assert=require('node:assert/strict');
-const {dailyAttendance,totalAttendance}=require('../lib/attendance-engine.ts');
+const {dailyAttendance,equivalentWorkDays,totalAttendance}=require('../lib/attendance-engine.ts');
 const {normalizePermissions}=require('../lib/permissions.ts');
 const {hashPassword,verifyPassword}=require('../lib/passwords.ts');
 let passed=0;
@@ -44,4 +44,20 @@ test('four attendance days remain distinct from a five-day work obligation',()=>
 test('unpaired traffic remains visible while a day without records stays out of traffic',()=>{const rows=report([log('08:00','CHECK_IN')],{},day,'1405-06-02');assert.equal(rows.filter(r=>r.hasTraffic).length,1);assert.equal(rows[0].incomplete,1);assert.equal(rows[1].hasTraffic,false)});
 test('overnight work attribution does not invent a traffic date before the first record',()=>{const rows=report([log('00:30','CHECK_IN','1405-06-02'),log('06:00','CHECK_OUT','1405-06-02')],{shifts:[{...shift,startTime:'22:00',endTime:'06:00'}]},day,'1405-06-02');assert(rows[0].presence>0);assert.equal(rows[0].hasTraffic,false);assert.equal(rows[1].hasTraffic,true);assert.deepEqual(rows.filter(r=>r.hasTraffic).map(r=>r.date),['1405-06-02'])});
 test('password hashes reject incorrect password',()=>{const hash=hashPassword('strong-password-123');assert(!hash.includes('strong-password-123'));assert(verifyPassword('strong-password-123',hash));assert(!verifyPassword('wrong',hash))});
+
+
+test('monthly workday equivalents exclude Fridays and overlapping holidays from the full-month threshold',()=>{
+ const rows=[
+  {date:'1405-06-01',dayOfWeek:'یکشنبه',presence:440},
+  {date:'1405-06-02',dayOfWeek:'دوشنبه',presence:440},
+  {date:'1405-06-05',dayOfWeek:'پنج‌شنبه',presence:0},
+  {date:'1405-06-06',dayOfWeek:'جمعه',presence:0},
+ ];
+ const holidays=[{date:'1405/06/05'},{date:'1405-06-06'}];
+ assert.equal(equivalentWorkDays(rows,holidays),4);
+ rows[1].presence=220;
+ assert.equal(equivalentWorkDays(rows,holidays),1.5);
+ assert.equal(equivalentWorkDays([...rows,{date:'1405-07-01',dayOfWeek:'چهارشنبه',presence:880}],holidays),2.5);
+ assert.equal(equivalentWorkDays(rows.map(row=>({...row,presence:0})),holidays),0);
+});
 console.log(`${passed} engine/security checks passed`);
