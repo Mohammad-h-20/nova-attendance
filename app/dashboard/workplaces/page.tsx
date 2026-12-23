@@ -18,18 +18,19 @@ import { Workplace } from '@/lib/types';
 export default function WorkplacesListPage() {
   const [workplaces, setWorkplaces] = useState<Workplace[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [search, setSearch] = useState('');
 
   const fetchWorkplaces = async () => {
     setLoading(true);
+    setError('');
     try {
-      const res = await fetch('/api/workplaces');
+      const res = await fetch('/api/workplaces', { cache: 'no-store' });
       const data = await res.json();
-      if (data.success) {
-        setWorkplaces(data.data);
-      }
-    } catch (e) {
-      console.error(e);
+      if (!res.ok || !data.success) throw new Error(data.error || 'بارگذاری لیست محل‌های کار ناموفق بود.');
+      setWorkplaces(data.data);
+    } catch (e: any) {
+      setError(e.message || 'خطا در ارتباط با سرور. دوباره تلاش کنید.');
     } finally {
       setLoading(false);
     }
@@ -41,14 +42,14 @@ export default function WorkplacesListPage() {
 
   const handleDelete = async (id: string) => {
     if (!confirm('آیا از حذف این محل کار اطمینان دارید؟')) return;
+    setError('');
     try {
-      const res = await fetch(`/api/workplaces?id=${id}`, { method: 'DELETE' });
+      const res = await fetch(`/api/workplaces?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
       const data = await res.json();
-      if (data.success) {
-        setWorkplaces(workplaces.filter(w => w.id !== id));
-      }
-    } catch (e) {
-      console.error(e);
+      if (!res.ok || !data.success) throw new Error(data.error || 'حذف محل کار ناموفق بود.');
+      setWorkplaces(workplaces.filter(w => w.id !== id));
+    } catch (e: any) {
+      setError(e.message || 'خطا در حذف محل کار.');
     }
   };
 
@@ -73,33 +74,46 @@ export default function WorkplacesListPage() {
 
         <Link
           href="/dashboard/workplaces/new"
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-bold text-xs shadow-md shadow-purple-600/20 active:scale-95 transition-all"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-bold text-xs shadow-md shadow-purple-600/20 active:scale-95 transition-colors"
         >
           <Plus className="w-4 h-4" />
           <span>افزودن محل کار جدید</span>
         </Link>
       </div>
 
+      {error && (
+        <p role="alert" className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-200 text-xs font-bold">
+          {error}
+        </p>
+      )}
+
       {/* Search Bar */}
       <div className="bg-surface dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center gap-3">
         <div className="relative flex-1">
           <input
-            type="text"
+            type="search"
+            aria-label="جستجوی محل کار بر اساس نام، شهر یا آدرس"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="جستجو بر اساس نام محل کار، شهر یا آدرس..."
-            className="w-full pl-4 pr-10 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600"
+            placeholder="جستجو بر اساس نام محل کار، شهر یا آدرس…"
+            className="w-full pl-4 pr-10 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-600"
           />
-          <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
         </div>
       </div>
+
+      {loading && (
+        <div role="status" className="surface-card p-10 text-center text-xs text-slate-500">
+          در حال دریافت محل‌های کار…
+        </div>
+      )}
 
       {/* Workplaces Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {filtered.map((wp) => (
           <div
             key={wp.id}
-            className="bg-surface dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
+            className="bg-surface dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm hover:shadow-md transition-colors flex flex-col justify-between"
           >
             <div>
               <div className="flex items-center justify-between mb-3">
@@ -125,7 +139,7 @@ export default function WorkplacesListPage() {
               <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2 text-xs">
                 <div className="flex items-center justify-between text-slate-500">
                   <span>مختصات جغرافیایی:</span>
-                  <span className="font-bold text-purple-700 dark:text-purple-300 dir-ltr">{wp.latitude.toFixed(4)}, {wp.longitude.toFixed(4)}</span>
+                  <span dir="ltr" className="font-bold text-purple-700 dark:text-purple-300 report-number">{wp.latitude.toFixed(4)}, {wp.longitude.toFixed(4)}</span>
                 </div>
 
                 {wp.wifiBssids && wp.wifiBssids.length > 0 && (
@@ -149,17 +163,20 @@ export default function WorkplacesListPage() {
               <div className="flex gap-2">
                 <Link
                   href={`/dashboard/workplaces/new?edit=${wp.id}`}
-                  className="p-2 text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950/40 rounded-xl transition-colors"
+                  aria-label={`ویرایش محل کار ${wp.name}`}
+                  className="p-2 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 rounded-xl transition-colors"
                   title="ویرایش محل کار"
                 >
-                  <Edit2 className="w-4 h-4" />
+                  <Edit2 className="w-4 h-4" aria-hidden="true" />
                 </Link>
                 <button
+                  type="button"
                   onClick={() => handleDelete(wp.id)}
-                  className="p-2 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-xl transition-colors"
+                  aria-label={`حذف محل کار ${wp.name}`}
+                  className="p-2 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-xl transition-colors"
                   title="حذف محل کار"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
             </div>

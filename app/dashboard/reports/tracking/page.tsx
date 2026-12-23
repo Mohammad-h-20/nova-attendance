@@ -16,7 +16,7 @@ const WorkplaceMap = dynamic(() => import('@/components/WorkplaceMap'), {
   ssr: false,
   loading: () => (
     <div className="w-full h-80 bg-slate-100 dark:bg-slate-800 rounded-2xl flex items-center justify-center text-xs text-slate-400">
-      در حال آماده‌سازی نقشه رهگیری پرسنل...
+      در حال آماده‌سازی نقشه رهگیری پرسنل…
     </div>
   ),
 });
@@ -110,7 +110,7 @@ export default function TrackingReportPage() {
 
         <button
           onClick={() => {}}
-          className="px-8 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-bold text-xs shadow-md shadow-purple-600/20 active:scale-95 transition-all flex items-center gap-2 shrink-0"
+          className="px-8 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-bold text-xs shadow-md shadow-purple-600/20 active:scale-95 transition-colors flex items-center gap-2 shrink-0"
         >
           <Search className="w-4 h-4" />
           <span>مشاهده گزارش</span>

@@ -93,7 +93,7 @@ function ProjectsContent() {
 
         <button
           onClick={() => setModalOpen(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-bold text-xs shadow-md shadow-purple-600/20 active:scale-95 transition-all"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-bold text-xs shadow-md shadow-purple-600/20 active:scale-95 transition-colors"
         >
           <Plus className="w-4 h-4" />
           <span>پروژه جدید</span>
@@ -105,7 +105,7 @@ function ProjectsContent() {
         {projects.map((prj) => (
           <div
             key={prj.id}
-            className="bg-surface dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
+            className="bg-surface dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm hover:shadow-md transition-colors flex flex-col justify-between"
           >
             <div>
               <div className="flex items-center justify-between mb-3">
@@ -218,7 +218,7 @@ function ProjectsContent() {
 
 export default function ProjectsSettingsPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-xs text-slate-400">در حال بارگذاری پروژه‌ها...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-xs text-slate-400">در حال بارگذاری پروژه‌ها…</div>}>
       <ProjectsContent />
     </Suspense>
   );

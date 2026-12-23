@@ -87,7 +87,7 @@ export default function DevicesPage() {
 
         <button
           onClick={() => setShowAdd(!showAdd)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-bold text-xs shadow-md shadow-purple-600/20 active:scale-95 transition-all"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-bold text-xs shadow-md shadow-purple-600/20 active:scale-95 transition-colors"
         >
           <Plus className="w-4 h-4" />
           <span>افزودن دستگاه جدید</span>

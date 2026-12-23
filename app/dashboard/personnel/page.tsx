@@ -21,6 +21,7 @@ import { Personnel } from '@/lib/types';
 export default function PersonnelListPage() {
   const [personnelList, setPersonnelList] = useState<Personnel[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState<'default' | 'code-asc' | 'code-desc' | 'family-az' | 'name-az' | 'newest' | 'oldest'>('default');
   const [filterGroup, setFilterGroup] = useState('همه');
@@ -28,14 +29,14 @@ export default function PersonnelListPage() {
 
   const fetchPersonnel = async () => {
     setLoading(true);
+    setError('');
     try {
-      const res = await fetch('/api/personnel');
+      const res = await fetch('/api/personnel', { cache: 'no-store' });
       const data = await res.json();
-      if (data.success) {
-        setPersonnelList(data.data);
-      }
-    } catch (e) {
-      console.error(e);
+      if (!res.ok || !data.success) throw new Error(data.error || 'بارگذاری لیست پرسنل ناموفق بود.');
+      setPersonnelList(data.data);
+    } catch (e: any) {
+      setError(e.message || 'خطا در ارتباط با سرور. دوباره تلاش کنید.');
     } finally {
       setLoading(false);
     }
@@ -46,15 +47,15 @@ export default function PersonnelListPage() {
   }, []);
 
   const handleDelete = async (id: string) => {
-    if (!confirm('آیا از حذف این پرسنل اطمینان دارید؟')) return;
+    if (!confirm('آیا از غیرفعال‌سازی این پرسنل اطمینان دارید؟')) return;
+    setError('');
     try {
-      const res = await fetch(`/api/personnel?id=${id}`, { method: 'DELETE' });
+      const res = await fetch(`/api/personnel?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
       const data = await res.json();
-      if (data.success) {
-        setPersonnelList(personnelList.filter(p => p.id !== id));
-      }
-    } catch (e) {
-      console.error(e);
+      if (!res.ok || !data.success) throw new Error(data.error || 'عملیات ناموفق بود.');
+      fetchPersonnel();
+    } catch (e: any) {
+      setError(e.message || 'خطا در غیرفعال‌سازی پرسنل.');
     }
   };
 
@@ -108,24 +109,31 @@ export default function PersonnelListPage() {
 
         <Link
           href="/dashboard/personnel/new"
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-bold text-xs shadow-md shadow-purple-600/20 active:scale-95 transition-all"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-bold text-xs shadow-md shadow-purple-600/20 active:scale-95 transition-colors"
         >
           <Plus className="w-4 h-4" />
           <span>افزودن پرسنل جدید</span>
         </Link>
       </div>
 
+      {error && (
+        <p role="alert" className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-200 text-xs font-bold">
+          {error}
+        </p>
+      )}
+
       {/* Search / Sort / Filter Bar */}
       <div className="bg-surface dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
         <div className="relative flex-1">
           <input
-            type="text"
+            type="search"
+            aria-label="جستجو بر اساس نام، کد ملی یا کد پرسنلی"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="جستجو بر اساس نام، نام خانوادگی، کد ملی یا کد پرسنلی..."
-            className="w-full pl-4 pr-10 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600"
+            placeholder="جستجو بر اساس نام، نام خانوادگی، کد ملی یا کد پرسنلی…"
+            className="w-full pl-4 pr-10 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-600"
           />
-          <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
@@ -171,8 +179,8 @@ export default function PersonnelListPage() {
             </select>
           </div>
         </div>
-        <div className="text-[11px] text-slate-400 font-bold">
-          {sorted.length} نفر از {personnelList.length} پرسنل نمایش داده می‌شود
+        <div className="text-[11px] text-slate-500 font-bold report-number">
+          {sorted.length.toLocaleString('fa-IR')} نفر از {personnelList.length.toLocaleString('fa-IR')} پرسنل نمایش داده می‌شود
         </div>
       </div>
 
@@ -238,44 +246,64 @@ export default function PersonnelListPage() {
                     </div>
                   </td>
                   <td className="py-3.5 px-4 text-center">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border whitespace-nowrap ${
+                      p.status === 'ACTIVE'
+                        ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                        : p.status === 'LEAVE'
+                        ? 'bg-amber-50 dark:bg-amber-950 text-amber-800 dark:text-amber-200 border-amber-200 dark:border-amber-800'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                    }`}>
+                      <span className={`w-1.5 h-1.5 rounded-full ${p.status === 'ACTIVE' ? 'bg-emerald-500' : p.status === 'LEAVE' ? 'bg-amber-500' : 'bg-slate-400'}`} aria-hidden="true" />
                       <span>{p.status === 'ACTIVE' ? 'فعال' : p.status === 'LEAVE' ? 'مرخصی' : 'غیرفعال'}</span>
                     </span>
                   </td>
                   <td className="py-3.5 px-4 text-center">
                     <div className="flex items-center justify-center gap-1.5">
-                      <Link href={`/dashboard/requests?personnelId=${p.id}`} aria-label={`درخواست‌های ${p.firstName} ${p.lastName}`} title="درخواست‌های پرسنل" className="p-2 text-purple-700 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-950 rounded-lg"><ClipboardList size={18} /></Link>
+                      <Link href={`/dashboard/requests?personnelId=${p.id}`} aria-label={`درخواست‌های ${p.firstName} ${p.lastName}`} title="درخواست‌های پرسنل" className="p-2 text-purple-700 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-950 rounded-lg transition-colors"><ClipboardList size={18} aria-hidden="true" /></Link>
                       <Link
                         href={`/dashboard/personnel/new?edit=${p.id}`}
-                        className="p-1.5 text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950 rounded-lg transition-colors"
+                        aria-label={`ویرایش ${p.firstName} ${p.lastName}`}
+                        className="p-2 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950 rounded-lg transition-colors"
                         title="ویرایش پرسنل"
                       >
-                        <Edit2 className="w-4 h-4" />
+                        <Edit2 className="w-4 h-4" aria-hidden="true" />
                       </Link>
                       <button
+                        type="button"
                         onClick={() => handleDelete(p.id)}
-                        className="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950 rounded-lg transition-colors"
-                        title="حذف پرسنل"
+                        aria-label={`غیرفعال‌سازی ${p.firstName} ${p.lastName}`}
+                        className="p-2 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950 rounded-lg transition-colors"
+                        title="غیرفعال‌سازی پرسنل"
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 className="w-4 h-4" aria-hidden="true" />
                       </button>
                     </div>
                   </td>
                 </tr>
               ))}
+              {loading && (
+                <tr>
+                  <td colSpan={8} role="status" className="py-10 text-center text-xs text-slate-500">
+                    در حال دریافت لیست پرسنل…
+                  </td>
+                </tr>
+              )}
               {sorted.length === 0 && !loading && (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-slate-400">
-                    <Users className="w-10 h-10 mx-auto mb-2 text-slate-300 dark:text-slate-600" />
-                    <div className="font-bold text-slate-600 dark:text-slate-300 text-sm">هیچ پرسنلی در سامانه ثبت نشده است</div>
-                    <Link
-                      href="/dashboard/personnel/new"
-                      className="mt-3 inline-flex items-center gap-1.5 px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-bold shadow-md"
-                    >
-                      <Plus className="w-4 h-4" />
-                      <span>افزودن اولین پرسنل</span>
-                    </Link>
+                  <td colSpan={8} className="py-12 text-center text-slate-500">
+                    <Users className="w-10 h-10 mx-auto mb-2 text-slate-300 dark:text-slate-600" aria-hidden="true" />
+                    <div className="font-bold text-slate-700 dark:text-slate-300 text-sm">
+                      {personnelList.length === 0 ? 'هیچ پرسنلی در سامانه ثبت نشده است' : 'موردی با فیلترهای انتخابی پیدا نشد'}
+                    </div>
+                    {personnelList.length === 0 && (
+                      <Link
+                        href="/dashboard/personnel/new"
+                        className="mt-3 inline-flex items-center gap-1.5 btn-primary text-xs"
+                      >
+                        <Plus className="w-4 h-4" aria-hidden="true" />
+                        <span>افزودن اولین پرسنل</span>
+                      </Link>
+                    )}
                   </td>
                 </tr>
               )}

@@ -337,7 +337,7 @@ export default function RolesPage() {
         </div>
 
         {loading ? (
-          <div className="p-12 text-center text-slate-400 text-xs">در حال دریافت اطلاعات نقش‌ها...</div>
+          <div className="p-12 text-center text-slate-400 text-xs">در حال دریافت اطلاعات نقش‌ها…</div>
         ) : filteredRoles.length === 0 ? (
           <div className="p-12 text-center space-y-3">
             <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto text-slate-400">
@@ -623,7 +623,7 @@ export default function RolesPage() {
                   disabled={saving}
                   className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md shadow-blue-500/20 transition disabled:opacity-50"
                 >
-                  {saving ? 'در حال ذخیره‌سازی...' : 'ذخیره و تایید دسترسی'}
+                  {saving ? 'در حال ذخیره‌سازی…' : 'ذخیره و تایید دسترسی'}
                 </button>
               </div>
             </form>

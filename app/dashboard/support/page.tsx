@@ -115,7 +115,7 @@ export default function SupportPage() {
           <h3 className="font-bold text-sm text-slate-900 dark:text-white">پشتیبانی آنلاین</h3>
           <p className="text-xs text-slate-400">پیام‌رسان بله و ایتا</p>
           <div className="font-bold text-slate-700 dark:text-slate-200 text-xs font-mono">
-            @NovaAttendanceSupport
+            @HozurakSupport
           </div>
         </div>
 
@@ -126,7 +126,7 @@ export default function SupportPage() {
           <h3 className="font-bold text-sm text-slate-900 dark:text-white">ایمیل پشتیبانی</h3>
           <p className="text-xs text-slate-400">پاسخ فنی کمتر از ۲ ساعت</p>
           <div className="text-purple-700 dark:text-purple-300 text-xs font-bold font-mono">
-            support@nova-system.ir
+            support@hozurak.ir
           </div>
         </div>
       </div>
@@ -200,7 +200,7 @@ export default function SupportPage() {
                     key={p}
                     type="button"
                     onClick={() => setPriority(p)}
-                    className={`py-2 rounded-xl font-bold text-center transition-all ${
+                    className={`py-2 rounded-xl font-bold text-center transition-colors ${
                       priority === p
                         ? p === 'فوری'
                           ? 'bg-rose-700 text-white shadow-sm'
@@ -244,7 +244,7 @@ export default function SupportPage() {
           <div className="flex justify-end pt-2">
             <button
               type="submit"
-              className="px-6 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-bold shadow-md shadow-purple-600/20 active:scale-95 transition-all flex items-center gap-2"
+              className="px-6 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-bold shadow-md shadow-purple-600/20 active:scale-95 transition-colors flex items-center gap-2"
             >
               <Send className="w-4 h-4" />
               <span>ارسال تیکت به توسعه‌دهنده</span>

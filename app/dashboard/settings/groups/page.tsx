@@ -114,7 +114,7 @@ function GroupsContent() {
             setDescription('');
             setModalOpen(true);
           }}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-bold text-xs shadow-md shadow-purple-600/20 active:scale-95 transition-all"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-bold text-xs shadow-md shadow-purple-600/20 active:scale-95 transition-colors"
         >
           <Plus className="w-4 h-4" />
           <span>گروه جدید</span>
@@ -126,7 +126,7 @@ function GroupsContent() {
         {groups.map((grp) => (
           <div
             key={grp.id}
-            className="bg-surface dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
+            className="bg-surface dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm hover:shadow-md transition-colors flex flex-col justify-between"
           >
             <div>
               <div className="w-10 h-10 rounded-2xl bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 flex items-center justify-center font-bold mb-3">
@@ -237,7 +237,7 @@ function GroupsContent() {
 
 export default function GroupsPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-xs text-slate-400">در حال بارگذاری گروه‌ها...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-xs text-slate-400">در حال بارگذاری گروه‌ها…</div>}>
       <GroupsContent />
     </Suspense>
   );

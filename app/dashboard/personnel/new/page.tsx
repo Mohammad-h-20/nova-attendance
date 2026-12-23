@@ -297,7 +297,7 @@ export default function NewPersonnelPage() {
           <button
             type="button"
             onClick={() => setCustomFieldModalOpen(true)}
-            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/60 hover:bg-purple-100 dark:hover:bg-purple-900/60 border border-purple-200 dark:border-purple-800 rounded-xl shadow-sm transition-all"
+            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/60 hover:bg-purple-100 dark:hover:bg-purple-900/60 border border-purple-200 dark:border-purple-800 rounded-xl shadow-sm transition-colors"
             title="تعریف و مدیریت فیلدهای سفارشی سازمانی"
           >
             <Wrench className="w-4 h-4 text-purple-600 dark:text-purple-400" />
@@ -675,9 +675,9 @@ export default function NewPersonnelPage() {
           <button
             type="submit"
             disabled={saving || !hasPrerequisites}
-            className="px-8 py-3 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-bold shadow-lg shadow-purple-600/20 active:scale-95 transition-all disabled:opacity-50 flex items-center gap-2"
+            className="px-8 py-3 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-bold shadow-lg shadow-purple-600/20 active:scale-95 transition-colors disabled:opacity-50 flex items-center gap-2"
           >
-            {saving ? 'در حال ثبت...' : editId ? 'بروزرسانی اطلاعات' : 'ثبت نهایی و ایجاد پرونده'}
+            {saving ? 'در حال ثبت…' : editId ? 'بروزرسانی اطلاعات' : 'ثبت نهایی و ایجاد پرونده'}
           </button>
         </div>
       </form>

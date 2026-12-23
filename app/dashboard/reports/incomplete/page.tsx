@@ -79,7 +79,7 @@ export default function IncompleteTrafficReportPage() {
 
         <button
           onClick={exportExcel}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl font-bold text-xs shadow-md shadow-emerald-600/20 active:scale-95 transition-all"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl font-bold text-xs shadow-md shadow-emerald-600/20 active:scale-95 transition-colors"
         >
           <Download className="w-4 h-4" />
           <span>دانلود اکسل گزارش</span>
@@ -155,7 +155,7 @@ export default function IncompleteTrafficReportPage() {
         <div className="flex justify-end pt-2">
           <button
             onClick={generateReport}
-            className="px-8 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-bold text-xs shadow-md shadow-purple-600/20 active:scale-95 transition-all flex items-center gap-2"
+            className="px-8 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-bold text-xs shadow-md shadow-purple-600/20 active:scale-95 transition-colors flex items-center gap-2"
           >
             <Search className="w-4 h-4" />
             <span>دریافت گزارش</span>

@@ -113,7 +113,7 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6" dir="rtl">
-      {error && <p role="alert" className="p-4 bg-rose-50 text-rose-700 rounded-xl">{error}</p>}
+      {error && <p role="alert" className="p-4 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-200 rounded-xl text-xs font-bold">{error}</p>}
       
       {/* 1. Step Tracker Guide Banner with Real Prerequisite Checks */}
       <div className="bg-surface dark:bg-slate-900 rounded-2xl p-5 md:p-6 border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
@@ -237,7 +237,7 @@ export default function DashboardPage() {
         {/* Card 1: پرسنل */}
         <Link
           href="/dashboard/personnel"
-          className="p-5 rounded-2xl bg-[#eff6ff] dark:bg-sky-950/40 border border-sky-200/80 dark:border-sky-900/60 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group"
+          className="p-5 rounded-2xl bg-[#eff6ff] dark:bg-sky-950/40 border border-sky-200/80 dark:border-sky-900/60 shadow-sm hover:shadow-md transition-colors flex flex-col justify-between group"
         >
           <div className="flex items-center justify-between">
             <span className="text-base font-black text-sky-700 dark:text-sky-300">کل پرسنل</span>
@@ -259,7 +259,7 @@ export default function DashboardPage() {
         {/* Card 2: حاضرین */}
         <Link
           href="/dashboard/reports/tracking"
-          className="p-5 rounded-2xl bg-[#faf5ff] dark:bg-purple-950/40 border border-purple-200/80 dark:border-purple-900/60 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group"
+          className="p-5 rounded-2xl bg-[#faf5ff] dark:bg-purple-950/40 border border-purple-200/80 dark:border-purple-900/60 shadow-sm hover:shadow-md transition-colors flex flex-col justify-between group"
         >
           <div className="flex items-center justify-between">
             <span className="text-base font-black text-purple-700 dark:text-purple-300">حاضرین امروز</span>
@@ -279,7 +279,7 @@ export default function DashboardPage() {
         </Link>
 
         {/* Card 3: غایبین */}
-        <div className="p-5 rounded-2xl bg-[#fff1f2] dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/60 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+        <div className="p-5 rounded-2xl bg-[#fff1f2] dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/60 shadow-sm hover:shadow-md transition-colors flex flex-col justify-between group">
           <div className="flex items-center justify-between">
             <span className="text-base font-black text-rose-700 dark:text-rose-300">غایبین امروز</span>
             <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300 flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -300,7 +300,7 @@ export default function DashboardPage() {
         {/* Card 4: مرخصی و ماموریت */}
         <Link
           href="/dashboard/requests"
-          className="p-5 rounded-2xl bg-[#fffbeb] dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-900/60 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group"
+          className="p-5 rounded-2xl bg-[#fffbeb] dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-900/60 shadow-sm hover:shadow-md transition-colors flex flex-col justify-between group"
         >
           <div className="flex items-center justify-between">
             <span className="text-base font-black text-amber-700 dark:text-amber-300">مرخصی / ماموریت</span>
@@ -350,7 +350,7 @@ export default function DashboardPage() {
             </div>
             <div className="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
               <div 
-                className="bg-emerald-500 h-full rounded-full transition-all duration-500" 
+                className="bg-emerald-500 h-full rounded-full transition-colors duration-500" 
                 style={{ width: `${stats?.analytics?.punctualityRate ?? 100}%` }}
               />
             </div>
@@ -371,7 +371,7 @@ export default function DashboardPage() {
             </div>
             <div className="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
               <div 
-                className="bg-amber-500 h-full rounded-full transition-all duration-500" 
+                className="bg-amber-500 h-full rounded-full transition-colors duration-500" 
                 style={{ width: `${stats?.analytics?.totalRequests ? Math.round(((stats.analytics.pendingRequests) / stats.analytics.totalRequests) * 100) : 0}%` }}
               />
             </div>
@@ -392,7 +392,7 @@ export default function DashboardPage() {
             </div>
             <div className="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
               <div 
-                className="bg-blue-500 h-full rounded-full transition-all duration-500" 
+                className="bg-blue-500 h-full rounded-full transition-colors duration-500" 
                 style={{ width: `${stats?.totalPersonnel ? Math.round(((stats.presentToday + stats.onLeaveToday + (stats.onMissionToday || 0)) / stats.totalPersonnel) * 100) : 0}%` }}
               />
             </div>

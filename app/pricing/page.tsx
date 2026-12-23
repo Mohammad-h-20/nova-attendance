@@ -514,7 +514,7 @@ function PricingContent() {
 
 export default function PricingPage() {
   return (
-    <Suspense fallback={<div className="p-12 text-center text-xs text-slate-400">در حال بارگذاری صفحه خرید پکیج...</div>}>
+    <Suspense fallback={<div className="p-12 text-center text-xs text-slate-400">در حال بارگذاری صفحه خرید پکیج…</div>}>
       <PricingContent />
     </Suspense>
   );

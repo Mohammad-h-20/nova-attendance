@@ -97,7 +97,7 @@ export default function LandingHeader() {
             <button
               onClick={toggleTheme}
               aria-label="تغییر تم"
-              className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all"
+              className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
             >
               {isDark ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5 text-purple-600" />}
             </button>
@@ -105,14 +105,14 @@ export default function LandingHeader() {
             {/* Login / Register */}
             <Link
               href="/auth/login"
-              className="hidden lg:inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-bold text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 hover:bg-purple-50 dark:hover:bg-purple-950/40 transition-all"
+              className="hidden lg:inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-bold text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 hover:bg-purple-50 dark:hover:bg-purple-950/40 transition-colors"
             >
               ورود به سامانه
             </Link>
 
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-1 px-2 sm:px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-purple-700 to-indigo-600 hover:from-purple-800 hover:to-indigo-700 shadow-md shadow-purple-600/20 hover:shadow-purple-600/30 active:scale-95 transition-all"
+              className="inline-flex items-center gap-1 px-2 sm:px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-purple-700 to-indigo-600 hover:from-purple-800 hover:to-indigo-700 shadow-md shadow-purple-600/20 hover:shadow-purple-600/30 active:scale-95 transition-colors"
             >
               <span className="hidden sm:inline">ورود به پنل کارگزینی</span><span className="sm:hidden">ورود به پنل</span>
               <ArrowLeft className="w-4 h-4" />

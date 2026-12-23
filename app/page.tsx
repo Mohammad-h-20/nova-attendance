@@ -64,14 +64,14 @@ export default function LandingPage() {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
               <Link
                 href="/dashboard"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-purple-700 to-indigo-600 hover:from-purple-800 hover:to-indigo-700 text-white font-black text-base shadow-xl shadow-purple-600/25 hover:shadow-purple-600/35 active:scale-95 transition-all"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-purple-700 to-indigo-600 hover:from-purple-800 hover:to-indigo-700 text-white font-black text-base shadow-xl shadow-purple-600/25 hover:shadow-purple-600/35 active:scale-95 transition-colors"
               >
                 <span>ورود به سامانه حضور و غیاب</span>
                 <ArrowLeft className="w-5 h-5" />
               </Link>
               <Link
                 href="/auth/register"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-2xl bg-surface dark:bg-slate-900 border-2 border-purple-200 dark:border-purple-800 hover:bg-purple-50 dark:hover:bg-slate-800 text-purple-700 dark:text-purple-300 font-bold text-base transition-all"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-2xl bg-surface dark:bg-slate-900 border-2 border-purple-200 dark:border-purple-800 hover:bg-purple-50 dark:hover:bg-slate-800 text-purple-700 dark:text-purple-300 font-bold text-base transition-colors"
               >
                 <span>ثبت‌نام رایگان سازمان</span>
               </Link>
@@ -167,7 +167,7 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             
             {/* Pillar 1: اداری */}
-            <div className="rounded-3xl p-6 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 hover:shadow-xl transition-all flex flex-col justify-between group">
+            <div className="rounded-3xl p-6 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 hover:shadow-xl transition-colors flex flex-col justify-between group">
               <div>
                 <div className="w-14 h-14 rounded-2xl bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
                   <FileText className="w-7 h-7" />
@@ -244,7 +244,7 @@ export default function LandingPage() {
               <div className="mt-8 pt-4 border-t border-purple-200 dark:border-purple-800">
                 <Link
                   href="/dashboard"
-                  className="w-full py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-md shadow-purple-600/20"
+                  className="w-full py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors shadow-md shadow-purple-600/20"
                 >
                   <span>ورود مستقیم به پنل حضور و غیاب</span>
                   <ArrowLeft className="w-4 h-4" />
@@ -253,7 +253,7 @@ export default function LandingPage() {
             </div>
 
             {/* Pillar 3: منابع انسانی */}
-            <div className="rounded-3xl p-6 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 hover:shadow-xl transition-all flex flex-col justify-between group">
+            <div className="rounded-3xl p-6 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 hover:shadow-xl transition-colors flex flex-col justify-between group">
               <div>
                 <div className="w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
                   <Users2 className="w-7 h-7" />
@@ -311,7 +311,7 @@ export default function LandingPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             
-            <div className="p-6 rounded-3xl bg-surface dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-purple-400 dark:hover:border-purple-600 transition-all">
+            <div className="p-6 rounded-3xl bg-surface dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-purple-400 dark:hover:border-purple-600 transition-colors">
               <div className="w-12 h-12 rounded-2xl bg-purple-100 dark:bg-purple-950 text-purple-600 flex items-center justify-center mb-4 font-black">
                 <MapPin className="w-6 h-6" />
               </div>
@@ -323,7 +323,7 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <div className="p-6 rounded-3xl bg-surface dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-purple-400 dark:hover:border-purple-600 transition-all">
+            <div className="p-6 rounded-3xl bg-surface dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-purple-400 dark:hover:border-purple-600 transition-colors">
               <div className="w-12 h-12 rounded-2xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 flex items-center justify-center mb-4 font-black">
                 <Wifi className="w-6 h-6" />
               </div>
@@ -335,7 +335,7 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <div className="p-6 rounded-3xl bg-surface dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-purple-400 dark:hover:border-purple-600 transition-all">
+            <div className="p-6 rounded-3xl bg-surface dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-purple-400 dark:hover:border-purple-600 transition-colors">
               <div className="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950 text-rose-600 flex items-center justify-center mb-4 font-black">
                 <Smartphone className="w-6 h-6" />
               </div>
@@ -347,7 +347,7 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <div className="p-6 rounded-3xl bg-surface dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-purple-400 dark:hover:border-purple-600 transition-all">
+            <div className="p-6 rounded-3xl bg-surface dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-purple-400 dark:hover:border-purple-600 transition-colors">
               <div className="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950 text-amber-600 flex items-center justify-center mb-4 font-black">
                 <Calendar className="w-6 h-6" />
               </div>
@@ -359,7 +359,7 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <div className="p-6 rounded-3xl bg-surface dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-purple-400 dark:hover:border-purple-600 transition-all">
+            <div className="p-6 rounded-3xl bg-surface dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-purple-400 dark:hover:border-purple-600 transition-colors">
               <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center mb-4 font-black">
                 <BarChart3 className="w-6 h-6" />
               </div>
@@ -371,7 +371,7 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <div className="p-6 rounded-3xl bg-surface dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-purple-400 dark:hover:border-purple-600 transition-all">
+            <div className="p-6 rounded-3xl bg-surface dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-purple-400 dark:hover:border-purple-600 transition-colors">
               <div className="w-12 h-12 rounded-2xl bg-sky-100 dark:bg-sky-950 text-sky-600 flex items-center justify-center mb-4 font-black">
                 <Building className="w-6 h-6" />
               </div>
@@ -468,12 +468,12 @@ export default function LandingPage() {
               <h6 className="text-sm font-bold text-white mb-4">تماس و پشتیبانی</h6>
               <div className="space-y-2 text-xs">
                 <div className="flex items-center gap-2">
-                  <Phone className="w-4 h-4 text-purple-400" />
-                  <span className="dir-ltr">۰۲۱ - ۹۱۰۰۸۸۸۸</span>
+                  <Phone className="w-4 h-4 text-purple-400" aria-hidden="true" />
+                  <span dir="ltr" className="report-number">۰۲۱ - ۹۱۰۰۸۸۸۸</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Mail className="w-4 h-4 text-purple-400" />
-                  <span>support@nova.ir</span>
+                  <Mail className="w-4 h-4 text-purple-400" aria-hidden="true" />
+                  <span className="font-latin">support@hozurak.ir</span>
                 </div>
               </div>
             </div>

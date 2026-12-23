@@ -20,7 +20,7 @@ const WorkplaceMap = dynamic(() => import('@/components/WorkplaceMap'), {
   ssr: false,
   loading: () => (
     <div className="w-full h-80 bg-slate-100 dark:bg-slate-800 rounded-2xl flex items-center justify-center text-xs text-slate-400">
-      در حال بارگذاری نقشه...
+      در حال بارگذاری نقشه…
     </div>
   ),
 });
@@ -199,7 +199,7 @@ export default function NewWorkplacePage() {
               onChange={(e) => setName(e.target.value)}
               placeholder="نام محل کار را وارد کنید"
               required
-              className="w-full px-4 py-3 rounded-xl bg-surface dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600 transition-all"
+              className="w-full px-4 py-3 rounded-xl bg-surface dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600 transition-colors"
             />
           </div>
 
@@ -213,7 +213,7 @@ export default function NewWorkplacePage() {
               onChange={(e) => setCity(e.target.value)}
               placeholder="شهر را وارد کنید"
               required
-              className="w-full px-4 py-3 rounded-xl bg-surface dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600 transition-all"
+              className="w-full px-4 py-3 rounded-xl bg-surface dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600 transition-colors"
             />
           </div>
 
@@ -227,7 +227,7 @@ export default function NewWorkplacePage() {
               onChange={(e) => setAddress(e.target.value)}
               placeholder="آدرس را وارد کنید"
               required
-              className="w-full px-4 py-3 rounded-xl bg-surface dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600 transition-all"
+              className="w-full px-4 py-3 rounded-xl bg-surface dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600 transition-colors"
             />
           </div>
         </div>
@@ -309,10 +309,10 @@ export default function NewWorkplacePage() {
               type="button"
               onClick={handleSearchLocation}
               disabled={searching}
-              className="px-6 py-2.5 bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs rounded-xl transition-all flex items-center gap-1.5 shrink-0"
+              className="px-6 py-2.5 bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs rounded-xl transition-colors flex items-center gap-1.5 shrink-0"
             >
               <Search className="w-3.5 h-3.5" />
-              <span>{searching ? 'در حال جستجو...' : 'جستجو'}</span>
+              <span>{searching ? 'در حال جستجو…' : 'جستجو'}</span>
             </button>
           </div>
 
@@ -396,7 +396,7 @@ export default function NewWorkplacePage() {
             <button
               type="button"
               onClick={() => setShowWifiInput(true)}
-              className="w-full py-3 border-2 border-dashed border-slate-200 dark:border-slate-700 hover:border-purple-400 rounded-2xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-purple-600 flex items-center justify-center gap-2 transition-all"
+              className="w-full py-3 border-2 border-dashed border-slate-200 dark:border-slate-700 hover:border-purple-400 rounded-2xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-purple-600 flex items-center justify-center gap-2 transition-colors"
             >
               <Plus className="w-4 h-4" />
               <span>افزودن WiFi</span>
@@ -472,7 +472,7 @@ export default function NewWorkplacePage() {
             <button
               type="button"
               onClick={() => setShowDeviceInput(true)}
-              className="w-full py-3 border-2 border-dashed border-slate-200 dark:border-slate-700 hover:border-purple-400 rounded-2xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-purple-600 flex items-center justify-center gap-2 transition-all"
+              className="w-full py-3 border-2 border-dashed border-slate-200 dark:border-slate-700 hover:border-purple-400 rounded-2xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-purple-600 flex items-center justify-center gap-2 transition-colors"
             >
               <Plus className="w-4 h-4" />
               <span>افزودن دستگاه</span>
@@ -485,9 +485,9 @@ export default function NewWorkplacePage() {
           <button
             type="submit"
             disabled={saving}
-            className="px-10 py-3 bg-purple-700 hover:bg-purple-800 text-white font-black text-sm rounded-2xl shadow-lg shadow-purple-600/25 active:scale-95 transition-all disabled:opacity-50"
+            className="px-10 py-3 bg-purple-700 hover:bg-purple-800 text-white font-black text-sm rounded-2xl shadow-lg shadow-purple-600/25 active:scale-95 transition-colors disabled:opacity-50"
           >
-            {saving ? 'در حال ثبت در دیتابیس...' : editId ? 'بروزرسانی محل کار' : 'ثبت محل کار'}
+            {saving ? 'در حال ثبت در دیتابیس…' : editId ? 'بروزرسانی محل کار' : 'ثبت محل کار'}
           </button>
         </div>
 

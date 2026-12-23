@@ -77,6 +77,17 @@ function RequestsContent() {
   useEffect(()=>setChecked([]),[assigneeFilter]);
   useEffect(()=>setChecked(v=>v.filter(id=>requests.some(r=>r.id===id&&r.status==='در دست بررسی'))),[requests]);
   const [review, setReview] = useState<{ item: RequestItem; status?: 'تایید شده' | 'رد شده'; coordination?: boolean } | null>(null);
+  useEffect(() => {
+    if (!modalOpen && !review) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setModalOpen(false);
+        setReview(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [modalOpen, review]);
   const [reviewComment, setReviewComment] = useState('');
   const [managerApproval, setManagerApproval] = useState(false);
   const [reviewSaving, setReviewSaving] = useState(false);
@@ -298,7 +309,7 @@ function RequestsContent() {
         <div className="flex items-center gap-3">
           <button
             onClick={exportExcel}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl font-bold text-xs shadow-md shadow-emerald-600/20 active:scale-95 transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl font-bold text-xs shadow-md shadow-emerald-600/20 active:scale-95 transition-colors"
           >
             <Download className="w-4 h-4" />
             <span>دانلود اکسل</span>
@@ -306,7 +317,7 @@ function RequestsContent() {
 
           <button
             onClick={() => setModalOpen(true)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-bold text-xs shadow-md shadow-purple-600/20 active:scale-95 transition-all"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-bold text-xs shadow-md shadow-purple-600/20 active:scale-95 transition-colors"
           >
             <Plus className="w-4 h-4" />
             <span>ثبت درخواست جدید</span>
@@ -319,7 +330,7 @@ function RequestsContent() {
       <div className="flex flex-wrap border-b border-slate-200 dark:border-slate-800 bg-surface dark:bg-slate-900 rounded-2xl p-1.5 gap-2">
         <button
           onClick={() => setActiveStatus('همه')}
-          className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all ${
+          className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-colors ${
             activeStatus === 'همه'
               ? 'bg-purple-700 text-white shadow-sm'
               : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -330,7 +341,7 @@ function RequestsContent() {
 
         <button
           onClick={() => setActiveStatus('در دست بررسی')}
-          className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all ${
+          className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-colors ${
             activeStatus === 'در دست بررسی'
               ? 'bg-amber-700 text-white shadow-sm'
               : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -341,7 +352,7 @@ function RequestsContent() {
 
         <button
           onClick={() => setActiveStatus('تایید شده')}
-          className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all ${
+          className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-colors ${
             activeStatus === 'تایید شده'
               ? 'bg-emerald-700 text-white shadow-sm'
               : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -352,7 +363,7 @@ function RequestsContent() {
 
         <button
           onClick={() => setActiveStatus('رد شده')}
-          className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all ${
+          className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-colors ${
             activeStatus === 'رد شده'
               ? 'bg-rose-700 text-white shadow-sm'
               : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -591,15 +602,27 @@ function RequestsContent() {
 
       {/* New Request Modal (Matching Image 3 Exactly) */}
       {modalOpen && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-surface dark:bg-slate-800 rounded-3xl p-6 md:p-8 max-w-xl w-full max-h-[90dvh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-700 animate-in zoom-in-95 space-y-6">
-            
-            {/* Modal Header: Title on Right, Close button on Left (RTL) */}
+        <div
+          className="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+          onClick={() => setModalOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="new-request-title"
+            onClick={(e) => e.stopPropagation()}
+            className="bg-surface dark:bg-slate-800 rounded-3xl p-6 md:p-8 max-w-xl w-full max-h-[90dvh] overflow-y-auto overscroll-contain shadow-2xl border border-slate-200 dark:border-slate-700 space-y-6"
+          >
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700">
-              <span className="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer p-1" onClick={() => setModalOpen(false)}>
+              <h2 id="new-request-title" className="font-black text-base text-slate-900 dark:text-white">ثبت درخواست جدید</h2>
+              <button
+                type="button"
+                aria-label="بستن فرم ثبت درخواست"
+                onClick={() => setModalOpen(false)}
+                className="p-2 rounded-lg text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+              >
                 ✕
-              </span>
-              <h2 className="font-black text-base text-slate-900 dark:text-white">ثبت درخواست جدید</h2>
+              </button>
             </div>
 
             {personnelList.length === 0 ? (
@@ -628,7 +651,7 @@ function RequestsContent() {
                     <select
                       value={selectedCategory}
                       onChange={(e) => handleCategoryChange(e.target.value as any)}
-                      className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 font-bold text-slate-800 dark:text-white focus:border-purple-600 focus:outline-none"
+                      className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 font-bold text-slate-800 dark:text-white focus:border-purple-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-600"
                     >
                       <option value="مرخصی">مرخصی</option>
                       <option value="ماموریت">ماموریت</option>
@@ -647,7 +670,7 @@ function RequestsContent() {
                     <select
                       value={selectedRequestName}
                       onChange={(e) => setSelectedRequestName(e.target.value)}
-                      className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-700 border-2 border-purple-600 dark:border-purple-500 font-bold text-slate-800 dark:text-white focus:outline-none"
+                      className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-700 border-2 border-purple-600 dark:border-purple-500 font-bold text-slate-800 dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-600"
                     >
                       {(categorySubTypes[selectedCategory] || []).map((name) => (
                         <option key={name} value={name}>
@@ -952,7 +975,7 @@ function RequestsContent() {
                     disabled={submitting}
                     className="w-full sm:w-auto px-8 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-bold shadow-md shadow-purple-600/20 active:scale-95 transition flex items-center justify-center gap-2"
                   >
-                    {submitting ? 'در حال ثبت...' : 'ثبت'}
+                    {submitting ? 'در حال ثبت…' : 'ثبت'}
                   </button>
                 </div>
               </form>
@@ -976,7 +999,7 @@ function RequestsContent() {
 
 export default function RequestsPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-xs text-slate-400">در حال بارگذاری صفحه درخواست‌ها...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-xs text-slate-400">در حال بارگذاری صفحه درخواست‌ها…</div>}>
       <RequestsContent />
     </Suspense>
   );

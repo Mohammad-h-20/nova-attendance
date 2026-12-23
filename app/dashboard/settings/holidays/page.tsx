@@ -152,7 +152,7 @@ export default function HolidaysPage() {
           <div className="sm:col-span-2">
             <button
               type="submit"
-              className="w-full py-2.5 bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs rounded-xl shadow-md shadow-purple-600/20 active:scale-95 transition-all"
+              className="w-full py-2.5 bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs rounded-xl shadow-md shadow-purple-600/20 active:scale-95 transition-colors"
             >
               ثبت تعطیلی
             </button>

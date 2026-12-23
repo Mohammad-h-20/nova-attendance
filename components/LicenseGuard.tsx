@@ -98,8 +98,8 @@ export default function LicenseGuard({ children }: { children: React.ReactNode }
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-4 text-xs font-bold text-slate-500">
-        در حال بررسی اعتبار لایسنس سامانه حضورک...
+      <div role="status" className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-4 text-xs font-bold text-slate-500">
+        در حال بررسی اعتبار لایسنس سامانه حضورک…
       </div>
     );
   }
@@ -124,27 +124,30 @@ export default function LicenseGuard({ children }: { children: React.ReactNode }
           <Link href="/license-management" className="block text-sm text-purple-300 underline">ورود به کنسول مدیریت لایسنس</Link>
           <form onSubmit={handleActivate} className="space-y-4 text-right">
             <div>
-              <label className="block text-xs font-bold text-slate-300 mb-1.5">کلید لایسنس معتبر (NOVA-KEY)</label>
+              <label htmlFor="license-key-input" className="block text-xs font-bold text-slate-300 mb-1.5">کلید لایسنس معتبر</label>
               <textarea
+                id="license-key-input"
                 value={activationKey}
                 onChange={(e) => setActivationKey(e.target.value)}
-                placeholder="NOVA-eyJjb21w..."
+                placeholder="کلید لایسنس صادرشده را وارد کنید…"
                 rows={3}
+                spellCheck={false}
+                dir="ltr"
                 required
-                className="w-full p-3 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-purple-300 focus:outline-none focus:border-purple-500 text-left dir-ltr"
+                className="w-full p-3 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-purple-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 text-left"
               />
             </div>
 
             {errorMsg && (
-              <div className="p-3 rounded-xl bg-rose-950/60 border border-rose-800 text-rose-300 text-xs flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 shrink-0" />
+              <div role="alert" className="p-3 rounded-xl bg-rose-950/60 border border-rose-800 text-rose-200 text-xs flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{errorMsg}</span>
               </div>
             )}
 
             {successMsg && (
-              <div className="p-3 rounded-xl bg-emerald-950/60 border border-emerald-800 text-emerald-300 text-xs flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <div role="status" className="p-3 rounded-xl bg-emerald-950/60 border border-emerald-800 text-emerald-200 text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{successMsg}</span>
               </div>
             )}
@@ -152,10 +155,10 @@ export default function LicenseGuard({ children }: { children: React.ReactNode }
             <button
               type="submit"
               disabled={activating}
-              className="w-full py-3 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white rounded-xl font-bold text-xs shadow-lg shadow-purple-600/30 active:scale-95 transition-all flex items-center justify-center gap-2"
+              className="w-full py-3 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white rounded-xl font-bold text-xs shadow-lg shadow-purple-600/30 active:scale-95 transition-colors flex items-center justify-center gap-2"
             >
               <Key className="w-4 h-4" />
-              <span>{activating ? 'در حال فعال‌سازی...' : 'فعال‌سازی لایسنس سازمان'}</span>
+              <span>{activating ? 'در حال فعال‌سازی…' : 'فعال‌سازی لایسنس سازمان'}</span>
             </button>
           </form>
 

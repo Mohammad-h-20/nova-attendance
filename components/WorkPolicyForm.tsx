@@ -839,7 +839,7 @@ export default function WorkPolicyForm() {
               disabled={saving}
               className="btn-primary w-full !py-2.5 text-xs font-black"
             >
-              {saving ? 'در حال ذخیره...' : editId ? 'به‌روزرسانی' : 'ثبت'}
+              {saving ? 'در حال ذخیره…' : editId ? 'به‌روزرسانی' : 'ثبت'}
             </button>
           </div>
         </div>

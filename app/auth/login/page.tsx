@@ -24,6 +24,7 @@ export default function LoginPage() {
   const [selectedSubmodule, setSelectedSubmodule] = useState<string>('حضور و غیاب');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [forgotOpen, setForgotOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -108,59 +109,60 @@ export default function LoginPage() {
                 return (
                   <div
                     key={key}
-                    onClick={() => {
-                      setSelectedPillar(key);
-                      setSelectedSubmodule(p.submodules[0]);
-                    }}
-                    className={`p-3.5 rounded-2xl border cursor-pointer transition-all ${
+                    className={`rounded-2xl border transition-colors ${
                       isSelected
                         ? 'bg-surface dark:bg-slate-800 border-purple-500 shadow-md shadow-purple-500/10 ring-1 ring-purple-500'
                         : 'bg-surface/50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700/60 hover:bg-surface dark:hover:bg-slate-800'
                     }`}
                   >
-                    <div className="flex items-center justify-between">
+                    <button
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => {
+                        setSelectedPillar(key);
+                        setSelectedSubmodule(p.submodules[0]);
+                      }}
+                      className="w-full p-3.5 rounded-2xl flex items-center justify-between text-right"
+                    >
                       <div className="flex items-center gap-3">
-                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${
+                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                           key === 'PERSONNEL'
                             ? 'bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300'
                             : key === 'ADMINISTRATIVE'
                             ? 'bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300'
                             : 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
                         }`}>
-                          <Icon className="w-5 h-5" />
+                          <Icon className="w-5 h-5" aria-hidden="true" />
                         </div>
                         <div>
                           <div className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
                             <span>{p.title}</span>
                             {key === 'PERSONNEL' && (
-                              <span className="text-[10px] bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 px-2 py-0.5 rounded font-black">
-                                فعال 🎯
+                              <span className="text-[10px] bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 px-2 py-0.5 rounded font-bold">
+                                فعال
                               </span>
                             )}
                           </div>
-                          <div className="text-[11px] text-slate-400">
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400">
                             {p.badge}
                           </div>
                         </div>
                       </div>
-                      {isSelected && <CheckCircle className="w-5 h-5 text-purple-600" />}
-                    </div>
+                      {isSelected && <CheckCircle className="w-5 h-5 text-purple-600 shrink-0" aria-hidden="true" />}
+                    </button>
 
-                    {/* Submodules Badges */}
                     {isSelected && (
-                      <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 flex flex-wrap gap-1.5 animate-in fade-in">
+                      <div className="mx-3.5 mb-3.5 pt-3 border-t border-slate-100 dark:border-slate-700 flex flex-wrap gap-1.5">
                         {p.submodules.map((sub, idx) => (
                           <button
                             key={idx}
                             type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedSubmodule(sub);
-                            }}
-                            className={`text-[11px] px-2.5 py-1 rounded-lg font-medium transition-all ${
+                            aria-pressed={selectedSubmodule === sub}
+                            onClick={() => setSelectedSubmodule(sub)}
+                            className={`text-[11px] px-2.5 py-1.5 rounded-lg font-medium transition-colors ${
                               selectedSubmodule === sub
-                                ? 'bg-purple-600 text-white font-bold shadow-sm'
-                                : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-purple-100 dark:hover:bg-purple-950'
+                                ? 'bg-purple-700 text-white font-bold shadow-sm'
+                                : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-purple-100 dark:hover:bg-purple-950'
                             }`}
                           >
                             {sub}
@@ -197,8 +199,8 @@ export default function LoginPage() {
           </div>
 
           {error && (
-            <div className="mb-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0" />
+            <div role="alert" className="mb-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-200 text-xs flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{error}</span>
             </div>
           )}
@@ -206,7 +208,7 @@ export default function LoginPage() {
           <form onSubmit={handleLogin} className="space-y-4">
             
             <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label htmlFor="username" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                 نام کاربری
               </label>
               <div className="relative">
@@ -215,25 +217,36 @@ export default function LoginPage() {
                   id="username"
                   name="username"
                   autoComplete="username"
+                  spellCheck={false}
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="مثال: mohammadi"
                   required
-                  className="w-full pl-4 pr-10 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-transparent transition-all"
+                  className="w-full pl-4 pr-10 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 transition-colors"
                 />
-                <User className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" />
+                <User className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
               </div>
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                <label htmlFor="password" className="text-xs font-bold text-slate-700 dark:text-slate-300">
                   رمز عبور
                 </label>
-                <a href="#" className="text-[11px] text-purple-600 dark:text-purple-400 hover:underline">
+                <button
+                  type="button"
+                  onClick={() => setForgotOpen(v => !v)}
+                  aria-expanded={forgotOpen}
+                  className="text-[11px] text-purple-700 dark:text-purple-400 hover:underline !min-h-0 py-0.5"
+                >
                   فراموشی رمز؟
-                </a>
+                </button>
               </div>
+              {forgotOpen && (
+                <p role="status" className="mb-2 p-2.5 rounded-xl bg-purple-50 dark:bg-purple-950/50 text-[11px] leading-5 text-purple-800 dark:text-purple-200 border border-purple-200 dark:border-purple-800">
+                  برای بازنشانی رمز عبور پرسنلی با مدیر منابع انسانی یا مالک سازمان تماس بگیرید تا از بخش ویرایش پرسنل رمز جدید تعیین کند.
+                </p>
+              )}
               <div className="relative">
                 <input
                   type="password"
@@ -244,9 +257,9 @@ export default function LoginPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   required
-                  className="w-full pl-4 pr-10 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-transparent transition-all font-mono"
+                  className="w-full pl-4 pr-10 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 transition-colors font-mono"
                 />
-                <Lock className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
               </div>
             </div>
 
@@ -255,7 +268,7 @@ export default function LoginPage() {
                 <input
                   type="checkbox"
                   defaultChecked
-                  className="w-4 h-4 rounded text-purple-600 focus:ring-purple-500 border-slate-300 dark:border-slate-700"
+                  className="w-4 h-4 rounded accent-purple-600 border-slate-300 dark:border-slate-700"
                 />
                 <span className="text-xs text-slate-600 dark:text-slate-400">مرا به خاطر بسپار</span>
               </label>
@@ -264,14 +277,14 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3.5 rounded-xl bg-gradient-to-r from-purple-700 to-indigo-600 hover:from-purple-800 hover:to-indigo-700 text-white font-bold text-sm shadow-lg shadow-purple-600/25 active:scale-95 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full py-3.5 rounded-xl bg-gradient-to-r from-purple-700 to-indigo-600 hover:from-purple-800 hover:to-indigo-700 text-white font-bold text-sm shadow-lg shadow-purple-600/25 active:scale-[0.99] transition-transform flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {loading ? (
-                <span>در حال ورود به پنل...</span>
+                <span>در حال ورود به پنل…</span>
               ) : (
                 <>
                   <span>ورود به {selectedSubmodule}</span>
-                  <ArrowLeft className="w-4 h-4" />
+                  <ArrowLeft className="w-4 h-4" aria-hidden="true" />
                 </>
               )}
             </button>

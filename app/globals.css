@@ -25,6 +25,12 @@ body {
   background-color: rgb(var(--page));
   color: rgb(var(--foreground));
 }
+:root { color-scheme: light; }
+[data-theme="dark"], [data-theme="navy"], .dark { color-scheme: dark; }
+select, select option { background-color: rgb(var(--surface)); color: rgb(var(--foreground)); }
+h1, h2 { text-wrap: balance; scroll-margin-top: 5.5rem; }
+[role="dialog"] { overscroll-behavior: contain; }
+button, a, input, select, textarea { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 
 .font-latin, input[type="password"], input[type="email"], .code-font {
   font-feature-settings: normal !important;
@@ -93,7 +99,7 @@ input, textarea, select {
   .form-control { @apply block w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100; }
   .btn-primary { @apply rounded-xl bg-purple-700 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-purple-800 disabled:cursor-not-allowed disabled:opacity-50; }
 }
-:where(button, a, input, select, textarea):focus-visible { outline: 2px solid #9333ea !important; outline-offset: 3px; }
+:where(button, a, input, select, textarea):focus-visible { outline: 2px solid rgb(var(--accent-600)) !important; outline-offset: 3px; }
 :where(button, input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select) { min-height: 44px; }
 :where(header button) { min-width: 44px; }
 button:disabled { cursor: not-allowed; opacity: .55; }

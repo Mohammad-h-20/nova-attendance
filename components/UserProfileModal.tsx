@@ -113,7 +113,7 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
 
         {/* Content */}
         {loading ? (
-          <div className="p-12 text-center text-slate-400">در حال بارگذاری اطلاعات...</div>
+          <div className="p-12 text-center text-slate-400">در حال بارگذاری اطلاعات…</div>
         ) : (
           <form onSubmit={handleSave} className="min-h-0 p-4 sm:p-6 space-y-5 overflow-y-auto">
             {msg && (
@@ -318,7 +318,7 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
                 disabled={saving}
                 className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-sm shadow-lg shadow-blue-500/20 transition disabled:opacity-50 flex items-center justify-center gap-2"
               >
-                {saving ? 'در حال ذخیره‌سازی...' : 'ثبت و تایید اطلاعات'}
+                {saving ? 'در حال ذخیره‌سازی…' : 'ثبت و تایید اطلاعات'}
               </button>
             </div>
           </form>

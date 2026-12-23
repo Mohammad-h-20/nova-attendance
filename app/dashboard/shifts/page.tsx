@@ -100,7 +100,7 @@ function CellTimeInput({
 
   return (
     <div
-      className={`relative flex items-center justify-between px-2.5 py-1.5 rounded-xl border transition-all ${
+      className={`relative flex items-center justify-between px-2.5 py-1.5 rounded-xl border transition-colors ${
         disabled
           ? 'bg-slate-100 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 opacity-40 cursor-not-allowed'
           : 'bg-surface dark:bg-slate-800 border-slate-200 dark:border-slate-600 hover:border-purple-400 focus-within:ring-2 focus-within:ring-purple-600 shadow-sm'
@@ -111,9 +111,10 @@ function CellTimeInput({
         {/* ستون چپ: ساعت (۰۰ الی ۲۳) */}
         <select
           disabled={disabled}
+          aria-label="ساعت (۰۰ تا ۲۳)"
           value={h}
           onChange={(e) => onChange(`${e.target.value.padStart(2, '0')}:${m}`)}
-          className="bg-transparent text-purple-700 dark:text-purple-300 focus:outline-none cursor-pointer p-0 text-center font-bold"
+          className="bg-transparent text-purple-700 dark:text-purple-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 rounded cursor-pointer p-0 text-center font-bold"
           title="ساعت (۰۰ تا ۲۳)"
         >
           {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map((hour) => (
@@ -122,13 +123,13 @@ function CellTimeInput({
             </option>
           ))}
         </select>
-        <span className="text-slate-400 font-bold">:</span>
-        {/* ستون راست: دقیقه (۰۰ الی ۵۵) */}
+        <span className="text-slate-400 font-bold" aria-hidden="true">:</span>
         <select
           disabled={disabled}
+          aria-label="دقیقه (۰۰ تا ۵۹)"
           value={m}
           onChange={(e) => onChange(`${h}:${e.target.value.padStart(2, '0')}`)}
-          className="bg-transparent text-purple-700 dark:text-purple-300 focus:outline-none cursor-pointer p-0 text-center font-bold"
+          className="bg-transparent text-purple-700 dark:text-purple-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 rounded cursor-pointer p-0 text-center font-bold"
           title="دقیقه (۰۰ تا ۵۹)"
         >
           {Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0')).map((min) => (
@@ -403,7 +404,7 @@ function ShiftsContent() {
 
         <button
           onClick={handleOpenCreateModal}
-          className="flex items-center gap-2 px-5 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-bold shadow-md shadow-purple-600/20 active:scale-95 transition-all"
+          className="flex items-center gap-2 px-5 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-bold shadow-md shadow-purple-600/20 active:scale-95 transition-colors"
         >
           <Plus className="w-4 h-4" />
           <span>تعریف شیفت جدید</span>
@@ -545,7 +546,7 @@ function ShiftsContent() {
                   {/* شیفت ساده */}
                   <div
                     onClick={() => setShiftType('SIMPLE')}
-                    className={`p-6 rounded-2xl border-2 cursor-pointer transition-all flex flex-col justify-between ${
+                    className={`p-6 rounded-2xl border-2 cursor-pointer transition-colors flex flex-col justify-between ${
                       shiftType === 'SIMPLE'
                         ? 'border-purple-600 bg-purple-50/60 dark:bg-purple-950/40 shadow-md'
                         : 'border-slate-200 dark:border-slate-700 hover:border-purple-300 bg-surface dark:bg-slate-800'
@@ -570,7 +571,7 @@ function ShiftsContent() {
                   {/* شیفت سفارشی */}
                   <div
                     onClick={() => setShiftType('CUSTOM')}
-                    className={`p-6 rounded-2xl border-2 cursor-pointer transition-all flex flex-col justify-between ${
+                    className={`p-6 rounded-2xl border-2 cursor-pointer transition-colors flex flex-col justify-between ${
                       shiftType === 'CUSTOM'
                         ? 'border-purple-600 bg-purple-50/60 dark:bg-purple-950/40 shadow-md'
                         : 'border-slate-200 dark:border-slate-700 hover:border-purple-300 bg-surface dark:bg-slate-800'
@@ -597,7 +598,7 @@ function ShiftsContent() {
                   <button
                     type="button"
                     onClick={() => setModalStep(2)}
-                    className="px-6 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-bold text-xs flex items-center gap-2 shadow-md shadow-purple-600/20 active:scale-95 transition-all"
+                    className="px-6 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-bold text-xs flex items-center gap-2 shadow-md shadow-purple-600/20 active:scale-95 transition-colors"
                   >
                     <span>مرحله بعد</span>
                     <ArrowLeft className="w-4 h-4" />
@@ -711,7 +712,7 @@ function ShiftsContent() {
                           <button
                             type="button"
                             onClick={() => setSeasonalMode('ALL')}
-                            className={`p-2.5 rounded-xl font-bold border transition-all text-center ${
+                            className={`p-2.5 rounded-xl font-bold border transition-colors text-center ${
                               seasonalMode === 'ALL'
                                 ? 'bg-purple-700 text-white border-purple-700 shadow-sm'
                                 : 'bg-surface dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
@@ -726,7 +727,7 @@ function ShiftsContent() {
                               setSeasonalFromMonth('فروردین');
                               setSeasonalToMonth('شهریور');
                             }}
-                            className={`p-2.5 rounded-xl font-bold border transition-all text-center ${
+                            className={`p-2.5 rounded-xl font-bold border transition-colors text-center ${
                               seasonalMode === 'H1'
                                 ? 'bg-purple-700 text-white border-purple-700 shadow-sm'
                                 : 'bg-surface dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
@@ -741,7 +742,7 @@ function ShiftsContent() {
                               setSeasonalFromMonth('مهر');
                               setSeasonalToMonth('اسفند');
                             }}
-                            className={`p-2.5 rounded-xl font-bold border transition-all text-center ${
+                            className={`p-2.5 rounded-xl font-bold border transition-colors text-center ${
                               seasonalMode === 'H2'
                                 ? 'bg-purple-700 text-white border-purple-700 shadow-sm'
                                 : 'bg-surface dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
@@ -752,7 +753,7 @@ function ShiftsContent() {
                           <button
                             type="button"
                             onClick={() => setSeasonalMode('CUSTOM')}
-                            className={`p-2.5 rounded-xl font-bold border transition-all text-center ${
+                            className={`p-2.5 rounded-xl font-bold border transition-colors text-center ${
                               seasonalMode === 'CUSTOM'
                                 ? 'bg-purple-700 text-white border-purple-700 shadow-sm'
                                 : 'bg-surface dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
@@ -965,7 +966,7 @@ function ShiftsContent() {
                             key={d}
                             type="button"
                             onClick={() => toggleCustomDay(d)}
-                            className={`py-2 rounded-xl text-xs font-bold transition-all ${
+                            className={`py-2 rounded-xl text-xs font-bold transition-colors ${
                               active
                                 ? 'bg-purple-700 text-white shadow-sm'
                                 : 'bg-surface dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-purple-50 dark:hover:bg-purple-900/30'
@@ -996,13 +997,13 @@ function ShiftsContent() {
                   <button
                     type="button"
                     onClick={() => setModalStep(1)}
-                    className="px-6 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all"
+                    className="px-6 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
                   >
                     بازگشت
                   </button>
                   <button
                     type="submit"
-                    className="px-8 py-2.5 bg-[#7e22ce] hover:bg-purple-800 text-white rounded-xl font-bold text-xs shadow-md shadow-purple-600/30 active:scale-95 transition-all"
+                    className="px-8 py-2.5 bg-[#7e22ce] hover:bg-purple-800 text-white rounded-xl font-bold text-xs shadow-md shadow-purple-600/30 active:scale-95 transition-colors"
                   >
                     ساختن تقویم
                   </button>
@@ -1021,7 +1022,7 @@ function ShiftsContent() {
 
 export default function ShiftsPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-xs text-slate-400">در حال بارگذاری صفحه شیفت‌ها...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-xs text-slate-400">در حال بارگذاری صفحه شیفت‌ها…</div>}>
       <ShiftsContent />
     </Suspense>
   );

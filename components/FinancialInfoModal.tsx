@@ -104,7 +104,7 @@ export default function FinancialInfoModal({ isOpen, onClose }: FinancialInfoMod
 
         {/* Content */}
         {loading ? (
-          <div className="p-12 text-center text-slate-400">در حال بارگذاری اطلاعات مالی...</div>
+          <div className="p-12 text-center text-slate-400">در حال بارگذاری اطلاعات مالی…</div>
         ) : (
           <form onSubmit={handleSave} className="min-h-0 p-4 sm:p-6 space-y-4 overflow-y-auto">
             {/* 2 Blue Informational Alerts (مطابق تصویر ۳) */}
@@ -318,7 +318,7 @@ export default function FinancialInfoModal({ isOpen, onClose }: FinancialInfoMod
                 disabled={saving}
                 className="w-full py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold rounded-xl text-sm shadow-lg shadow-emerald-500/20 transition disabled:opacity-50 flex items-center justify-center gap-2"
               >
-                {saving ? 'در حال ذخیره‌سازی...' : 'ثبت و بروزرسانی اطلاعات مالی'}
+                {saving ? 'در حال ذخیره‌سازی…' : 'ثبت و بروزرسانی اطلاعات مالی'}
               </button>
             </div>
           </form>
