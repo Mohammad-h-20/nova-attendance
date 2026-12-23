@@ -46,12 +46,14 @@ export default function ProjectsReportPage() {
         }
         if (selectedProject !== 'همه') {
           filtered = filtered.filter((log: any) => log.projectName === selectedProject || log.projectId === selectedProject);
+        } else {
+          filtered = filtered.filter((log: any) => log.projectId || log.projectName);
         }
 
         const list = filtered.map((log: any) => ({
           date: log.date,
-          time: log.checkIn || log.checkOut || '--:--',
-          details: `ثبت تردد پرسنل ${log.personnelName || ''} - ورود: ${log.checkIn || '--:--'}، خروج: ${log.checkOut || '--:--'}`,
+          time: log.time || '--:--',
+          details: `ثبت تردد ${log.type === 'CHECK_OUT' ? 'خروج' : 'ورود'} پرسنل ${log.personnelName || ''} (${log.method === 'MANUAL' ? 'دستی' : log.method})`,
           personnel: log.personnelName,
           project: log.projectName || 'پروژه سازمانی'
         }));

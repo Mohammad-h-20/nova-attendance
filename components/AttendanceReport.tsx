@@ -12,7 +12,7 @@ import RawTrafficPanel from './RawTrafficPanel';
 
 type Mode='traffic'|'work-summary'|'leaves'|'leave-details';
 const labels:Record<Mode,string>={'traffic':'گزارش جزئیات تردد روزانه','work-summary':'گزارش جامع کارکرد پرسنل','leaves':'گزارش تجمیعی مرخصی پرسنل','leave-details':'گزارش جزئیات مرخصی'};
-const metrics=[['presence','حضور واقعی'],['inShift','حضور در شیفت'],['obligation','موظفی'],['delay','تأخیر'],['earlyLeave','تعجیل'],['shortage','کسری کار'],['absence','غیبت'],['extra','مازاد حضور'],['overtime','اضافه‌کاری مجاز'],['leave','مرخصی'],['mission','مأموریت'],['workingDays','روز دارای حضور'],['equivalentDays','تعداد روز کارکرد'],['incomplete','تردد ناقص']] as const;
+const metrics=[['presence','حضور واقعی'],['inShift','حضور در شیفت'],['obligation','موظفی'],['delay','تأخیر'],['earlyLeave','تعجیل'],['shortage','کسری کار'],['absence','غیبت'],['extra','مازاد حضور'],['overtime','اضافه‌کاری مجاز'],['offset','تهاتر'],['leave','مرخصی'],['mission','مأموریت'],['workingDays','روز دارای حضور'],['equivalentDays','تعداد روز کارکرد'],['incomplete','تردد ناقص']] as const;
 const number=(n:number)=>n.toLocaleString('fa-IR');
 const duration=(n=0)=>`${number(Math.floor(n/60)).padStart(2,'۰')}:${number(n%60).padStart(2,'۰')}`;
 function Report({mode}:{mode:Mode}){

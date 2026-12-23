@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useState} from 'react';
-const categories=[['LEAVE','مرخصی'],['OVERTIME','اضافه‌کاری'],['MISSION','مأموریت'],['TRAFFIC','تردد دستی']];
+const categories=[['LEAVE','مرخصی / روز تعطیل'],['OVERTIME','اضافه‌کاری'],['MISSION','مأموریت'],['TRAFFIC','تردد دستی / پروژه'],['SHIFT','جابجایی و تعویض شیفت'],['OFFSET','تهاتر']];
 export default function InboxSettings(){
  const [members,setMembers]=useState<any[]>([]),[people,setPeople]=useState<any[]>([]),[personnelId,setPerson]=useState(''),[category,setCategory]=useState('LEAVE'),[error,setError]=useState(''),[replacement,setReplacement]=useState('');
  const load=()=>fetch('/api/inbox-members').then(r=>r.json()).then(d=>{if(d.success)setMembers(d.data)});

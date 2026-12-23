@@ -139,10 +139,16 @@ export const dataStore = {
    const row=await database().request.findUnique({where:{id}});
    if(!row || row.status!=='در دست بررسی') return row ? unwrap<Types.RequestItem>(row) : null;
    const updated=await update<Types.RequestItem>('Request',id,{...review,status,reviewedAt:new Date().toISOString()});
-   if(status==='تایید شده' && row.type==='تردد دستی') await add<Types.AttendanceLog>('AttendanceLog',{
-     id:`manual-${id}`,personnelId:row.personnelId,personnelName:row.personnelName,personnelCode:row.personnelCode,date:row.startDate,time:row.startTime,
-     type:row.trafficType||'CHECK_IN',method:'MANUAL',status:'ON_TIME',workplaceId:row.workplaceId,workplaceName:row.workplaceName,details:`درخواست ${id}`,
-   });
+   if(status==='تایید شده' && (row.type==='تردد دستی'||row.type==='تردد دستی پروژه')) {
+     const extra:any=row.extra||{};
+     await add<Types.AttendanceLog>('AttendanceLog',{
+       id:`manual-${id}`,personnelId:row.personnelId,personnelName:row.personnelName,personnelCode:row.personnelCode,date:row.startDate,time:row.startTime,
+       type:row.trafficType||'CHECK_IN',method:'MANUAL',status:'ON_TIME',workplaceId:row.workplaceId,workplaceName:row.workplaceName,
+       projectId:row.type==='تردد دستی پروژه'?extra.projectId:undefined,
+       projectName:row.type==='تردد دستی پروژه'?extra.projectName:undefined,
+       details:`درخواست ${id}${row.type==='تردد دستی پروژه'&&extra.projectName?` · پروژه ${extra.projectName}`:''}`,
+     });
+   }
    await database().notification.updateMany({where:{requestId:id},data:{resolved:true}});
    return updated;
  }),

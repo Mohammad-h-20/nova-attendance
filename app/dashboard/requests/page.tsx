@@ -23,6 +23,7 @@ import {
 import * as XLSX from 'xlsx';
 import { RequestItem } from '@/lib/types';
 import { today } from '@/lib/request-rules';
+import { ALL_REQUEST_TYPES, REQUEST_TYPES_BY_CATEGORY } from '@/lib/policy-rules';
 import MissionNeedsField from '@/components/MissionNeedsField';
 import TimePicker from '@/components/TimePicker';
 import DatePicker from 'react-multi-date-picker';
@@ -45,32 +46,17 @@ function RequestsContent() {
   const [requests, setRequests] = useState<RequestItem[]>([]);
   const [personnelList, setPersonnelList] = useState<any[]>([]);
   const [workplaces, setWorkplaces] = useState<any[]>([]);
+  const [projects, setProjects] = useState<any[]>([]);
+  const [shifts, setShifts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // New Request Modal State (Cascading Dropdowns matching Image 3)
+  // New Request Modal State (Cascading Dropdowns)
   const [modalOpen, setModalOpen] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<'مرخصی' | 'ماموریت' | 'تردد' | 'اضافه کاری'>('مرخصی');
+  const [selectedCategory, setSelectedCategory] = useState<string>('مرخصی');
   const [selectedRequestName, setSelectedRequestName] = useState<string>('مرخصی استحقاقی روزانه');
 
-  // Sub-options mapping
-  const categorySubTypes: Record<string, string[]> = {
-    'مرخصی': [
-      'مرخصی استحقاقی روزانه',
-      'مرخصی استحقاقی ساعتی',
-      'مرخصی استعلاجی',
-      'مرخصی بدون حقوق'
-    ],
-    'ماموریت': [
-      'ماموریت ساعتی',
-      'ماموریت روزانه'
-    ],
-    'تردد': [
-      'ثبت تردد فراموش شده (دستی)'
-    ],
-    'اضافه کاری': [
-      'اضافه کاری ساعتی'
-    ]
-  };
+  // Sub-options mapping (shared with WorkPolicy rules)
+  const categorySubTypes = REQUEST_TYPES_BY_CATEGORY;
 
   // Form Fields
   const [targetPersonnelId, setTargetPersonnelId] = useState('');
@@ -79,6 +65,9 @@ function RequestsContent() {
   const [reqStartTime, setReqStartTime] = useState('08:00');
   const [reqEndTime, setReqEndTime] = useState('16:30');
   const [reqWorkplaceId, setReqWorkplaceId] = useState('');
+  const [reqProjectId, setReqProjectId] = useState('');
+  const [reqTargetShiftId, setReqTargetShiftId] = useState('');
+  const [reqSwapPersonnelId, setReqSwapPersonnelId] = useState('');
   const [reqTrafficType, setReqTrafficType] = useState<'CHECK_IN' | 'CHECK_OUT'>('CHECK_IN');
   const [reqDestination, setReqDestination] = useState('');
   const [reqReplacement, setReqReplacement] = useState('');
@@ -134,6 +123,24 @@ function RequestsContent() {
           if (d.data.length > 0) setReqWorkplaceId(d.data[0].id);
         }
       });
+
+    fetch('/api/projects')
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.success && Array.isArray(d.data)) {
+          setProjects(d.data);
+          if (d.data.length > 0) setReqProjectId(d.data[0].id);
+        }
+      });
+
+    fetch('/api/shifts')
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.success && Array.isArray(d.data)) {
+          setShifts(d.data);
+          if (d.data.length > 0) setReqTargetShiftId(d.data[0].id);
+        }
+      });
   }, []);
 
   useEffect(() => {
@@ -148,7 +155,7 @@ function RequestsContent() {
     fetchRequests();
   }, [activeStatus, selectedType, selectedPersonnel, fromDate, toDate, assigneeFilter]);
 
-  const handleCategoryChange = (cat: 'مرخصی' | 'ماموریت' | 'تردد' | 'اضافه کاری') => {
+  const handleCategoryChange = (cat: string) => {
     setSelectedCategory(cat);
     const subList = categorySubTypes[cat] || [];
     setSelectedRequestName(subList[0] || '');
@@ -176,32 +183,41 @@ function RequestsContent() {
     setSubmitting(true);
     try {
       const selectedWp = workplaces.find((w) => w.id === reqWorkplaceId);
+      const isProjectReq = selectedRequestName === 'تردد دستی پروژه';
+      const isShiftMoveReq = selectedRequestName === 'جابجایی شیفت';
+      const isShiftSwapReq = selectedRequestName === 'تعویض شیفت';
+      const isOffsetReq = selectedRequestName === 'تهاتر';
+      const isTrafficReq = selectedCategory === 'تردد';
+      const isHourlyReq = selectedRequestName.includes('ساعتی') || selectedCategory === 'اضافه کاری' || isOffsetReq;
+
       const payload: any = {
         personnelId: targetPersonnelId,
-        type: selectedCategory === 'تردد' ? 'تردد دستی' : selectedRequestName,
+        type: selectedRequestName,
         reason: reqReason || 'ثبت سیستمی درخواست'
       };
 
       if (selectedCategory === 'ماموریت') { payload.destination = reqDestination; payload.coordinationNeeds = coordinationNeeds; }
-      if (selectedCategory === 'تردد') {
+      if (isTrafficReq) {
         payload.trafficType = reqTrafficType;
         payload.startDate = reqStartDate;
         payload.endDate = reqStartDate;
         payload.startTime = reqStartTime;
         payload.workplaceId = reqWorkplaceId;
         payload.workplaceName = selectedWp?.name || 'دفتر مرکزی';
-      } else if (selectedRequestName.includes('ساعتی') || selectedCategory === 'اضافه کاری') {
+        if (isProjectReq) payload.projectId = reqProjectId;
+      } else if (isHourlyReq) {
         payload.startDate = reqStartDate;
         payload.endDate = reqStartDate;
         payload.startTime = reqStartTime;
         payload.endTime = reqEndTime;
         if (selectedCategory === 'ماموریت') payload.destination = reqDestination;
       } else {
-        // Daily leave or mission
         payload.startDate = reqStartDate;
         payload.endDate = reqEndDate;
         if (selectedCategory === 'ماموریت') payload.destination = reqDestination;
         if (selectedCategory === 'مرخصی') payload.replacementName = reqReplacement;
+        if (isShiftMoveReq) payload.targetShiftId = reqTargetShiftId;
+        if (isShiftSwapReq) payload.swapPersonnelId = reqSwapPersonnelId;
       }
 
       const res = await fetch('/api/requests', {
@@ -260,8 +276,11 @@ function RequestsContent() {
   const mayReview=(req:RequestItem)=>reviewer&&(reviewer.systemAdmin||((reviewer.inboxReviewer||reviewer.permissions?.some((p:any)=>p.module==='requests'&&p.edit))&&req.assignedToId===reviewer.personnelId));
   const selectable=sortedRequests.filter(r=>r.status==='در دست بررسی'&&mayReview(r));
   const notified=requests.find(r=>r.id===searchParams.get('requestId'));
-  const isHourly = selectedRequestName.includes('ساعتی') || selectedCategory === 'اضافه کاری';
+  const isHourly = selectedRequestName.includes('ساعتی') || selectedCategory === 'اضافه کاری' || selectedCategory === 'تهاتر';
   const isTraffic = selectedCategory === 'تردد';
+  const isProjectTraffic = selectedRequestName === 'تردد دستی پروژه';
+  const isShiftMove = selectedRequestName === 'جابجایی شیفت';
+  const isShiftSwap = selectedRequestName === 'تعویض شیفت';
 
   return (
     <div className="space-y-6">
@@ -394,15 +413,9 @@ function RequestsContent() {
               className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border text-xs font-bold"
             >
               <option value="همه">همه انواع</option>
-              <option value="مرخصی استحقاقی روزانه">مرخصی استحقاقی روزانه</option>
-              <option value="مرخصی استحقاقی ساعتی">مرخصی استحقاقی ساعتی</option>
-              <option value="مرخصی استعلاجی">مرخصی استعلاجی</option>
-              <option value="مرخصی بدون حقوق">مرخصی بدون حقوق</option>
-              <option value="ماموریت ساعتی">ماموریت ساعتی</option>
-              <option value="ماموریت روزانه">ماموریت روزانه</option>
-              <option value="تردد دستی">تردد دستی</option>
-              <option value="اضافه کاری ساعتی">اضافه کاری ساعتی</option>
-              <option value="اضافه کاری روزانه">اضافه کاری روزانه</option>
+              {ALL_REQUEST_TYPES.map((t) => (
+                <option key={t} value={t}>{t}</option>
+              ))}
             </select>
           </div>
         </div>
@@ -503,6 +516,9 @@ function RequestsContent() {
                   </td>
                   <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300 min-w-[240px] max-w-sm whitespace-normal leading-6">
                     {req.workplaceName && <span className="font-bold text-slate-800 dark:text-white block truncate">محل: {req.workplaceName}</span>}
+                    {req.projectName && <p className="font-bold text-purple-700 dark:text-purple-300">پروژه: {req.projectName}</p>}
+                    {req.targetShiftName && <p className="font-bold text-indigo-700 dark:text-indigo-300">شیفت مقصد: {req.targetShiftName}</p>}
+                    {req.swapPersonnelName && <p className="font-bold text-indigo-700 dark:text-indigo-300">تعویض با: {req.swapPersonnelName}</p>}
                     {req.reason || '-'}
                     {req.destination && <p>مقصد: {req.destination}</p>}
                     {req.coordinationNeeds && <p>نیازها: {req.coordinationNeeds}</p>}
@@ -616,8 +632,10 @@ function RequestsContent() {
                     >
                       <option value="مرخصی">مرخصی</option>
                       <option value="ماموریت">ماموریت</option>
-                      <option value="تردد">تردد</option>
                       <option value="اضافه کاری">اضافه کاری</option>
+                      <option value="تردد">تردد</option>
+                      <option value="شیفت و تعطیلی">شیفت و تعطیلی</option>
+                      <option value="تهاتر">تهاتر</option>
                     </select>
                   </div>
 
@@ -680,6 +698,27 @@ function RequestsContent() {
                           ))}
                         </select>
                       </div>
+
+                      {isProjectTraffic && (
+                        <div className="sm:col-span-2">
+                          <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                            پروژه <span className="text-rose-500">*</span>
+                          </label>
+                          <select
+                            required
+                            value={reqProjectId}
+                            onChange={(e) => setReqProjectId(e.target.value)}
+                            className="w-full px-3 py-2 rounded-xl bg-surface dark:bg-slate-800 border font-bold"
+                          >
+                            <option value="">انتخاب پروژه</option>
+                            {projects.map((prj) => (
+                              <option key={prj.id} value={prj.id}>
+                                {prj.name}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
 
                       <div>
                         <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
@@ -843,6 +882,50 @@ function RequestsContent() {
                         />
                       </div>
                     )}
+
+                    {isShiftMove && (
+                      <div>
+                        <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                          شیفت مقصد <span className="text-rose-500">*</span>
+                        </label>
+                        <select
+                          required
+                          value={reqTargetShiftId}
+                          onChange={(e) => setReqTargetShiftId(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl bg-surface dark:bg-slate-700 border font-bold"
+                        >
+                          <option value="">انتخاب شیفت مقصد</option>
+                          {shifts.map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {s.name} ({s.startTime} تا {s.endTime})
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+
+                    {isShiftSwap && (
+                      <div>
+                        <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                          همکار برای تعویض شیفت <span className="text-rose-500">*</span>
+                        </label>
+                        <select
+                          required
+                          value={reqSwapPersonnelId}
+                          onChange={(e) => setReqSwapPersonnelId(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl bg-surface dark:bg-slate-700 border font-bold"
+                        >
+                          <option value="">انتخاب همکار</option>
+                          {personnelList
+                            .filter((p) => p.id !== targetPersonnelId && p.status === 'ACTIVE')
+                            .map((p) => (
+                              <option key={p.id} value={p.id}>
+                                {p.firstName} {p.lastName} ({p.personnelCode})
+                              </option>
+                            ))}
+                        </select>
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -882,7 +965,7 @@ function RequestsContent() {
         <h2 id="review-title" className="font-bold">{review.coordination ? 'ثبت نتیجه هماهنگی مأموریت' : `${review.status === 'تایید شده' ? 'تأیید' : 'رد'} درخواست`}</h2>
         <p className="text-sm">{review.item.personnelName} · {review.item.type}</p>
         {review.item.approvalReason && <p className="text-sm text-amber-700 dark:text-amber-300">{review.item.approvalReason}</p>}
-        {!review.coordination && review.status === 'تایید شده' && review.item.type.includes('اضافه') && <label className="flex items-start gap-3 text-sm leading-7"><input type="checkbox" checked={managerApproval} onChange={e => setManagerApproval(e.target.checked)} className="mt-1" /><span>مجوز مدیر برای اضافه‌کاری بیش از سقف را تأیید می‌کنم.</span></label>}
+        {!review.coordination && review.status === 'تایید شده' && (review.item.type.includes('اضافه') || review.item.requiresManagerApproval) && <label className="flex items-start gap-3 text-sm leading-7"><input type="checkbox" checked={managerApproval} onChange={e => setManagerApproval(e.target.checked)} className="mt-1" /><span>مجوز مالک سازمان برای عبور از سقف سیاست کاری را تأیید می‌کنم.</span></label>}
         <label className="block text-sm space-y-2"><span>{review.coordination ? 'امکانات آماده‌شده و نتیجه هماهنگی' : 'توضیحات بررسی'}</span><textarea required={review.coordination} className="form-control" rows={3} value={reviewComment} onChange={e => setReviewComment(e.target.value)} /></label>
         {error && <p role="alert" className="text-rose-700 dark:text-rose-300 text-sm">{error}</p>}
         <div className="flex gap-3"><button disabled={reviewSaving} className="btn-primary">{reviewSaving ? 'در حال ثبت…' : 'ثبت نتیجه'}</button><button type="button" onClick={() => { setReview(null); setError(''); }} className="px-4 rounded-xl border">انصراف</button></div>

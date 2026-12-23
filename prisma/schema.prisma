@@ -49,33 +49,34 @@ model Shift {
  personnel Personnel[]
 }
 
-model WorkPolicy {
- id String @id @default(uuid())
- name String
- description String?
- enforceTimeConstraint Boolean
- year String
- yearlyLeaveCapHours Float
- yearlyLeaveCapMinutes Float
- allowExceedYearlyCap Boolean
- monthlyLeaveCapHours Float
- monthlyLeaveCapMinutes Float
- allowExceedMonthlyCap Boolean
- transferableLeaveHours Float
- transferableLeaveMinutes Float
- mode String
- yearlyMaxHourlyRequests Float
- monthlyMaxHourlyRequests Float
- deadlineDaysAfter Float
- deadlineDaysBefore Float
- minHourlyRequestHours Float
- minHourlyRequestMinutes Float
- maxHourlyRequestHours Float
- maxHourlyRequestMinutes Float
- createdAt String @default("")
- extra Json @default("{}")
- personnel Personnel[]
-}
+ model WorkPolicy {
+  id String @id @default(uuid())
+  name String
+  description String?
+  enforceTimeConstraint Boolean
+  year String
+  yearlyLeaveCapHours Float
+  yearlyLeaveCapMinutes Float
+  allowExceedYearlyCap Boolean
+  monthlyLeaveCapHours Float
+  monthlyLeaveCapMinutes Float
+  allowExceedMonthlyCap Boolean
+  transferableLeaveHours Float
+  transferableLeaveMinutes Float
+  mode String
+  yearlyMaxHourlyRequests Float
+  monthlyMaxHourlyRequests Float
+  deadlineDaysAfter Float
+  deadlineDaysBefore Float
+  minHourlyRequestHours Float
+  minHourlyRequestMinutes Float
+  maxHourlyRequestHours Float
+  maxHourlyRequestMinutes Float
+  rules Json @default("{}")
+  createdAt String @default("")
+  extra Json @default("{}")
+  personnel Personnel[]
+ }
 
 model DepartmentGroup {
  id String @id @default(uuid())

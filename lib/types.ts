@@ -40,6 +40,86 @@ export interface Shift {
   createdAt: string;
 }
 
+export interface DeadlineRule {
+  mode: 'AFTER' | 'BEFORE';
+  daysAfter: number | null;
+  daysBefore: number | null;
+  anchor: 'START' | 'END';
+}
+
+export interface PolicyUnitRule {
+  maxCountYear: number | null;
+  maxCountMonth: number | null;
+  minDuration: number | null; // minutes for hourly, days for daily
+  maxDuration: number | null;
+  deadline: DeadlineRule;
+}
+
+export interface PolicyCountRule {
+  maxCountYear: number | null;
+  maxCountMonth: number | null;
+  deadline: DeadlineRule;
+}
+
+export interface AnnualLeaveYearRule {
+  yearlyCapMinutes: number | null;
+  allowExceedYearly: boolean;
+  monthlyCapMinutes: number | null;
+  allowExceedMonthly: boolean;
+  transferableMinutes: number | null;
+}
+
+export interface OffsetYearRule {
+  monthlyCapMinutes: number | null;
+  autoOffsetEnabled: boolean;
+}
+
+export interface WorkPolicyRules {
+  annualLeave: {
+    byYear: Record<string, AnnualLeaveYearRule>;
+    hourly: PolicyUnitRule;
+    daily: PolicyUnitRule;
+  };
+  sickLeave: {
+    yearlyCapMinutes: number | null;
+    monthlyCapMinutes: number | null;
+    hourly: PolicyUnitRule;
+    daily: PolicyUnitRule;
+  };
+  unpaidLeave: {
+    yearlyCapMinutes: number | null;
+    monthlyCapMinutes: number | null;
+    hourly: PolicyUnitRule;
+    daily: PolicyUnitRule;
+  };
+  mission: {
+    yearlyCapMinutes: number | null;
+    monthlyCapMinutes: number | null;
+    hourly: PolicyUnitRule;
+    daily: PolicyUnitRule;
+  };
+  overtime: {
+    yearlyCapMinutes: number | null;
+    monthlyCapMinutes: number | null;
+    maxCountYear: number | null;
+    maxCountMonth: number | null;
+    minDurationMinutes: number | null;
+    maxDurationMinutes: number | null;
+    deadline: DeadlineRule;
+  };
+  manualTraffic: PolicyCountRule;
+  projectTraffic: PolicyCountRule;
+  shiftMove: PolicyCountRule;
+  offset: {
+    byYear: Record<string, OffsetYearRule>;
+    maxCountYear: number | null;
+    maxCountMonth: number | null;
+    deadline: DeadlineRule;
+  };
+  offDay: PolicyCountRule;
+  shiftSwap: PolicyCountRule;
+}
+
 export interface WorkPolicy {
   id: string;
   name: string;
@@ -63,6 +143,7 @@ export interface WorkPolicy {
   minHourlyRequestMinutes: number;
   maxHourlyRequestHours: number;
   maxHourlyRequestMinutes: number;
+  rules?: WorkPolicyRules;
   createdAt: string;
 }
 
@@ -159,6 +240,12 @@ export interface RequestItem {
   trafficType?: 'CHECK_IN' | 'CHECK_OUT';
   workplaceId?: string;
   workplaceName?: string;
+  projectId?: string;
+  projectName?: string;
+  targetShiftId?: string;
+  targetShiftName?: string;
+  swapPersonnelId?: string;
+  swapPersonnelName?: string;
   durationMinutes?: number;
   requiresManagerApproval?: boolean;
   approvalReason?: string;
