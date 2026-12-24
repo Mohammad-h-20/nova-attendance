@@ -130,25 +130,25 @@ export function dailyAttendance(input:{person:any,shifts:any[],logs:any[],reques
 }
 export function totalAttendance(rows:ReturnType<typeof dailyAttendance>){const keys=['presence','inShift','obligation','delay','earlyLeave','shortage','extra','overtime','offset','mission','leave','estehgaghiLeave','estelajiLeave','unpaidLeave','workingDays','incomplete','absence'] as const;return Object.fromEntries(keys.map(k=>[k,rows.reduce((sum,r)=>sum+r[k],0)])) as Record<typeof keys[number],number>;}
 
-const minutesPerWorkday = 7 * 60 + 20;
+const hoursPerWorkday = 7.33;
 
 export function equivalentWorkDays(
  rows: ReadonlyArray<{date:string; dayOfWeek:string; presence:number}>,
  holidays: ReadonlyArray<{date:string}>,
 ) {
  const holidayDates = new Set(holidays.map(({date}) => normalizeDate(date)));
- const months = new Map<string,{calendarDays:number; requiredMinutes:number; presence:number}>();
+ const months = new Map<string,{calendarDays:number; scheduledDays:number; presence:number}>();
  for (const row of rows) {
   const key = row.date.slice(0,7);
-  const month = months.get(key) ?? {calendarDays:0,requiredMinutes:0,presence:0};
+  const month = months.get(key) ?? {calendarDays:0,scheduledDays:0,presence:0};
   month.calendarDays++;
   month.presence += row.presence;
-  if (row.dayOfWeek !== 'جمعه' && !holidayDates.has(row.date)) month.requiredMinutes += minutesPerWorkday;
+  if (row.dayOfWeek !== 'جمعه' && !holidayDates.has(row.date)) month.scheduledDays++;
   months.set(key,month);
  }
  return Array.from(months.values()).reduce((total,month) => {
   if (month.presence <= 0) return total;
-  if (month.requiredMinutes > 0 && month.presence >= month.requiredMinutes) return total + month.calendarDays;
-  return total + month.presence / minutesPerWorkday;
+  if (month.scheduledDays > 0 && month.presence >= Math.ceil(month.scheduledDays * hoursPerWorkday * 60)) return total + month.calendarDays;
+  return total + month.presence / (hoursPerWorkday * 60);
  },0);
 }

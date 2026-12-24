@@ -1,6 +1,6 @@
 require('../scripts/register.cjs');
 const assert=require('node:assert/strict');
-const {dailyAttendance,equivalentWorkDays,totalAttendance}=require('../lib/attendance-engine.ts');
+const {dailyAttendance,dateDays,equivalentWorkDays,totalAttendance}=require('../lib/attendance-engine.ts');
 const {normalizePermissions}=require('../lib/permissions.ts');
 const {hashPassword,verifyPassword}=require('../lib/passwords.ts');
 let passed=0;
@@ -56,8 +56,18 @@ test('monthly workday equivalents exclude Fridays and overlapping holidays from 
  const holidays=[{date:'1405/06/05'},{date:'1405-06-06'}];
  assert.equal(equivalentWorkDays(rows,holidays),4);
  rows[1].presence=220;
- assert.equal(equivalentWorkDays(rows,holidays),1.5);
- assert.equal(equivalentWorkDays([...rows,{date:'1405-07-01',dayOfWeek:'چهارشنبه',presence:880}],holidays),2.5);
+ assert.equal(equivalentWorkDays(rows,holidays),660/(7.33*60));
+ assert.equal(equivalentWorkDays([...rows,{date:'1405-07-01',dayOfWeek:'چهارشنبه',presence:880}],holidays),660/(7.33*60)+1);
  assert.equal(equivalentWorkDays(rows.map(row=>({...row,presence:0})),holidays),0);
 });
 console.log(`${passed} engine/security checks passed`);
+
+test('Azar with four Fridays credits all 30 days once 26 × 7.33 hours are met',()=>{
+ const rows=dateDays('1405-09-01','1405-09-30').map(date=>({date,dayOfWeek:['06','13','20','27'].includes(date.slice(-2))?'جمعه':'شنبه',presence:0}));
+ rows[0].presence=190*60+34;
+ assert(equivalentWorkDays(rows,[])<26);
+ rows[0].presence=190*60+35;
+ assert.equal(equivalentWorkDays(rows,[]),30);
+ rows[0].presence=191*60;
+ assert.equal(equivalentWorkDays(rows,[]),30);
+});
