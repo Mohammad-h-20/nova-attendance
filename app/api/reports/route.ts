@@ -4,7 +4,7 @@ import { NextResponse } from 'next/server';
 import { requireAccess,allowed,inScope } from '@/lib/auth';
 import { database } from '@/lib/database';
 import { dataStore } from '@/lib/store';
-import { dailyAttendance,equivalentWorkDays,totalAttendance,dayNumber } from '@/lib/attendance-engine';
+import { dailyAttendance,summarizeWorkDays,totalAttendance,dayNumber } from '@/lib/attendance-engine';
 import { normalizeWorkPolicy } from '@/lib/policy-rules';
 import { normalizeDate,validDate,currentMonthRange } from '@/lib/request-rules';
 export async function GET(req:Request){
@@ -19,7 +19,8 @@ export async function GET(req:Request){
  if(q.get('groupId'))people=people.filter(p=>p.groupId===q.get('groupId'));
  const [logs,requests,shifts,holidays,settings,rawPolicies,shiftRevisions,assignments]=await Promise.all([dataStore.getAttendanceLogs(),dataStore.getRequests(),dataStore.getShifts(),dataStore.getHolidays(),dataStore.getRequestSettings(),dataStore.getWorkPolicies(),database().shiftRevision.findMany(),database().shiftAssignmentRevision.findMany()]);
  const policies=rawPolicies.map(normalizeWorkPolicy);
- const summaries=people.map(person=>{const policy=policies.find(p=>p.id===person.workPolicyId)||null;const rows=dailyAttendance({person,logs,requests,shifts,holidays,settings,shiftRevisions,assignments,policy,allPersonnel:allPeople,allRequests:requests},from,to);return {id:person.id,name:`${person.firstName} ${person.lastName}`,code:person.personnelCode,totals:{...totalAttendance(rows),equivalentDays:equivalentWorkDays(rows,holidays)},rows,policy};});
+ const workSummary=q.get('mode')==='work-summary';
+ const summaries=people.map(person=>{const policy=policies.find(p=>p.id===person.workPolicyId)||null;const rows=dailyAttendance({person,logs,requests,shifts,holidays,settings,shiftRevisions,assignments,policy,allPersonnel:allPeople,allRequests:requests},from,to);const work=summarizeWorkDays(rows,holidays);return {id:person.id,name:`${person.firstName} ${person.lastName}`,code:person.personnelCode,totals:{...totalAttendance(rows),equivalentDays:work.equivalentDays,...(workSummary?{shortage:work.shortage}:{})},rows,policy};});
  const ids=new Set(people.map(p=>p.id));
  if(['leaves','leave-details'].includes(q.get('mode')||'')){
   for(const summary of summaries){

@@ -1,6 +1,6 @@
 require('../scripts/register.cjs');
 const assert=require('node:assert/strict');
-const {dailyAttendance,dateDays,equivalentWorkDays,totalAttendance}=require('../lib/attendance-engine.ts');
+const {dailyAttendance,dateDays,summarizeWorkDays,totalAttendance}=require('../lib/attendance-engine.ts');
 const {normalizePermissions}=require('../lib/permissions.ts');
 const {hashPassword,verifyPassword}=require('../lib/passwords.ts');
 let passed=0;
@@ -46,6 +46,7 @@ test('overnight work attribution does not invent a traffic date before the first
 test('password hashes reject incorrect password',()=>{const hash=hashPassword('strong-password-123');assert(!hash.includes('strong-password-123'));assert(verifyPassword('strong-password-123',hash));assert(!verifyPassword('wrong',hash))});
 
 
+const equivalentWorkDays=(rows,holidays)=>summarizeWorkDays(rows,holidays).equivalentDays;
 test('monthly workday equivalents exclude Fridays and overlapping holidays from the full-month threshold',()=>{
  const rows=[
   {date:'1405-06-01',dayOfWeek:'یکشنبه',presence:440},
@@ -63,11 +64,14 @@ test('monthly workday equivalents exclude Fridays and overlapping holidays from 
 console.log(`${passed} engine/security checks passed`);
 
 test('Azar with four Fridays credits all 30 days once 26 × 7.33 hours are met',()=>{
- const rows=dateDays('1405-09-01','1405-09-30').map(date=>({date,dayOfWeek:['06','13','20','27'].includes(date.slice(-2))?'جمعه':'شنبه',presence:0}));
+ const rows=dateDays('1405-09-01','1405-09-30').map(date=>({date,dayOfWeek:['06','13','20','27'].includes(date.slice(-2))?'جمعه':'شنبه',presence:0,obligation:390}));
+ assert.equal(summarizeWorkDays(rows,[]).shortage,11435);
  rows[0].presence=190*60+34;
  assert(equivalentWorkDays(rows,[])<26);
+ assert.equal(summarizeWorkDays(rows,[]).shortage,1);
  rows[0].presence=190*60+35;
  assert.equal(equivalentWorkDays(rows,[]),30);
  rows[0].presence=191*60;
+ assert.equal(summarizeWorkDays(rows,[]).shortage,0);
  assert.equal(equivalentWorkDays(rows,[]),30);
 });

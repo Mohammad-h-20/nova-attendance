@@ -98,7 +98,7 @@ export function dailyAttendance(input:{person:any,shifts:any[],logs:any[],reques
   const overtime=Math.min(extra,explicitManager?Math.max(allowable,requestedOutside):allowable);monthlyExtra[month]=prior+overtime;yearlyExtra[year]=priorYear+overtime;
   const excused= Math.min(obligation,credit),shortage=day>today()?0:Math.max(0,obligation-inShift-excused-Math.min(rawDelay,graceDelay)-compensated-earlyCompensated-(last!=null?Math.min(Math.max(0,lastEnd-last),graceEarly):0));
   const missing=incomplete.filter(l=>l.date===day).length;
-  return {hasTraffic:ordered.some(log=>log.date===day),date:day,dayOfWeek:weekdays[weekday(day)],personnelId:person.id,personnelName:`${person.firstName} ${person.lastName}`,personnelCode:person.personnelCode,shiftName:personalOff?'روز تعطیل':shift?.name||'شیفت تخصیص نیافته',presence,inShift,obligation,delay,earlyLeave:early,shortage,extra,overtime,offset:0,mission:Math.min(obligation,count(intersect(mission,expected))),leave:Math.min(obligation,count(intersect(leave,expected))),estehgaghiLeave:count(intersect(requestIntervals('استحقاقی'),expected)),estelajiLeave:count(intersect(requestIntervals('استعلاجی'),expected)),unpaidLeave:count(intersect(requestIntervals('بدون حقوق'),expected))+count(intersect(requestIntervals('بی‌حقوق'),expected)),workingDays:presence>0?1:0,incomplete:missing,absence:!actual.length&&!excused&&day<=today()?obligation:0,checkIn:ownPairs[0]?.in.time||'',checkOut:ownPairs[ownPairs.length-1]?.out.time||''};
+  return {hasTraffic:ordered.some(log=>log.date===day),date:day,dayOfWeek:weekdays[weekday(day)],personnelId:person.id,personnelName:`${person.firstName} ${person.lastName}`,personnelCode:person.personnelCode,shiftName:personalOff?'روز تعطیل':shift?.name||'شیفت تخصیص نیافته',presence,inShift,obligation,delay,earlyLeave:early,shortage,excused,extra,overtime,offset:0,mission:Math.min(obligation,count(intersect(mission,expected))),leave:Math.min(obligation,count(intersect(leave,expected))),estehgaghiLeave:count(intersect(requestIntervals('استحقاقی'),expected)),estelajiLeave:count(intersect(requestIntervals('استعلاجی'),expected)),unpaidLeave:count(intersect(requestIntervals('بدون حقوق'),expected))+count(intersect(requestIntervals('بی‌حقوق'),expected)),workingDays:presence>0?1:0,incomplete:missing,absence:!actual.length&&!excused&&day<=today()?obligation:0,checkIn:ownPairs[0]?.in.time||'',checkOut:ownPairs[ownPairs.length-1]?.out.time||''};
  });
  // Apply monthly offset (تهاتر): manual approved requests first, then automatic mode up to monthly cap.
  const monthsSet=Array.from(new Set(rows.map(r=>r.date.slice(0,7))));
@@ -132,23 +132,36 @@ export function totalAttendance(rows:ReturnType<typeof dailyAttendance>){const k
 
 const hoursPerWorkday = 7.33;
 
-export function equivalentWorkDays(
- rows: ReadonlyArray<{date:string; dayOfWeek:string; presence:number}>,
+export function summarizeWorkDays(
+ rows: ReadonlyArray<{date:string; dayOfWeek:string; presence:number; obligation?:number; excused?:number}>,
  holidays: ReadonlyArray<{date:string}>,
 ) {
+ const asOf = today();
  const holidayDates = new Set(holidays.map(({date}) => normalizeDate(date)));
- const months = new Map<string,{calendarDays:number; scheduledDays:number; presence:number}>();
+ const months = new Map<string,{calendarDays:number; scheduledDays:number; elapsedDays:number; presence:number; excused:number; hasObligation:boolean}>();
  for (const row of rows) {
   const key = row.date.slice(0,7);
-  const month = months.get(key) ?? {calendarDays:0,scheduledDays:0,presence:0};
+  const month = months.get(key) ?? {calendarDays:0,scheduledDays:0,elapsedDays:0,presence:0,excused:0,hasObligation:false};
   month.calendarDays++;
   month.presence += row.presence;
-  if (row.dayOfWeek !== 'جمعه' && !holidayDates.has(row.date)) month.scheduledDays++;
+  if (row.dayOfWeek !== 'جمعه' && !holidayDates.has(row.date)) {
+   month.scheduledDays++;
+   if (row.date <= asOf) {
+    month.elapsedDays++;
+    month.excused += row.excused ?? 0;
+    month.hasObligation ||= (row.obligation ?? 0) > 0;
+   }
+  }
   months.set(key,month);
  }
+ const minutesPerDay = hoursPerWorkday * 60;
  return Array.from(months.values()).reduce((total,month) => {
-  if (month.presence <= 0) return total;
-  if (month.scheduledDays > 0 && month.presence >= Math.ceil(month.scheduledDays * hoursPerWorkday * 60)) return total + month.calendarDays;
-  return total + month.presence / (hoursPerWorkday * 60);
- },0);
+  const threshold = Math.ceil(month.scheduledDays * minutesPerDay);
+  if (month.scheduledDays > 0 && month.presence >= threshold) total.equivalentDays += month.calendarDays;
+  else total.equivalentDays += month.presence / minutesPerDay;
+  if (month.hasObligation) {
+   total.shortage += Math.max(0, Math.ceil(month.elapsedDays * minutesPerDay) - month.presence - month.excused);
+  }
+  return total;
+ },{equivalentDays:0,shortage:0});
 }
