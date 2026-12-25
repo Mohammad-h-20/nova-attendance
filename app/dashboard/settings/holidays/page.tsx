@@ -152,7 +152,7 @@ export default function HolidaysPage() {
           <div className="sm:col-span-2">
             <button
               type="submit"
-              className="w-full py-2.5 bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs rounded-xl shadow-md shadow-purple-600/20 active:scale-95 transition-colors"
+              className="w-full whitespace-nowrap px-4 py-2.5 bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs rounded-xl shadow-md shadow-purple-600/20 active:scale-95 transition-colors"
             >
               ثبت تعطیلی
             </button>
@@ -193,7 +193,7 @@ export default function HolidaysPage() {
 
             <button
               onClick={fetchHolidays}
-              className="px-4 py-1.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-bold shadow-sm"
+              className="whitespace-nowrap px-4 py-1.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-bold shadow-sm"
             >
               دریافت لیست تعطیلات
             </button>
@@ -220,12 +220,12 @@ export default function HolidaysPage() {
                     {h.title}
                   </td>
                   <td className="py-3.5 px-4 text-center">
-                    <button
+                    <button aria-label="حذف تعطیلی"
                       onClick={() => handleDelete(h.id)}
                       className="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950 rounded-lg transition-colors"
                       title="حذف تعطیلی"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </td>
                 </tr>

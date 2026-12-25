@@ -1,5 +1,6 @@
 'use client';
 import SessionGuard from '@/components/SessionGuard';
+import PersianDigits from '@/components/PersianDigits';
 
 import React, { useEffect, useState, Suspense } from 'react';
 import Link from 'next/link';
@@ -25,9 +26,20 @@ export default function DashboardLayout({
     return () => window.removeEventListener('keydown', onKey);
   }, [quickHelpOpen]);
 
+  // Escape closes the topmost modal on every page via its labelled close button.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      const dialogs = document.querySelectorAll<HTMLElement>('[role="dialog"][aria-modal="true"]');
+      dialogs[dialogs.length - 1]?.querySelector<HTMLButtonElement>('button[aria-label^="بستن"]')?.click();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   return (
     <SessionGuard>
-      <LicenseGuard>
+      <LicenseGuard><PersianDigits>
         <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col transition-colors">
           <a href="#main-content" className="skip-link">رفتن به محتوای صفحه</a>
 
@@ -103,7 +115,7 @@ export default function DashboardLayout({
             )}
           </div>
         </div>
-      </LicenseGuard>
+      </PersianDigits></LicenseGuard>
     </SessionGuard>
   );
 }

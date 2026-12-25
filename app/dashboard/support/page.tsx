@@ -285,7 +285,7 @@ export default function SupportPage() {
                     </td>
                     <td className="py-3 px-4 text-slate-600 dark:text-slate-400">{t.category}</td>
                     <td className="py-3 px-4">
-                      <span className={`px-2 py-0.5 rounded-lg text-[10px] font-bold ${
+                      <span className={`px-2 py-0.5 rounded-lg text-[11px] font-bold ${
                         t.priority === 'فوری'
                           ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
                           : t.priority === 'مهم'
@@ -297,7 +297,7 @@ export default function SupportPage() {
                     </td>
                     <td className="py-3 px-4 text-slate-500">{t.date}</td>
                     <td className="py-3 px-4">
-                      <span className={`px-2.5 py-1 rounded-lg text-[10px] font-bold ${
+                      <span className={`px-2.5 py-1 rounded-lg text-[11px] font-bold ${
                         t.status === 'پاسخ داده شده'
                           ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
                           : 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300'

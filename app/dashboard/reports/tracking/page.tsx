@@ -1,11 +1,13 @@
 'use client';
 
-import { today, currentMonthRange } from '@/lib/request-rules';
+import { today, normalizeDate } from '@/lib/request-rules';
+import DatePicker from 'react-multi-date-picker';
+import persian from 'react-date-object/calendars/persian';
+import persian_fa from 'react-date-object/locales/persian_fa';
 import React, { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import {
   Navigation,
-  Search,
   MapPin,
   Clock,
   Eye,
@@ -97,24 +99,21 @@ export default function TrackingReportPage() {
       {/* Filter Bar (عناصر درخواستی: تاریخ و دکمه مشاهده گزارش) */}
       <div className="bg-surface dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-end gap-4">
         <div className="flex-1 w-full sm:w-auto max-w-xs">
-          <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+          <label htmlFor="tracking-date" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
             تاریخ
           </label>
-          <input
-            type="text"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center"
+          <DatePicker
+            id="tracking-date"
+            value={date.replaceAll('-', '/')}
+            onChange={(d: any) => setDate(normalizeDate(d?.format('YYYY-MM-DD')))}
+            calendar={persian}
+            locale={persian_fa}
+            format="YYYY/MM/DD"
+            calendarPosition="bottom-right"
+            inputClass="form-control text-center font-bold"
           />
         </div>
-
-        <button
-          onClick={() => {}}
-          className="px-8 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-bold text-xs shadow-md shadow-purple-600/20 active:scale-95 transition-colors flex items-center gap-2 shrink-0"
-        >
-          <Search className="w-4 h-4" />
-          <span>مشاهده گزارش</span>
-        </button>
+        <p className="text-xs text-slate-500 dark:text-slate-400 sm:pb-3">گزارش با تغییر تاریخ به‌روز می‌شود.</p>
       </div>
 
       {/* Table (ستون‌های دقیق درخواستی: نام | مجموع حضور | رهگیری پرسنل) */}
@@ -131,14 +130,14 @@ export default function TrackingReportPage() {
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
               {records.length === 0 ? (
                 <tr>
-                  <td colSpan={3} className="py-12 text-center text-slate-400 font-sans">
+                  <td colSpan={3} className="py-12 text-center text-slate-500 dark:text-slate-400">
                     مسیری برای رهگیری در این تاریخ یافت نشد (پرسنلی تعریف نشده یا ترددی ثبت نگردیده است).
                   </td>
                 </tr>
               ) : (
                 records.map((r, idx) => (
                   <tr key={idx} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
-                    <td className="py-3.5 px-4 font-bold text-slate-900 dark:text-white">
+                    <td className="py-3.5 px-4 font-bold text-slate-900 dark:text-white whitespace-nowrap">
                       {r.name}
                     </td>
                     <td className="py-3.5 px-4 font-bold text-purple-700 dark:text-purple-300">
@@ -147,7 +146,8 @@ export default function TrackingReportPage() {
                     <td className="py-3.5 px-4 text-center">
                       <button
                         onClick={() => setTrackingModal(r)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 rounded-xl font-bold text-xs hover:bg-purple-100 transition-colors border border-purple-200 dark:border-purple-800"
+                        type="button"
+                        className="inline-flex whitespace-nowrap items-center gap-1.5 px-3 py-1.5 bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 rounded-xl font-bold text-xs hover:bg-purple-100 transition-colors border border-purple-200 dark:border-purple-800"
                       >
                         <MapPin className="w-3.5 h-3.5" />
                         <span>مشاهده مسیر و نقاط</span>
@@ -164,14 +164,14 @@ export default function TrackingReportPage() {
       {/* Map Modal for Tracking */}
       {trackingModal && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-surface dark:bg-slate-800 rounded-3xl p-6 max-w-2xl w-full shadow-2xl border border-slate-200 dark:border-slate-700 animate-in zoom-in-95 space-y-4">
+          <div role="dialog" aria-modal="true" className="bg-surface dark:bg-slate-800 rounded-3xl p-6 max-w-2xl w-full shadow-2xl border border-slate-200 dark:border-slate-700 animate-in zoom-in-95 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700">
               <div className="flex items-center gap-2 text-purple-700 dark:text-purple-300 font-bold text-sm">
                 <Navigation className="w-4 h-4" />
                 <span>نقشه نقاط تردد و رهگیری: {trackingModal.name}</span>
               </div>
-              <button onClick={() => setTrackingModal(null)} className="text-slate-400">
-                <X className="w-5 h-5" />
+              <button aria-label="بستن" onClick={() => setTrackingModal(null)} className="text-slate-400">
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
@@ -184,7 +184,7 @@ export default function TrackingReportPage() {
               />
             </div>
 
-            <div className="flex justify-between items-center text-xs text-slate-500 pt-2">
+            <div className="flex flex-wrap gap-2 justify-between items-center text-xs text-slate-500 dark:text-slate-400 pt-2">
               <span>تعداد نقاط ثبت شده: {trackingModal.pointsCount} نقطه</span>
               <span>آخرین ثبت موقعیت: {trackingModal.lastTime} ({trackingModal.lastLocation})</span>
             </div>

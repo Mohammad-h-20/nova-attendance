@@ -467,7 +467,7 @@ export default function DashboardPage() {
                       <td className="py-3 px-3 text-slate-600 dark:text-slate-400">{item.workplace}</td>
                       <td className="py-3 px-3 font-bold text-purple-700 dark:text-purple-300 whitespace-nowrap">{faDisplay(item.checkInTime)}</td>
                       <td className="py-3 px-3">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
                           {item.method === 'GPS' ? <MapPin className="w-3 h-3 text-emerald-500" /> : item.method === 'WIFI' ? <Wifi className="w-3 h-3 text-sky-500" /> : <Smartphone className="w-3 h-3 text-purple-500" />}
                           <span>{item.method}</span>
                         </span>

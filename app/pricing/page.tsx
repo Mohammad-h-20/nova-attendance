@@ -298,22 +298,22 @@ function PricingContent() {
               </span>
               
               <div className="flex items-center justify-center gap-4">
-                <button
+                <button aria-label="کاهش"
                   type="button"
                   onClick={() => setExtraCount(Math.max(5, extraCount - 5))}
                   className="w-10 h-10 rounded-xl bg-surface dark:bg-slate-800 border shadow-sm font-bold flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-700"
                 >
-                  <Minus className="w-4 h-4" />
+                  <Minus className="w-4 h-4" aria-hidden="true" />
                 </button>
                 <div className="text-3xl font-black text-purple-700 dark:text-purple-400 w-24">
                   +{extraCount} نفر
                 </div>
-                <button
+                <button aria-label="افزایش"
                   type="button"
                   onClick={() => setExtraCount(extraCount + 5)}
                   className="w-10 h-10 rounded-xl bg-surface dark:bg-slate-800 border shadow-sm font-bold flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-700"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
 

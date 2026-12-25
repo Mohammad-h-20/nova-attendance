@@ -65,13 +65,13 @@ export default function QrCodesPage() {
           <Link
             href="/portal"
             target="_blank"
-            className="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-xl hover:bg-slate-200 transition"
+            className="whitespace-nowrap px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition"
           >
             مشاهده پورتال موبایل پرسنل
           </Link>
           <button
             onClick={handlePrint}
-            className="flex items-center gap-1.5 px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-bold shadow-md shadow-purple-600/20 transition"
+            className="flex whitespace-nowrap items-center gap-1.5 px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-bold shadow-md shadow-purple-600/20 transition"
           >
             <Printer className="w-4 h-4" />
             <span>چاپ پوستر QR</span>

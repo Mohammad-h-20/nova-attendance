@@ -203,9 +203,9 @@ export default function RolesPage() {
             setFormType(activeTab);
             setIsModalOpen(true);
           }}
-          className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md shadow-blue-500/20 transition active:scale-95"
+          className="flex items-center gap-2 whitespace-nowrap shrink-0 px-4 py-2.5 bg-purple-700 hover:bg-purple-700 text-white rounded-xl text-xs font-bold shadow-md shadow-purple-500/20 transition active:scale-95"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-4 h-4" aria-hidden="true" />
           افزودن دسترسی جدید
         </button>
       </div>
@@ -216,13 +216,13 @@ export default function RolesPage() {
           onClick={() => setActiveTab('PRIMARY')}
           className={`pb-3 border-b-2 transition flex items-center gap-2 ${
             activeTab === 'PRIMARY'
-              ? 'border-blue-600 text-blue-600 dark:text-blue-400'
+              ? 'border-purple-600 text-purple-600 dark:text-purple-400'
               : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400'
           }`}
         >
           <ShieldCheck className="w-4 h-4" />
           سطح دسترسی
-          <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300">
+          <span className="text-[11px] px-2 py-0.5 rounded-full bg-purple-50 dark:bg-purple-900/40 text-purple-600 dark:text-purple-300">
             {roles.filter(r => r.type === 'PRIMARY').length}
           </span>
         </button>
@@ -231,7 +231,7 @@ export default function RolesPage() {
           onClick={() => setActiveTab('SUBSTITUTE')}
           className={`pb-3 border-b-2 transition flex items-center gap-2 ${
             activeTab === 'SUBSTITUTE'
-              ? 'border-blue-600 text-blue-600 dark:text-blue-400'
+              ? 'border-purple-600 text-purple-600 dark:text-purple-400'
               : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400'
           }`}
         >
@@ -257,7 +257,7 @@ export default function RolesPage() {
                 placeholder="مثال: 0912..."
                 value={filterMobile}
                 onChange={(e) => setFilterMobile(e.target.value)}
-                className="w-full pr-8 pl-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="w-full pr-8 pl-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-1 focus:ring-purple-500"
               />
             </div>
           </div>
@@ -273,7 +273,7 @@ export default function RolesPage() {
                 placeholder="عنوان دسترسی یا نقش..."
                 value={filterTitle}
                 onChange={(e) => setFilterTitle(e.target.value)}
-                className="w-full pr-8 pl-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="w-full pr-8 pl-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-1 focus:ring-purple-500"
               />
             </div>
           </div>
@@ -289,7 +289,7 @@ export default function RolesPage() {
                 placeholder="مثال: 1405/12/29"
                 value={filterExpiry}
                 onChange={(e) => setFilterExpiry(e.target.value)}
-                className="w-full pr-8 pl-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="w-full pr-8 pl-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-1 focus:ring-purple-500"
               />
             </div>
           </div>
@@ -303,7 +303,7 @@ export default function RolesPage() {
               placeholder="مثال: منابع انسانی، مالی..."
               value={filterGroup}
               onChange={(e) => setFilterGroup(e.target.value)}
-              className="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-1 focus:ring-purple-500"
             />
           </div>
         </div>
@@ -319,7 +319,7 @@ export default function RolesPage() {
           </button>
           <button
             onClick={() => {}}
-            className="flex items-center gap-1.5 px-4 py-1.5 bg-blue-600 text-white rounded-xl text-xs font-semibold hover:bg-blue-700 transition"
+            className="flex whitespace-nowrap items-center gap-1.5 px-4 py-1.5 bg-purple-600 text-white rounded-xl text-xs font-semibold hover:bg-purple-700 transition"
           >
             <Search className="w-3.5 h-3.5" />
             جستجو
@@ -355,9 +355,9 @@ export default function RolesPage() {
                 setFormType(activeTab);
                 setIsModalOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400 text-xs font-bold rounded-lg hover:bg-blue-100"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-purple-50 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400 text-xs font-bold rounded-lg hover:bg-purple-100"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
               تعریف اولین دسترسی
             </button>
           </div>
@@ -381,11 +381,11 @@ export default function RolesPage() {
                   return (
                     <tr key={role.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition">
                       <td className="p-3.5 text-slate-400">{idx + 1}</td>
-                      <td className="p-3.5 font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                        {role.title}{(role as any).unmatched&&<span className="block text-xs text-amber-700 dark:text-amber-300 mt-1">بدون حساب متناظر؛ شمارهٔ همراه نقش را بررسی کنید.</span>}
+                      <td className="p-3.5 font-bold text-slate-800 dark:text-white min-w-[12rem]">
+                        <div className="flex items-center gap-2"><span aria-hidden="true" className="w-2 h-2 shrink-0 rounded-full bg-emerald-500" />{role.title}</div>
+                        {(role as any).unmatched&&<span className="block text-xs font-medium text-amber-700 dark:text-amber-300 mt-1 leading-5">بدون حساب متناظر؛ شمارهٔ همراه نقش را بررسی کنید.</span>}
                       </td>
-                      <td className="p-3.5 text-slate-600 dark:text-slate-300 font-medium" dir="ltr">{role.mobile}</td>
+                      <td className="p-3.5 text-slate-600 dark:text-slate-300 font-medium whitespace-nowrap text-right" dir="ltr">{role.mobile}</td>
                       <td className="p-3.5 text-slate-600 dark:text-slate-300">{role.groupName || 'عمومی'}</td>
                       <td className="p-3.5 text-slate-600 dark:text-slate-300">
                         {role.expiresAt ? (
@@ -397,25 +397,25 @@ export default function RolesPage() {
                         )}
                       </td>
                       <td className="p-3.5">
-                        <span className="px-2 py-0.5 bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 font-semibold rounded-md">
+                        <span className="whitespace-nowrap px-2 py-0.5 bg-purple-50 dark:bg-purple-900/40 text-purple-600 dark:text-purple-300 font-semibold rounded-md">
                           {allowedModulesCount} از {DEFAULT_MODULES.length.toLocaleString('fa-IR')} ماژول
                         </span>
                       </td>
                       <td className="p-3.5 text-center">
                         <div className="flex items-center justify-center gap-1.5">
-                          <button
+                          <button aria-label="ویرایش نقش"
                             onClick={() => handleEditRole(role)}
-                            className="p-1.5 text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950/40 rounded-lg transition"
+                            className="p-1.5 text-purple-500 hover:bg-purple-50 dark:hover:bg-purple-950/40 rounded-lg transition"
                             title="ویرایش نقش"
                           >
-                            <Edit3 className="w-4 h-4" />
+                            <Edit3 className="w-4 h-4" aria-hidden="true" />
                           </button>
-                          <button
+                          <button aria-label="حذف نقش"
                             onClick={() => handleDeleteRole(role.id)}
                             className="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition"
                             title="حذف نقش"
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <Trash2 className="w-4 h-4" aria-hidden="true" />
                           </button>
                         </div>
                       </td>
@@ -431,11 +431,11 @@ export default function RolesPage() {
       {/* Modal for Creating New Role with Matrix Table (تصویر ۲) */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-surface dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-4xl overflow-hidden text-right max-h-[90vh] flex flex-col" dir="rtl">
+          <div role="dialog" aria-modal="true" className="bg-surface dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-4xl overflow-hidden text-right max-h-[90vh] flex flex-col" dir="rtl">
             {/* Modal Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 shrink-0">
               <div className="flex items-center gap-2">
-                <div className="p-2 bg-blue-50 text-blue-600 rounded-xl">
+                <div className="p-2 bg-purple-50 text-purple-600 rounded-xl">
                   <ShieldCheck className="w-5 h-5" />
                 </div>
                 <div>
@@ -443,11 +443,11 @@ export default function RolesPage() {
                   <p className="text-xs text-slate-400">تخصیص دقیق اختیارات مشاهده، ایجاد، ویرایش و حذف ماژول‌ها به کاربر</p>
                 </div>
               </div>
-              <button 
+              <button aria-label="بستن" 
                 onClick={() => setIsModalOpen(false)} 
                 className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
@@ -469,7 +469,7 @@ export default function RolesPage() {
                     name="roleType"
                     checked={formType === 'PRIMARY'}
                     onChange={() => setFormType('PRIMARY')}
-                    className="w-4 h-4 text-blue-600"
+                    className="w-4 h-4 text-purple-600"
                   />
                   سطح دسترسی اصلی
                 </label>
@@ -479,7 +479,7 @@ export default function RolesPage() {
                     name="roleType"
                     checked={formType === 'SUBSTITUTE'}
                     onChange={() => setFormType('SUBSTITUTE')}
-                    className="w-4 h-4 text-blue-600"
+                    className="w-4 h-4 text-purple-600"
                   />
                   دسترسی جانشین (موقت/نیابتی)
                 </label>
@@ -498,7 +498,7 @@ export default function RolesPage() {
                     value={formMobile}
                     onChange={(e) => setFormMobile(e.target.value)}
                     dir="ltr"
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 text-left"
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-purple-500 text-left"
                   />
                 </div>
 
@@ -512,7 +512,7 @@ export default function RolesPage() {
                     placeholder="مثال: مدیر منابع انسانی"
                     value={formTitle}
                     onChange={(e) => setFormTitle(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-purple-500"
                   />
                 </div>
 
@@ -525,7 +525,7 @@ export default function RolesPage() {
                     placeholder="مثال: 1405/12/29"
                     value={formExpiry}
                     onChange={(e) => setFormExpiry(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-purple-500"
                   />
                 </div>
 
@@ -569,7 +569,7 @@ export default function RolesPage() {
                                 type="checkbox"
                                 checked={perm.view}
                                 onChange={() => handleTogglePerm(idx, 'view')}
-                                className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500 cursor-pointer"
+                                className="w-4 h-4 text-purple-600 rounded focus:ring-purple-500 cursor-pointer"
                               />
                             </td>
                             <td className="p-3 text-center">
@@ -594,7 +594,7 @@ export default function RolesPage() {
                                 onClick={() => handleToggleRowAll(idx)}
                                 className={`text-[11px] px-2 py-0.5 rounded font-semibold transition ${
                                   isAll
-                                    ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/60 dark:text-blue-200'
+                                    ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/60 dark:text-purple-200'
                                     : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
                                 }`}
                               >
@@ -621,7 +621,7 @@ export default function RolesPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md shadow-blue-500/20 transition disabled:opacity-50"
+                  className="px-6 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-bold shadow-md shadow-purple-500/20 transition disabled:opacity-50"
                 >
                   {saving ? 'در حال ذخیره‌سازی…' : 'ذخیره و تایید دسترسی'}
                 </button>

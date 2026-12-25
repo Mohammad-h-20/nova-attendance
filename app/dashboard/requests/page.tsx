@@ -498,7 +498,7 @@ function RequestsContent() {
                     >
                       {req.type}
                       {req.trafficType && (
-                        <span className="mr-1 text-[10px] opacity-80">
+                        <span className="mr-1 text-[11px] opacity-80">
                           ({req.trafficType === 'CHECK_IN' ? 'ورود' : 'خروج'})
                         </span>
                       )}

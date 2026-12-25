@@ -197,12 +197,12 @@ export default function IncompleteTrafficReportPage() {
                       </span>
                     </td>
                     <td className="py-3.5 px-4 text-center">
-                      <button
+                      <button aria-label="مشاهده جزئیات تاریخ‌های ناقص"
                         onClick={() => setDetailModal(r)}
                         className="p-1.5 text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950 rounded-lg transition-colors"
                         title="مشاهده جزئیات تاریخ‌های ناقص"
                       >
-                        <Eye className="w-4 h-4" />
+                        <Eye className="w-4 h-4" aria-hidden="true" />
                       </button>
                     </td>
                   </tr>
@@ -216,13 +216,13 @@ export default function IncompleteTrafficReportPage() {
       {/* Details Modal */}
       {detailModal && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-surface dark:bg-slate-800 rounded-3xl p-6 max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-700 animate-in zoom-in-95 space-y-4">
+          <div role="dialog" aria-modal="true" className="bg-surface dark:bg-slate-800 rounded-3xl p-6 max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-700 animate-in zoom-in-95 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700">
               <span className="font-bold text-sm text-slate-900 dark:text-white">
                 تاریخ‌های تردد ناقص: {detailModal.name}
               </span>
-              <button onClick={() => setDetailModal(null)} className="text-slate-400">
-                <X className="w-5 h-5" />
+              <button aria-label="بستن" onClick={() => setDetailModal(null)} className="text-slate-400">
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 

@@ -685,14 +685,14 @@ export default function NewPersonnelPage() {
       {/* Modal for Creating Dynamic Custom Field */}
       {customFieldModalOpen && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 overflow-y-auto flex items-center justify-center p-4">
-          <div className="bg-surface dark:bg-slate-800 rounded-2xl p-6 max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-700 animate-in zoom-in-95 text-right" dir="rtl">
+          <div role="dialog" aria-modal="true" className="bg-surface dark:bg-slate-800 rounded-2xl p-6 max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-700 animate-in zoom-in-95 text-right" dir="rtl">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700 mb-4">
               <h3 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
                 <Sliders className="w-4 h-4 text-purple-600" />
                 تعریف فیلد اختصاصی جدید
               </h3>
-              <button onClick={() => setCustomFieldModalOpen(false)} className="text-slate-400 hover:text-slate-600">
-                <X className="w-4 h-4" />
+              <button aria-label="بستن" onClick={() => setCustomFieldModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 

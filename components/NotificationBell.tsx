@@ -66,7 +66,7 @@ export default function NotificationBell() {
         {count > 0 && (
           <span
             aria-live="polite"
-            className="absolute top-0.5 right-0.5 bg-rose-700 text-white text-[10px] rounded-full px-1 min-w-4 leading-4 text-center font-bold report-number"
+            className="absolute top-0.5 right-0.5 bg-rose-700 text-white text-[11px] rounded-full px-1 min-w-4 leading-4 text-center font-bold report-number"
           >
             {count.toLocaleString('fa-IR')}
           </span>

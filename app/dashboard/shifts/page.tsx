@@ -404,9 +404,9 @@ function ShiftsContent() {
 
         <button
           onClick={handleOpenCreateModal}
-          className="flex items-center gap-2 px-5 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-bold shadow-md shadow-purple-600/20 active:scale-95 transition-colors"
+          className="flex shrink-0 whitespace-nowrap items-center gap-2 px-5 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-bold shadow-md shadow-purple-600/20 active:scale-95 transition-colors"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-4 h-4" aria-hidden="true" />
           <span>تعریف شیفت جدید</span>
         </button>
       </div>
@@ -448,11 +448,11 @@ function ShiftsContent() {
                   <td className="py-4 px-4 font-bold text-slate-400">
                     {idx + 1}
                   </td>
-                  <td className="py-4 px-4 font-bold text-slate-900 dark:text-white">
+                  <td className="py-4 px-4 font-bold text-slate-900 dark:text-white min-w-[11rem] leading-6">
                     {sh.name}
                   </td>
                   <td className="py-4 px-4">
-                    <span className={`px-2.5 py-1 rounded-lg text-[10px] font-bold ${
+                    <span className={`px-2.5 py-1 rounded-lg text-[11px] font-bold ${
                       sh.type === 'CUSTOM'
                         ? 'bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300'
                         : 'bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300'
@@ -460,7 +460,7 @@ function ShiftsContent() {
                       {sh.type === 'CUSTOM' ? 'سفارشی (تقویمی)' : 'ساده (هفتگی)'}
                     </span>
                   </td>
-                  <td className="py-4 px-4 font-bold text-purple-700 dark:text-purple-300">
+                  <td className="py-4 px-4 font-bold text-purple-700 dark:text-purple-300 whitespace-nowrap">
                     <div>پارت ۱: {sh.startTime} الی {sh.endTime}</div>
                     {sh.hasSecondPeriod && (
                       <div className="text-slate-500 font-normal text-[11px] mt-0.5">
@@ -473,24 +473,24 @@ function ShiftsContent() {
                       </div>
                     )}
                   </td>
-                  <td className="py-4 px-4 text-slate-600 dark:text-slate-400">
+                  <td className="py-4 px-4 text-slate-600 dark:text-slate-400 min-w-[12rem] leading-6">
                     {sh.daysOfWeek?.join('، ') || '---'}
                   </td>
                   <td className="py-4 px-4 text-center">
                     <div className="flex items-center justify-center gap-1.5">
-                      <button
+                      <button aria-label="ویرایش شیفت"
                         onClick={() => handleOpenEditModal(sh)}
                         className="p-1.5 text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950 rounded-lg transition-colors"
                         title="ویرایش شیفت"
                       >
-                        <Edit2 className="w-4 h-4" />
+                        <Edit2 className="w-4 h-4" aria-hidden="true" />
                       </button>
-                      <button
+                      <button aria-label="حذف شیفت"
                         onClick={() => handleDelete(sh.id)}
                         className="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950 rounded-lg transition-colors"
                         title="حذف شیفت"
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 className="w-4 h-4" aria-hidden="true" />
                       </button>
                     </div>
                   </td>
@@ -505,7 +505,7 @@ function ShiftsContent() {
                       onClick={handleOpenCreateModal}
                       className="mt-3 inline-flex items-center gap-1.5 px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-bold shadow-md"
                     >
-                      <Plus className="w-4 h-4" />
+                      <Plus className="w-4 h-4" aria-hidden="true" />
                       <span>تعریف اولین شیفت کاری</span>
                     </button>
                   </td>
@@ -519,7 +519,7 @@ function ShiftsContent() {
       {/* Modal for Adding Shift */}
       {modalOpen && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5">
-          <div className="bg-surface dark:bg-slate-800 rounded-3xl p-5 sm:p-8 max-w-5xl w-full shadow-2xl border border-slate-200 dark:border-slate-700 animate-in zoom-in-95 max-h-[92vh] overflow-y-auto" dir="rtl">
+          <div role="dialog" aria-modal="true" className="bg-surface dark:bg-slate-800 rounded-3xl p-5 sm:p-8 max-w-5xl w-full shadow-2xl border border-slate-200 dark:border-slate-700 animate-in zoom-in-95 max-h-[92vh] overflow-y-auto" dir="rtl">
             
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-700 mb-6">
@@ -527,11 +527,11 @@ function ShiftsContent() {
                 <CalendarDays className="w-5 h-5" />
                 <span>{editShiftId ? 'ویرایش شیفت کاری' : 'تعریف شیفت کاری جدید'} {modalStep === 1 ? '- انتخاب نوع شیفت' : '- تنظیم ساعات و روزها'}</span>
               </div>
-              <button
+              <button aria-label="بستن"
                 onClick={() => setModalOpen(false)}
                 className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
@@ -697,7 +697,7 @@ function ShiftsContent() {
                     onClick={() => setShowAdvanced(!showAdvanced)}
                     className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 flex items-center gap-1.5 transition-colors"
                   >
-                    <Plus className="w-4 h-4 rounded-full bg-blue-100 dark:bg-blue-900/60 p-0.5" />
+                    <Plus className="w-4 h-4 rounded-full bg-blue-100 dark:bg-blue-900/60 p-0.5" aria-hidden="true" />
                     <span>تنظیمات پیشرفته {showAdvanced ? '(بستن)' : ''}</span>
                   </button>
 

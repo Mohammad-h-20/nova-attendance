@@ -335,7 +335,7 @@ export default function NewWorkplacePage() {
               <Wifi className="w-4 h-4 text-purple-600" />
               <span>WiFi (BSSID)</span>
             </span>
-            <span className="text-[10px] bg-sky-50 dark:bg-sky-950 text-sky-600 dark:text-sky-300 border border-sky-200 dark:border-sky-800 px-2 py-0.5 rounded-md font-bold">
+            <span className="text-[11px] bg-sky-50 dark:bg-sky-950 text-sky-600 dark:text-sky-300 border border-sky-200 dark:border-sky-800 px-2 py-0.5 rounded-md font-bold">
               اختیاری
             </span>
           </div>
@@ -411,7 +411,7 @@ export default function NewWorkplacePage() {
               <Smartphone className="w-4 h-4 text-purple-600" />
               <span>دستگاه حضور و غیاب</span>
             </span>
-            <span className="text-[10px] bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 rounded-md font-bold">
+            <span className="text-[11px] bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 rounded-md font-bold">
               اختیاری
             </span>
           </div>

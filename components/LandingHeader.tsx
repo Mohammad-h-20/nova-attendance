@@ -26,7 +26,7 @@ export default function LandingHeader() {
                 <span className="text-2xl font-black bg-gradient-to-r from-purple-700 to-indigo-600 dark:from-purple-400 dark:to-indigo-300 bg-clip-text text-transparent">
                   حضورک
                 </span>
-                <span className="hidden sm:block text-[10px] text-slate-500 dark:text-slate-400 font-medium">
+                <span className="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400 font-medium">
                   سامانه ابری حضور و غیاب و منابع انسانی
                 </span>
               </div>

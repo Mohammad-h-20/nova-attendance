@@ -1,6 +1,9 @@
 'use client';
 
-import { today, currentMonthRange } from '@/lib/request-rules';
+import { today, currentMonthRange, normalizeDate } from '@/lib/request-rules';
+import DatePicker from 'react-multi-date-picker';
+import persian from 'react-date-object/calendars/persian';
+import persian_fa from 'react-date-object/locales/persian_fa';
 import React, { useState, useEffect } from 'react';
 import {
   Briefcase,
@@ -138,26 +141,34 @@ export default function ProjectsReportPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
           
           <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+            <label htmlFor="project-fromDate" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
               از تاریخ
             </label>
-            <input
-              type="text"
-              value={fromDate}
-              onChange={(e) => setFromDate(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center"
+            <DatePicker
+              id="project-fromDate"
+              value={fromDate.replaceAll('-', '/')}
+              onChange={(date: any) => setFromDate(normalizeDate(date?.format('YYYY-MM-DD')))}
+              calendar={persian}
+              locale={persian_fa}
+              format="YYYY/MM/DD"
+              calendarPosition="bottom-right"
+              inputClass="form-control text-center font-bold"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+            <label htmlFor="project-toDate" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
               تا تاریخ
             </label>
-            <input
-              type="text"
-              value={toDate}
-              onChange={(e) => setToDate(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center"
+            <DatePicker
+              id="project-toDate"
+              value={toDate.replaceAll('-', '/')}
+              onChange={(date: any) => setToDate(normalizeDate(date?.format('YYYY-MM-DD')))}
+              calendar={persian}
+              locale={persian_fa}
+              format="YYYY/MM/DD"
+              calendarPosition="bottom-right"
+              inputClass="form-control text-center font-bold"
             />
           </div>
 

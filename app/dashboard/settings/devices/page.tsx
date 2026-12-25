@@ -89,7 +89,7 @@ export default function DevicesPage() {
           onClick={() => setShowAdd(!showAdd)}
           className="inline-flex items-center gap-2 px-4 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-bold text-xs shadow-md shadow-purple-600/20 active:scale-95 transition-colors"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-4 h-4" aria-hidden="true" />
           <span>افزودن دستگاه جدید</span>
         </button>
       </div>
@@ -165,7 +165,7 @@ export default function DevicesPage() {
                   <span className="text-xs text-slate-400 font-mono">مدل: {dev.model || 'ZKTeco'}</span>
                 </div>
               </div>
-              <span className="flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950 text-emerald-600 border border-emerald-200">
+              <span className="flex shrink-0 whitespace-nowrap items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950 text-emerald-600 border border-emerald-200">
                 <Radio className="w-3 h-3 animate-pulse" />
                 <span>متصل و آنلاین</span>
               </span>
@@ -184,12 +184,12 @@ export default function DevicesPage() {
 
             <div className="flex justify-between items-center text-xs pt-2">
               <span className="text-slate-400 font-mono text-[11px]">سریال: {dev.serialNumber}</span>
-              <button
+              <button aria-label="حذف دستگاه"
                 onClick={() => handleDelete(dev.id)}
                 className="text-rose-500 hover:text-rose-700 p-1"
                 title="حذف دستگاه"
               >
-                <Trash2 className="w-4 h-4" />
+                <Trash2 className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -204,7 +204,7 @@ export default function DevicesPage() {
             onClick={() => setShowAdd(true)}
             className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-purple-700 text-white rounded-xl text-xs font-bold"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4" aria-hidden="true" />
             <span>افزودن اولین دستگاه ساعت‌زن</span>
           </button>
         </div>

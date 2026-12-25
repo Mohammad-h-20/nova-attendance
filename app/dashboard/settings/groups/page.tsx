@@ -116,7 +116,7 @@ function GroupsContent() {
           }}
           className="inline-flex items-center gap-2 px-4 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-bold text-xs shadow-md shadow-purple-600/20 active:scale-95 transition-colors"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-4 h-4" aria-hidden="true" />
           <span>گروه جدید</span>
         </button>
       </div>
@@ -140,19 +140,19 @@ function GroupsContent() {
             <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
               <span>تاریخ ایجاد: {grp.createdAt}</span>
               <div className="flex items-center gap-1.5">
-                <button
+                <button aria-label="ویرایش گروه"
                   onClick={() => handleOpenEdit(grp)}
                   className="p-1.5 text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950 rounded-lg transition-colors"
                   title="ویرایش گروه"
                 >
-                  <Edit2 className="w-4 h-4" />
+                  <Edit2 className="w-4 h-4" aria-hidden="true" />
                 </button>
-                <button
+                <button aria-label="حذف گروه"
                   onClick={() => handleDelete(grp.id)}
                   className="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950 rounded-lg transition-colors"
                   title="حذف گروه"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -173,7 +173,7 @@ function GroupsContent() {
             }}
             className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-purple-700 text-white rounded-xl text-xs font-bold"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4" aria-hidden="true" />
             <span>اولین گروه را ثبت کنید</span>
           </button>
         </div>
@@ -182,13 +182,13 @@ function GroupsContent() {
       {/* Modal گروه جدید */}
       {modalOpen && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-surface dark:bg-slate-800 rounded-3xl p-6 max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-700 animate-in zoom-in-95 space-y-4">
+          <div role="dialog" aria-modal="true" className="bg-surface dark:bg-slate-800 rounded-3xl p-6 max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-700 animate-in zoom-in-95 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700">
               <span className="font-bold text-sm text-slate-900 dark:text-white">
                 {editGroupId ? 'ویرایش گروه سازمانی' : 'تعریف گروه سازمانی جدید'}
               </span>
-              <button onClick={() => setModalOpen(false)} className="text-slate-400">
-                <X className="w-5 h-5" />
+              <button aria-label="بستن" onClick={() => setModalOpen(false)} className="text-slate-400">
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 

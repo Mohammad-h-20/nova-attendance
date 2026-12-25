@@ -95,7 +95,7 @@ function ProjectsContent() {
           onClick={() => setModalOpen(true)}
           className="inline-flex items-center gap-2 px-4 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-bold text-xs shadow-md shadow-purple-600/20 active:scale-95 transition-colors"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-4 h-4" aria-hidden="true" />
           <span>پروژه جدید</span>
         </button>
       </div>
@@ -125,12 +125,12 @@ function ProjectsContent() {
             </div>
             <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
               <span>تاریخ ثبت: {prj.createdAt}</span>
-              <button
+              <button aria-label={`حذف پروژه ${prj.name}`}
                 onClick={() => handleDelete(prj.id)}
                 className="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950 rounded-lg transition-colors"
                 title="حذف پروژه"
               >
-                <Plus className="w-4 h-4 rotate-45" />
+                <Plus className="w-4 h-4 rotate-45" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -145,7 +145,7 @@ function ProjectsContent() {
             onClick={() => setModalOpen(true)}
             className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-purple-700 text-white rounded-xl text-xs font-bold"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4" aria-hidden="true" />
             <span>اولین پروژه را تعریف کنید</span>
           </button>
         </div>
@@ -154,11 +154,11 @@ function ProjectsContent() {
       {/* Modal پروژه جدید */}
       {modalOpen && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-surface dark:bg-slate-800 rounded-3xl p-6 max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-700 animate-in zoom-in-95 space-y-4">
+          <div role="dialog" aria-modal="true" className="bg-surface dark:bg-slate-800 rounded-3xl p-6 max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-700 animate-in zoom-in-95 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700">
               <span className="font-bold text-sm text-slate-900 dark:text-white">تعریف پروژه کاری جدید</span>
-              <button onClick={() => setModalOpen(false)} className="text-slate-400">
-                <X className="w-5 h-5" />
+              <button aria-label="بستن" onClick={() => setModalOpen(false)} className="text-slate-400">
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
