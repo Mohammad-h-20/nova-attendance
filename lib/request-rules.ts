@@ -9,6 +9,11 @@ export const defaultRequestSettings: RequestSettings = {
   missionCoordinatorId: ''
 };
 
+/** Display-only: Latin digits to Persian, ISO date dashes to slashes. */
+export function faDisplay(value: string | number | null | undefined): string {
+  return String(value ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]).replace(/^([۰-۹]{4})-([۰-۹]{2})-([۰-۹]{2})/, '$1/$2/$3');
+}
+
 export function normalizeDate(value: string | null | undefined): string {
   if (typeof value !== 'string') return '';
   return value.replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))

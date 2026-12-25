@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { faDisplay } from '@/lib/request-rules';
 import {
   Users,
   Plus,
@@ -203,43 +204,43 @@ export default function PersonnelListPage() {
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
               {sorted.map((p) => (
                 <tr key={p.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
-                  <td className="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">
-                    {p.personnelCode}
+                  <td className="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                    {faDisplay(p.personnelCode)}
                   </td>
                   <td className="py-3.5 px-4">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 font-bold flex items-center justify-center text-xs">
+                      <div aria-hidden="true" className="w-8 h-8 shrink-0 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 font-bold flex items-center justify-center text-xs">
                         {p.firstName[0]}
                       </div>
                       <div>
-                        <div className="font-bold text-slate-900 dark:text-white">{p.firstName} {p.lastName}</div>
-                        <div className="text-[10px] text-slate-400 font-medium">{p.phone}</div>
+                        <div className="font-bold text-slate-900 dark:text-white whitespace-nowrap">{p.firstName} {p.lastName}</div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium whitespace-nowrap">{faDisplay(p.phone)}</div>
                       </div>
                     </div>
                   </td>
-                  <td className="py-3.5 px-4 text-slate-700 dark:text-slate-300 font-medium">
+                  <td className="py-3.5 px-4 text-slate-700 dark:text-slate-300 font-medium min-w-[9rem]">
                     {p.jobTitle}
                   </td>
                   <td className="py-3.5 px-4 text-slate-600 dark:text-slate-400">
                     {p.workplaceName || 'دفتر مرکزی'}
                   </td>
-                  <td className="py-3.5 px-4 text-purple-700 dark:text-purple-300 font-bold text-[11px]">
+                  <td className="py-3.5 px-4 text-purple-700 dark:text-purple-300 font-bold text-[11px] min-w-[10rem] leading-5">
                     {p.shiftName || 'شیفت اداری ثابت'}
                   </td>
                   <td className="py-3.5 px-4">
                     <div className="flex items-center gap-1.5">
                       {p.authGps && (
-                        <span className="p-1 rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400" title="موقعیت GPS">
+                        <span className="p-1 rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400" title="موقعیت GPS" role="img" aria-label="موقعیت GPS">
                           <MapPin className="w-3.5 h-3.5" />
                         </span>
                       )}
                       {p.authWifi && (
-                        <span className="p-1 rounded bg-sky-50 dark:bg-sky-950 text-sky-600 dark:text-sky-400" title="وای‌فای">
+                        <span className="p-1 rounded bg-sky-50 dark:bg-sky-950 text-sky-600 dark:text-sky-400" title="وای‌فای" role="img" aria-label="وای‌فای">
                           <Wifi className="w-3.5 h-3.5" />
                         </span>
                       )}
                       {p.authDeviceLimit && (
-                        <span className="p-1 rounded bg-purple-50 dark:bg-purple-950 text-purple-600 dark:text-purple-400" title="محدودیت دستگاه">
+                        <span className="p-1 rounded bg-purple-50 dark:bg-purple-950 text-purple-600 dark:text-purple-400" title="محدودیت دستگاه" role="img" aria-label="محدودیت دستگاه">
                           <Smartphone className="w-3.5 h-3.5" />
                         </span>
                       )}

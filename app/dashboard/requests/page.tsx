@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { RequestItem } from '@/lib/types';
-import { today } from '@/lib/request-rules';
+import { today, faDisplay } from '@/lib/request-rules';
 import { ALL_REQUEST_TYPES, REQUEST_TYPES_BY_CATEGORY } from '@/lib/policy-rules';
 import MissionNeedsField from '@/components/MissionNeedsField';
 import TimePicker from '@/components/TimePicker';
@@ -481,12 +481,12 @@ function RequestsContent() {
                 <tr key={req.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
                   <td className="p-3">{req.status==='در دست بررسی'&&mayReview(req)&&<input type="checkbox" aria-label={`انتخاب درخواست ${req.personnelName} ${req.startDate}`} checked={checked.includes(req.id)} onChange={e=>setChecked(v=>e.target.checked?[...v,req.id]:v.filter(id=>id!==req.id))}/>}</td>
                   <td className="py-3.5 px-4">
-                    <div className="font-bold text-slate-900 dark:text-white">{req.personnelName}</div>
-                    <div className="text-[10px] text-slate-400">کد: {req.personnelCode}</div>
+                    <div className="font-bold text-slate-900 dark:text-white whitespace-nowrap">{req.personnelName}</div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400">کد: {faDisplay(req.personnelCode)}</div>
                   </td>
                   <td className="py-3.5 px-4 font-bold">
                     <span
-                      className={`inline-block px-2.5 py-1 rounded-lg text-[11px] ${
+                      className={`inline-block whitespace-nowrap px-2.5 py-1 rounded-lg text-[11px] ${
                         req.type === 'تردد دستی'
                           ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800'
                           : req.type.includes('ماموریت')
@@ -504,26 +504,26 @@ function RequestsContent() {
                       )}
                     </span>
                   </td>
-                  <td className="py-3.5 px-4 font-bold">
-                    {req.startDate}{' '}
+                  <td className="py-3.5 px-4 font-bold whitespace-nowrap">
+                    {faDisplay(req.startDate)}
                     {req.startTime && (
-                      <span className="text-purple-700 dark:text-purple-300 mr-1">({req.startTime})</span>
+                      <span className="block text-purple-700 dark:text-purple-300">{faDisplay(req.startTime)}</span>
                     )}
                   </td>
-                  <td className="py-3.5 px-4 font-bold">
+                  <td className="py-3.5 px-4 font-bold whitespace-nowrap">
                     {req.type === 'تردد دستی' ? (
                       <span className="text-slate-400">-</span>
                     ) : (
                       <>
-                        {req.endDate}{' '}
+                        {faDisplay(req.endDate)}
                         {req.endTime && (
-                          <span className="text-purple-700 dark:text-purple-300 mr-1">({req.endTime})</span>
+                          <span className="block text-purple-700 dark:text-purple-300">{faDisplay(req.endTime)}</span>
                         )}
                       </>
                     )}
                   </td>
-                  <td className="py-3.5 px-4 text-slate-500 font-medium">
-                    {req.submitDate}
+                  <td className="py-3.5 px-4 text-slate-500 dark:text-slate-400 font-medium whitespace-nowrap">
+                    {faDisplay(req.submitDate)}
                   </td>
                   <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300 min-w-[240px] max-w-sm whitespace-normal leading-6">
                     {req.workplaceName && <span className="font-bold text-slate-800 dark:text-white block truncate">محل: {req.workplaceName}</span>}
@@ -535,7 +535,7 @@ function RequestsContent() {
                     {req.coordinationNeeds && <p>نیازها: {req.coordinationNeeds}</p>}
                     {req.assignedToName && <p className="text-purple-700 dark:text-purple-300">مسئول: {req.assignedToName}</p>}
                     {req.status==='در دست بررسی'&&(reviewer?.systemAdmin||reviewer?.permissions?.some((p:any)=>p.module==='settings'&&p.edit))&&<RequestAssignee id={req.id} type={req.type} current={req.assignedToId} onUpdated={fetchRequests}/>}
-                    {req.durationMinutes != null && <p>مدت: {req.durationMinutes} دقیقه</p>}
+                    {req.durationMinutes != null && <p>مدت: {faDisplay(req.durationMinutes)} دقیقه</p>}
                     {req.requiresManagerApproval && <p className="text-amber-700 dark:text-amber-300">مجوز مدیر: {req.approvalReason}</p>}
                     {req.coordinationStatus && <p>هماهنگی: {req.coordinationStatus === 'READY' ? 'امکانات آماده است' : 'در انتظار آماده‌سازی'}</p>}
                     {req.coordinationComment && <p>نتیجه هماهنگی: {req.coordinationComment}</p>}
