@@ -64,7 +64,8 @@ export default function LoginPage() {
         ? 'سرور سایت در دسترس نیست؛ وضعیت اجرا و لاگ سرویس را در رانفلر بررسی کنید.'
         : 'پاسخ نامعتبر از سرور دریافت شد؛ دوباره تلاش کنید.');
       if(!response.ok || !result.success) throw new Error(result.error || 'ورود ناموفق بود.');
-      router.push(result.data.dashboardAccess ? '/dashboard' : '/portal');
+      // The selected submodule decides the landing panel; payroll pages check the payroll permission themselves.
+      router.push(!result.data.dashboardAccess ? '/portal' : selectedSubmodule === 'حقوق و دستمزد' ? '/payroll' : '/dashboard');
     } catch(error:any) { setError(error.message); } finally { setLoading(false); }
   };
 

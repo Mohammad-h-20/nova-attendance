@@ -4,6 +4,7 @@ export const modules = [
   ['attendance', 'ترددها و ثبت لاگ حضور و غیاب'], ['requests', 'درخواست‌های مرخصی و ماموریت'],
   ['reports', 'گزارش‌گیری و خروجی اکسل'], ['settings', 'تنظیمات سیستم و دستگاه‌ها / QR'],
   ['backups', 'پشتیبان‌گیری و پایگاه داده'], ['access', 'مدیریت کاربران، نقش‌ها و لایسنس'],
+  ['payroll', 'حقوق و دستمزد'],
 ] as const;
 const legacy: Record<string, string[]> = {
   'پرسنل': ['personnel'], 'شیفت‌ها و تقویم': ['shifts'], 'محل‌های خدمت': ['workplaces'],

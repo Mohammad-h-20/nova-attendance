@@ -253,3 +253,13 @@ html:not(.dark) .dashboard-content thead tr { background-color: rgb(var(--slate-
 .rmdp-day.rmdp-today span { background-color: rgb(var(--accent-500)) !important; }
 .rmdp-day:not(.rmdp-disabled):not(.rmdp-day-hidden) span:hover { background-color: rgb(var(--accent-100)) !important; color: rgb(var(--accent-800)) !important; }
 .rmdp-week-day { color: rgb(var(--accent-700)) !important; }
+
+/* Payroll print: only the slips (or a printed contract), each kept whole on the page. */
+@media print {
+  .app-sidebar, header.sticky, .skip-link, .no-print { display: none !important; }
+  .lg\:mr-64 { margin-right: 0 !important; }
+  .payroll-content { padding: 0 !important; max-width: none !important; }
+  .payroll-slips { display: block !important; }
+  .payroll-slip, .payroll-print { break-inside: avoid; box-shadow: none !important; border-color: #cbd5e1 !important; margin-bottom: 1rem; background: #fff !important; color: #0f172a !important; }
+  body { background: #fff !important; }
+}

@@ -369,3 +369,100 @@ model PasskeyChallenge {
  user UserAccount @relation(fields:[userId], references:[id], onDelete:Cascade)
  @@index([userId,expiresAt])
 }
+
+// Payroll (حقوق و دستمزد). Amounts are whole rials stored as Float (exact to 2^53; Int overflows at 2.1e9). Personnel are the attendance personnel.
+model PayrollWorkshop {
+ id String @id @default(uuid())
+ code String @unique
+ name String
+ employer String @default("")
+ address String @default("")
+ insuranceRate Float @default(23)
+ account String @default("")
+ logo String?
+ settings Json @default("{}")
+ createdAt DateTime @default(now())
+ profiles PayrollProfile[]
+ runs PayrollRun[]
+ advances PayrollAdvance[]
+ loans PayrollLoan[]
+ contracts PayrollContract[]
+}
+model PayrollProfile {
+ personnelId String @id
+ workshopId String?
+ dailyWage Float @default(0)
+ housing Float @default(0)
+ food Float @default(0)
+ childAllowance Float @default(0)
+ seniority Float @default(0)
+ attract Float @default(0)
+ otherBenefit Float @default(0)
+ details Json @default("{}")
+ updatedAt DateTime @updatedAt
+ workshop PayrollWorkshop? @relation(fields: [workshopId], references: [id], onDelete: SetNull)
+}
+model PayrollRun {
+ id String @id @default(uuid())
+ workshopId String
+ year Int
+ month Int
+ gross Float @default(0)
+ deductions Float @default(0)
+ net Float @default(0)
+ insurance Float @default(0)
+ createdAt DateTime @default(now())
+ workshop PayrollWorkshop @relation(fields: [workshopId], references: [id], onDelete: Restrict)
+ slips PayrollSlip[]
+ @@unique([workshopId, year, month])
+}
+model PayrollSlip {
+ id String @id @default(uuid())
+ runId String
+ personnelId String
+ personnelName String
+ personnelCode String
+ inputs Json
+ result Json
+ gross Float
+ deductions Float
+ net Float
+ run PayrollRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+ @@unique([runId, personnelId])
+ @@index([personnelId])
+}
+model PayrollAdvance {
+ id String @id @default(uuid())
+ workshopId String
+ personnelId String
+ personnelName String
+ year Int
+ month Int
+ amount Float
+ status String @default("PENDING")
+ note String @default("")
+ createdAt DateTime @default(now())
+ workshop PayrollWorkshop @relation(fields: [workshopId], references: [id], onDelete: Restrict)
+ @@index([workshopId, year, month])
+}
+model PayrollLoan {
+ id String @id @default(uuid())
+ title String
+ workshopId String
+ personnelId String
+ personnelName String
+ amount Float
+ interest Float @default(0)
+ paidAt String
+ installments Json
+ createdAt DateTime @default(now())
+ workshop PayrollWorkshop @relation(fields: [workshopId], references: [id], onDelete: Restrict)
+}
+model PayrollContract {
+ id String @id @default(uuid())
+ workshopId String
+ title String
+ body String
+ createdAt DateTime @default(now())
+ workshop PayrollWorkshop @relation(fields: [workshopId], references: [id], onDelete: Restrict)
+}

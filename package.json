@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "test": "node tests/workplace-qr.cjs && node tests/passkeys.cjs && node tests/media-capture.cjs && node tests/attendance-history.cjs && node tests/api-response.cjs && node tests/origin-regression.cjs && node tests/attendance-engine.cjs && node tests/policy-rules.cjs && node tests/theme-regression.cjs && node tests/startup-regression.cjs && node tests/postgres-regression.cjs",
+    "test": "node tests/workplace-qr.cjs && node tests/passkeys.cjs && node tests/media-capture.cjs && node tests/attendance-history.cjs && node tests/api-response.cjs && node tests/origin-regression.cjs && node tests/attendance-engine.cjs && node tests/policy-rules.cjs && node tests/theme-regression.cjs && node tests/startup-regression.cjs && node tests/postgres-regression.cjs && node tests/payroll.cjs",
     "typecheck": "tsc --noEmit",
     "prestart": "npm run db:migrate && node scripts/bootstrap-owner.cjs --if-configured",
     "start": "next start",
