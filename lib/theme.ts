@@ -1,5 +1,5 @@
 export const themePresets = {
- light:{name:'روشن',mode:'light',background:'#f8fafc',accent:'#7e22ce'},
+ light:{name:'روشن',mode:'light',background:'#eef1f6',accent:'#7e22ce'},
  dark:{name:'زغالی',mode:'dark',background:'#111113',accent:'#b45309'},
  navy:{name:'سرمه‌ای',mode:'dark',background:'#071326',accent:'#1d4ed8'},
  sand:{name:'شنی',mode:'light',background:'#faf3e6',accent:'#92400e'},
