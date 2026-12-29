@@ -1,0 +1,6 @@
+ALTER TABLE "PayrollRun" ADD COLUMN "status" TEXT NOT NULL DEFAULT 'APPROVED',
+ ADD COLUMN "revision" INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE "PayrollRun" ALTER COLUMN "status" SET DEFAULT 'PENDING';
+ALTER TABLE "PayrollContract"
+ ADD COLUMN "firstSignature" TEXT NOT NULL DEFAULT 'امضای کارفرما',
+ ADD COLUMN "secondSignature" TEXT NOT NULL DEFAULT 'امضای کارگر';

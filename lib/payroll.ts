@@ -97,8 +97,17 @@ export function monthlyTax(taxable: number, s: PayrollSettings) {
 }
 
 export interface SalaryProfile { dailyWage: number; housing: number; food: number; childAllowance: number; seniority: number; attract: number; otherBenefit: number }
-export interface SlipInputs { workDays: number; overtimeHours: number; extraEarning: number; extraDeduction: number; shortageMinutes?: number }
-export interface SlipExtras { advances: number; loanInstallments: number; employerRate: number; monthDays?: number }
+export const workFields = {
+  absenceDays: 'غیبت', missionDays: 'روز مأموریت', mealDays: 'روز حق غذا',
+  leaveDays: 'روز مرخصی استحقاقی', leaveMinutes: 'دقیقه مرخصی استحقاقی',
+  sickDays: 'روز استعلاجی', unpaidDays: 'روز بدون حقوق',
+  bonus: 'پاداش', eidi: 'عیدی', severance: 'سنوات پایان سال',
+  missionRate: 'حق مأموریت روزانه', mealRate: 'حق غذا روزانه',
+  advances: 'مساعده', loans: 'تسهیلات', manualTax: 'مالیات دستی',
+} as const;
+export type DetailKey = keyof typeof workFields;
+export interface SlipInputs extends Partial<Record<DetailKey, number>> { workDays: number; overtimeHours: number; extraEarning: number; extraDeduction: number; shortageMinutes?: number }
+export interface SlipExtras { advances: number; loanInstallments: number; employerRate: number; monthDays?: number; exemption?: string }
 
 export function calculateSlip(p: SalaryProfile, input: SlipInputs, s: PayrollSettings, extra: SlipExtras) {
   const monthDays = extra.monthDays ?? 30;
@@ -115,29 +124,35 @@ export function calculateSlip(p: SalaryProfile, input: SlipInputs, s: PayrollSet
     attract: r(num(p.attract) * ratio),
     otherBenefit: r(num(p.otherBenefit) * ratio),
     overtime: r(minuteWage * Math.round(num(input.overtimeHours) * 60) * s.overtimeRate),
+    mission: r(num(input.missionDays) * num(input.missionRate)),
+    meals: r(num(input.mealDays) * num(input.mealRate)),
+    bonus: r(num(input.bonus)),
+    eidi: r(num(input.eidi)),
+    severance: r(num(input.severance)),
     factors: s.factors.filter(f => f.kind === 'EARNING').reduce((t, f) => t + f.amount, 0),
     extra: r(num(input.extraEarning)),
   };
   const gross = Object.values(earnings).reduce((a, b) => a + b, 0);
-  const nonInsurable = earnings.childAllowance + s.factors.filter(f => f.kind === 'EARNING' && !f.insurable).reduce((t, f) => t + f.amount, 0);
-  const insurable = Math.max(0, gross - nonInsurable);
+  const nonInsurable = earnings.childAllowance + earnings.mission + earnings.eidi + earnings.severance + s.factors.filter(f => f.kind === 'EARNING' && !f.insurable).reduce((t, f) => t + f.amount, 0);
+  const insurable = extra.exemption === 'معاف از بیمه' ? 0 : Math.max(0, gross - nonInsurable);
   const employeeInsurance = r(insurable * s.employeeInsuranceRate / 100);
   const unemploymentInsurance = extra.employerRate === 23 ? r(insurable * 3 / 100) : 0;
   const employerShare = r(insurable * (extra.employerRate === 23 ? 20 : num(extra.employerRate)) / 100);
   const employerInsurance = employerShare + unemploymentInsurance;
-  const nonTaxable = s.factors.filter(f => f.kind === 'EARNING' && !f.taxable).reduce((t, f) => t + f.amount, 0);
-  const taxable = Math.max(0, gross - nonTaxable);
-  const tax = monthlyTax(taxable, s);
+  const nonTaxable = earnings.mission + earnings.severance + Math.min(earnings.eidi, s.taxExemptMonthly) + s.factors.filter(f => f.kind === 'EARNING' && !f.taxable).reduce((t, f) => t + f.amount, 0);
+  const taxable = extra.exemption === 'معاف از مالیات' ? 0 : Math.max(0, gross - nonTaxable);
+  const automaticTax = monthlyTax(taxable, s);
+  const tax = input.manualTax ?? automaticTax;
   const deductionsBreakdown = {
     employeeInsurance, tax,
     shortage: r(minuteWage * num(input.shortageMinutes)),
-    advances: r(num(extra.advances)),
-    loans: r(num(extra.loanInstallments)),
+    advances: r(num(input.advances ?? extra.advances)),
+    loans: r(num(input.loans ?? extra.loanInstallments)),
     factors: s.factors.filter(f => f.kind === 'DEDUCTION').reduce((t, f) => t + f.amount, 0),
     extra: r(num(input.extraDeduction)),
   };
   const deductions = Object.values(deductionsBreakdown).reduce((a, b) => a + b, 0);
-  return { workDays: days, earnings, deductionsBreakdown, gross, insurable, taxable, employerInsurance, employerShare, unemploymentInsurance, deductions, net: gross - deductions };
+  return { workDays: days, automaticTax, earnings, deductionsBreakdown, gross, insurable, taxable, employerInsurance, employerShare, unemploymentInsurance, deductions, net: gross - deductions };
 }
 
 /** Eid bonus for days worked in a year: N days' wage, capped at capDays of the legal minimum. */
@@ -161,7 +176,7 @@ export function buildInstallments(total: number, count: number, startYear: numbe
   });
 }
 
-export const rial = (n: number) => Math.round(num(n)).toLocaleString('fa-IR');
+export const rial = (n: number) => Math.round(Number.isFinite(n) ? n : 0).toLocaleString('fa-IR');
 
 /** Contract template placeholders: $[key]$. */
 export const contractPlaceholders: [string, string][] = [
@@ -177,6 +192,9 @@ export function fillContract(body: string, values: Record<string, string>) {
 
 /** Payroll file fields kept per personnel (labels for forms, keys for storage). Options make a select. */
 export const payrollDetailFields: [string, string, string[]?][] = [
+  ['nationality','ملیت'], ['country','کشور'], ['issueDate','تاریخ صدور شناسنامه'], ['issuePlace','محل صدور شناسنامه'],
+  ['issueDistrict','بخش محل صدور'], ['experienceMonths','سابقه به ماه'], ['insuranceDescription','شرح بیمه'],
+  ['jobCategory','رسته شغلی'], ['servicePlace','محل خدمت'], ['serviceStatus','وضعیت محل خدمت'],
   ['fatherName', 'نام پدر'], ['idNumber', 'شماره شناسنامه'], ['birthDate', 'تاریخ تولد'], ['birthPlace', 'محل تولد'],
   ['gender', 'جنسیت', ['مرد', 'زن']], ['maritalStatus', 'وضعیت تأهل', ['مجرد', 'متأهل']], ['children', 'تعداد فرزندان'],
   ['militaryService', 'خدمت سربازی', ['انجام داده', 'انجام نداده', 'معاف', 'مشمول نیست']],

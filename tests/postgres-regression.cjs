@@ -37,6 +37,54 @@ async function main(){
   const logout=await fetch(origin+'/api/auth/session',{method:'DELETE',headers:{...headers,Cookie:cookie.split(';')[0]}});assert.equal(logout.status,200);
   const denied=await fetch(origin+'/api/auth/session',{method:'POST',headers:{...headers,Origin:'https://foreign.example'},body:'{}'});assert.equal(denied.status,403);
  });
+ await test('payroll review preserves minute inputs, checks revision and requires approval',async()=>{
+   const shop=await prisma.payrollWorkshop.create({data:{name:'Review test',code:'test-review'}});
+   const row={'کد پرسنلی':person.personnelCode,'کد کارگاه':shop.code,'مزد روزانه':'4,400,000'};
+   assert.equal((await api('/api/payroll/profiles','PUT',{importRows:[row,row]},owner)).status,400);
+   assert.equal((await api('/api/payroll/profiles','PUT',{importRows:[row]},owner)).status,200);
+   const advance=await prisma.payrollAdvance.create({data:{workshopId:shop.id,personnelId:person.id,
+     personnelName:'Test',year:1405,month:9,status:'APPROVED',amount:5000}});
+   const advanceStatus=async()=> (await prisma.payrollAdvance.findUniqueOrThrow({where:{id:advance.id}})).status;
+   const addLoan=()=>prisma.payrollLoan.create({data:{title:'Test',workshopId:shop.id,personnelId:person.id,
+     personnelName:'Test',amount:2000,paidAt:'1405-09-01',installments:[{year:1405,month:9,paid:false,amount:2000}]}});
+   const loan=await addLoan();
+   const isPaid=async row=>(await prisma.payrollLoan.findUniqueOrThrow({where:{id:row.id}})).installments[0].paid;
+   const url='/api/payroll/runs';
+   const draft=await api(url+'?draft=1&workshopId='+shop.id+'&year=1405&month=9','GET',null,owner);
+   assert.equal(draft.status,200);
+   const payload={workshopId:shop.id,year:1405,month:9,revision:0,lines:[{personnelId:person.id,inputs:{
+     workDays:30,bonus:1000,shortageMinutes:5,overtimeHours:1.5,manualTax:123,mealDays:2,mealRate:500
+   }}]};
+   const saved=await api(url,'POST',payload,owner);
+   assert.equal(saved.status,200);
+   const {id,revision,status}=saved.data.data;
+   assert.equal(status,'PENDING');
+   assert.equal(await advanceStatus(),'APPROVED');
+   const slip=await prisma.payrollSlip.findFirstOrThrow({where:{runId:id}});
+   assert.equal(slip.result.earnings.meals,1000);
+   assert.equal(slip.result.deductionsBreakdown.tax,123);
+   assert.equal(slip.result.deductionsBreakdown.shortage,50000);
+   assert.equal((await api(url,'POST',payload,owner)).status,400);
+   const auto=await api(url,'POST',{...payload,revision,preview:true,lines:[{personnelId:person.id,inputs:{manualTax:null}}]},owner);
+   assert.equal(auto.data.data.lines[0].inputs.manualTax,undefined);
+   const approve={id,revision,action:'approve'};
+   assert.equal((await api(url,'PATCH',approve,owner)).status,200);
+   assert.equal(await advanceStatus(),'PAID');
+   assert.equal(await isPaid(loan),true);
+   const lateLoan=await addLoan();
+   assert.equal((await api(url,'PATCH',approve,owner)).status,409);
+   assert.equal((await api(url+'?id='+id,'DELETE',null,owner)).status,400);
+   assert.equal((await api(url,'PATCH',{id,revision:revision+1,action:'reopen'},owner)).status,200);
+   assert.equal(await prisma.auditEvent.count({where:{entity:'payroll',entityId:id}}),3);
+   assert.equal((await api(url+'?id='+id,'DELETE',null,owner)).status,200);
+   assert.equal(await advanceStatus(),'APPROVED');
+   assert.equal(await isPaid(loan),false);
+   assert.equal(await isPaid(lateLoan),false);
+   await prisma.payrollLoan.deleteMany({where:{workshopId:shop.id}});
+   await prisma.payrollAdvance.delete({where:{id:advance.id}});
+   await prisma.payrollProfile.delete({where:{personnelId:person.id}});
+   await prisma.payrollWorkshop.delete({where:{id:shop.id}});
+ });
  await test('changed Runflare HTTP alias accepts login despite stale configured domain and persists session',async()=>{
   const host='nova-attendance-gy6-present-system2.runflare.cloud';
   const headers={'Content-Type':'application/json',Origin:'http://'+host,'X-Forwarded-Host':host,'X-Forwarded-Proto':'http','Sec-Fetch-Site':'same-origin'};

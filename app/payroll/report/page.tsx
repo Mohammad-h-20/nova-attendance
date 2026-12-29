@@ -4,6 +4,20 @@ import { FileBarChart, Search, FileSpreadsheet, Printer } from 'lucide-react';
 import { PageHeader, Card, Field, Table, td, Empty, Loading, Notice, WorkshopSelect, YearSelect, MonthSelect, btnMain, btnSecondary, api, useApi, useWorkshops, periodLabel } from '@/components/payroll/ui';
 import { currentPersianMonth, rial } from '@/lib/payroll';
 
+function amounts(row:any) {
+  const {earnings:e,deductionsBreakdown:d}=row.result;
+  return {
+    'حقوق پایه':e.base,'سنوات پایه':e.seniority,'بن':e.food,'مسکن':e.housing,'اولاد':e.childAllowance,
+    'جذب':e.attract,'مزایای دیگر':e.otherBenefit,'مأموریت':e.mission??0,'غذا':e.meals??0,
+    'اضافه‌کاری':e.overtime,'عیدی':e.eidi??0,'سنوات پایان سال':e.severance??0,'پاداش':e.bonus??0,
+    'عوامل پرداختی':e.factors,'سایر پرداخت':e.extra,'ناخالص':row.gross,'مشمول بیمه':row.result.insurable,
+    'بیمه کارگر':d.employeeInsurance,'بیکاری':row.result.unemploymentInsurance??0,
+    'سهم کارفرما':row.result.employerShare??row.result.employerInsurance,'مشمول مالیات':row.result.taxable,
+    'مالیات':d.tax,'مساعده':d.advances,'تسهیلات':d.loans,'کسری کار':d.shortage??0,
+    'کسورات ثابت':d.factors,'سایر کسورات':d.extra,'جمع کسورات':row.deductions,'خالص':row.net,
+  };
+}
+
 export default function FullReport() {
   const now = currentPersianMonth();
   const workshops = useWorkshops();
@@ -23,7 +37,11 @@ export default function FullReport() {
   }), { gross: 0, deductions: 0, net: 0, insurance: 0, employer: 0, tax: 0, overtime: 0 }), [rows]);
   const exportExcel = async () => {
     const XLSX = await import('xlsx');
-    const sheet = XLSX.utils.json_to_sheet((rows || []).map(r => ({ 'دوره': periodLabel(r.year, r.month), 'کد پرسنلی': r.personnelCode, 'نام': r.personnelName, 'کارکرد': r.result.workDays, 'اضافه‌کاری (ساعت)': r.inputs.overtimeHours, 'ناخالص': r.gross, 'بیمه سهم کارگر': r.result.deductionsBreakdown.employeeInsurance, 'بیمه سهم کارفرما': r.result.employerInsurance, 'مالیات': r.result.deductionsBreakdown.tax, 'مساعده': r.result.deductionsBreakdown.advances, 'قسط وام': r.result.deductionsBreakdown.loans, 'کسری کار': r.result.deductionsBreakdown.shortage ?? 0, 'کسورات': r.deductions, 'خالص': r.net })));
+    const sheet = XLSX.utils.json_to_sheet((rows || []).map(r => ({
+      'دوره': periodLabel(r.year,r.month),'کد پرسنلی':r.personnelCode,'نام':r.personnelName,
+      'کارکرد':r.result.workDays,'اضافه‌کاری (دقیقه)':Math.round(r.inputs.overtimeHours*60),
+      'کسری (دقیقه)':r.inputs.shortageMinutes??0,...amounts(r),
+    })));
     sheet['!views'] = [{ RTL: true }] as any;
     const book = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(book, sheet, 'گزارش جامع');
     XLSX.writeFile(book, 'payroll-report.xlsx');
@@ -48,24 +66,19 @@ export default function FullReport() {
               <div key={l as string} className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-surface dark:bg-slate-900 p-4 shadow-sm"><div className="text-xs font-bold text-slate-500">{l}</div><div className="mt-2 text-lg font-black">{rial(v as number)} <span className="text-[11px] text-slate-500">ریال</span></div></div>
             ))}
           </div>
-          <Card className="payroll-print" title={`${rows.length.toLocaleString('fa-IR')} فیش در بازه انتخابی`} actions={<span className="no-print flex gap-2"><button type="button" onClick={exportExcel} disabled={!rows.length} className={btnSecondary}><FileSpreadsheet className="w-4 h-4" aria-hidden="true" />خروجی اکسل</button><button type="button" onClick={() => window.print()} disabled={!rows.length} className={btnSecondary}><Printer className="w-4 h-4" aria-hidden="true" />چاپ</button></span>}>
+          <Card className="payroll-print" title={`${rows.length.toLocaleString('fa-IR')} فیش تأییدشده در بازه انتخابی`} actions={<span className="no-print flex gap-2"><button type="button" onClick={exportExcel} disabled={!rows.length} className={btnSecondary}><FileSpreadsheet className="w-4 h-4" aria-hidden="true" />خروجی اکسل</button><button type="button" onClick={() => window.print()} disabled={!rows.length} className={btnSecondary}><Printer className="w-4 h-4" aria-hidden="true" />چاپ</button></span>}>
             {!rows.length ? <Empty title="داده‌ای موجود نیست">در این بازه لیست حقوقی ثبت نشده است.</Empty> : (
-              <Table head={['دوره', 'پرسنل', 'کارکرد', 'اضافه‌کاری', 'ناخالص', 'بیمه کارگر', 'بیمه کارفرما', 'مالیات', 'مساعده و وام', 'خالص']}
-                footer={<tr><td className={td} colSpan={4}>جمع کل</td><td className={td}>{rial(sum.gross)}</td><td className={td}>{rial(sum.insurance)}</td><td className={td}>{rial(sum.employer)}</td><td className={td}>{rial(sum.tax)}</td><td className={td}></td><td className={`${td} text-emerald-700 dark:text-emerald-300`}>{rial(sum.net)}</td></tr>}>
-                {rows.map((r, i) => (
-                  <tr key={i} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                    <td className={td}>{periodLabel(r.year, r.month)}</td>
-                    <td className={`${td} font-bold`}>{r.personnelName}</td>
-                    <td className={td}>{r.result.workDays} روز</td>
-                    <td className={td}>{r.inputs.overtimeHours} ساعت</td>
-                    <td className={td}>{rial(r.gross)}</td>
-                    <td className={td}>{rial(r.result.deductionsBreakdown.employeeInsurance)}</td>
-                    <td className={td}>{rial(r.result.employerInsurance)}</td>
-                    <td className={td}>{rial(r.result.deductionsBreakdown.tax)}</td>
-                    <td className={td}>{rial(r.result.deductionsBreakdown.advances + r.result.deductionsBreakdown.loans)}</td>
-                    <td className={`${td} font-black text-emerald-700 dark:text-emerald-300`}>{rial(r.net)}</td>
-                  </tr>
-                ))}
+              <Table head={['دوره','پرسنل','کارکرد','دقیقه اضافه‌کاری',...Object.keys(amounts(rows[0]))]}
+                footer={<tr><td className={td} colSpan={4}>جمع کل</td>
+                  {Object.keys(amounts(rows[0])).map(key=><td className={td} key={key}>{rial(rows.reduce((total,row)=>total+amounts(row)[key as keyof ReturnType<typeof amounts>],0))}</td>)}
+                </tr>}>
+                {rows.map((r,i)=><tr key={i}>
+                  <td className={td}>{periodLabel(r.year,r.month)}</td>
+                  <td className={td}>{r.personnelName}</td>
+                  <td className={td}>{r.result.workDays}</td>
+                  <td className={td}>{Math.round(r.inputs.overtimeHours*60)}</td>
+                  {Object.entries(amounts(r)).map(([key,value])=><td className={td} key={key}>{rial(value)}</td>)}
+                </tr>)}
               </Table>
             )}
           </Card>

@@ -1,17 +1,17 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Receipt, Printer, Pencil, ChevronRight } from 'lucide-react';
-import { PageHeader, Card, Table, td, Loading, Notice, LinkButton, btnMain, btnSecondary, useApi, periodLabel } from '@/components/payroll/ui';
+import { Receipt, Printer, ChevronRight } from 'lucide-react';
+import { PageHeader, Card, Table, td, Loading, Notice, LinkButton, btnMain, btnSecondary, api, useApi, periodLabel } from '@/components/payroll/ui';
 import { rial } from '@/lib/payroll';
 
-const earningRows: [string, string][] = [['base', 'حقوق پایه'], ['seniority', 'پایه سنوات'], ['housing', 'حق مسکن'], ['food', 'بن خوار و بار'], ['childAllowance', 'حق اولاد'], ['attract', 'حق جذب'], ['otherBenefit', 'سایر مزایا'], ['overtime', 'اضافه‌کاری'], ['factors', 'عوامل حقوقی'], ['extra', 'سایر پرداخت‌ها']];
-const deductionRows: [string, string][] = [['employeeInsurance', 'حق بیمه سهم کارگر'], ['tax', 'مالیات حقوق'], ['advances', 'مساعده'], ['loans', 'قسط وام'], ['factors', 'کسورات ثابت'], ['extra', 'سایر کسور']];
+const earningRows: [string, string][] = [['base', 'حقوق پایه'], ['seniority', 'پایه سنوات'], ['housing', 'حق مسکن'], ['food', 'بن خوار و بار'], ['childAllowance', 'حق اولاد'], ['attract', 'حق جذب'], ['otherBenefit', 'سایر مزایا'], ['overtime', 'اضافه‌کاری'], ['mission','مأموریت'],['meals','حق غذا'],['bonus','پاداش'],['eidi','عیدی'],['severance','سنوات پایان سال'],['factors', 'عوامل حقوقی'], ['extra', 'سایر پرداخت‌ها']];
+const deductionRows: [string, string][] = [['employeeInsurance', 'حق بیمه سهم کارگر'], ['tax', 'مالیات حقوق'], ['advances', 'مساعده'], ['loans', 'قسط وام'], ['factors', 'کسورات ثابت'], ['shortage','کسری کار'],['extra', 'سایر کسور']];
 
 function Slip({ slip, run, print }: { slip: any; run: any; print: any }) {
   const e = slip.result.earnings;
   const breakdown = slip.result.deductionsBreakdown;
-  const d = { ...breakdown, extra: breakdown.extra + (breakdown.shortage ?? 0) };
+  const d = breakdown;
   const lines = (rows: [string, string][], values: any) => rows.filter(([k]) => values[k]).map(([k, label]) => <div key={k} className="flex justify-between gap-3 py-1.5 border-b border-dashed border-slate-100 dark:border-slate-800 last:border-0"><span className="text-slate-600 dark:text-slate-300">{label}</span><b>{rial(values[k])}</b></div>);
   return (
     <article className="payroll-slip bg-surface dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm text-xs">
@@ -41,8 +41,19 @@ function Slip({ slip, run, print }: { slip: any; run: any; print: any }) {
 
 export default function RunPage({ params }: { params: { id: string } }) {
   const router = useRouter();
-  const { data: run, loading, error } = useApi<any>(`/api/payroll/runs?id=${params.id}`, null);
+  const { data: run, reload, loading, error } = useApi<any>(`/api/payroll/runs?id=${params.id}`, null);
   const [only, setOnly] = useState('');
+  const [busy,setBusy] = useState(false);
+  const [issue,setIssue] = useState('');
+  const pending = run?.status === 'PENDING';
+  async function transition() {
+    if (!confirm(pending?'حقوق تأیید و اقساط و مساعده‌های مربوط تسویه شوند؟':'لیست برای اصلاح باز شود و تسویه این دوره برگشت بخورد؟')) return;
+    setBusy(true);
+    try {
+      await api('/api/payroll/runs',{method:'PATCH',body:{id:run.id,revision:run.revision,action:pending?'approve':'reopen'}});
+      await reload();
+    } catch (e:any) { setIssue(e.message); } finally {setBusy(false)}
+  }
   if (loading) return <Loading />;
   if (error || !run) return <Notice tone="error">{error || 'لیست حقوق یافت نشد.'}</Notice>;
   const slips = run.slips.filter((s: any) => !only || s.personnelId === only);
@@ -52,10 +63,22 @@ export default function RunPage({ params }: { params: { id: string } }) {
         <PageHeader section="عملیات حقوق" title={`فیش‌های حقوق ${periodLabel(run.year, run.month)}`} icon={Receipt} description={`${run.workshop.name} — ${run.slips.length.toLocaleString('fa-IR')} نفر`}
           actions={<>
             <button type="button" onClick={() => router.push('/payroll/salary')} className={btnSecondary}><ChevronRight className="w-4 h-4" aria-hidden="true" />لیست حقوق</button>
-            <LinkButton href={`/payroll/salary/new?workshop=${run.workshopId}&year=${run.year}&month=${run.month}`}><Pencil className="w-4 h-4" aria-hidden="true" />ویرایش کارکرد</LinkButton>
+            {pending && ['ویرایش جزئیات','ویرایش دستی مالیات'].map((label,i)=>
+              <LinkButton key={label} href={`/payroll/salary/new?workshop=${run.workshopId}&year=${run.year}&month=${run.month}&edit=1&tab=${i?'tax':'work'}`}>{label}</LinkButton>)}
+            <button disabled={busy} className={btnMain} onClick={transition}>{pending?'تأیید و تسویه':'بازگشایی برای اصلاح'}</button>
             <button type="button" onClick={() => window.print()} className={btnMain}><Printer className="w-4 h-4" aria-hidden="true" />چاپ {only ? 'فیش' : 'گروهی'}</button>
           </>} />
       </div>
+      {issue && <Notice tone="error">{issue}</Notice>}
+      <Card className="no-print" title={pending?'بازبینی حقوق · در انتظار تأیید':'حقوق تأیید شده'}>
+        <Table head={['پرسنل','کد پرسنلی','کد ملی','کارکرد','ناخالص','کسورات بدون مالیات','مالیات','خالص']}>
+          {slips.map((s:any)=><tr key={s.id}>{[s.personnelName,s.personnelCode,s.inputs.nationalCode||'—',s.result.workDays,rial(s.gross),rial(s.deductions-s.result.deductionsBreakdown.tax),rial(s.result.deductionsBreakdown.tax),rial(s.net)].map((value,i)=><td key={i} className={td}>{value}</td>)}</tr>)}
+        </Table>
+        <section id="history" className="mt-4 text-sm"><h3 className="font-bold">تاریخچه</h3>
+          {!run.history.length && <p>سابقه‌ای ثبت نشده است.</p>}
+          {run.history.map((h:any,i:number)=><p key={i}>{h.action} · {h.reason} · {h.actorName} · {new Date(h.at).toLocaleString('fa-IR')}</p>)}
+        </section>
+      </Card>
       <div className="no-print grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[['جمع ناخالص', run.gross], ['کسورات', run.deductions], ['خالص پرداختی', run.net], ['مبلغ فیش بیمه', run.insurance]].map(([l, v]) => (
           <div key={l} className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-surface dark:bg-slate-900 p-4 shadow-sm"><div className="text-xs font-bold text-slate-500">{l}</div><div className="mt-2 text-lg font-black">{rial(v)} <span className="text-[11px] text-slate-500">ریال</span></div></div>

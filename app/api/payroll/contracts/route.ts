@@ -21,6 +21,8 @@ export async function POST(req: Request) {
     const body = await req.json();
     const data = {
       workshopId: text(body.workshopId, 'کارگاه', { required: true, max: 60 }),
+      firstSignature: text(body.firstSignature ?? 'امضای کارفرما','امضای اول',{max:120}),
+      secondSignature: text(body.secondSignature ?? 'امضای کارگر','امضای دوم',{max:120}),
       title: text(body.title, 'نام قرارداد', { required: true, max: 120 }),
       body: text(body.body, 'متن قرارداد', { required: true, max: 30000 }),
     };

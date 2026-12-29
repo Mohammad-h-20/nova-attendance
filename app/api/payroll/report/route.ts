@@ -13,7 +13,7 @@ export async function GET(req: Request) {
     const key = (y: number, m: number) => y * 100 + m;
     if (key(from.year, from.month) > key(to.year, to.month)) return fail('بازه زمانی معتبر نیست؛ «از» باید قبل از «تا» باشد.');
     const runs = await database().payrollRun.findMany({
-      where: { workshopId, year: { gte: from.year, lte: to.year } },
+      where: { workshopId, status: 'APPROVED', year: { gte: from.year, lte: to.year } },
       include: { slips: q.get('personnelId') ? { where: { personnelId: q.get('personnelId')! } } : true },
       orderBy: [{ year: 'asc' }, { month: 'asc' }],
     });

@@ -403,6 +403,8 @@ model PayrollProfile {
  workshop PayrollWorkshop? @relation(fields: [workshopId], references: [id], onDelete: SetNull)
 }
 model PayrollRun {
+ status String @default("PENDING")
+ revision Int @default(1)
  id String @id @default(uuid())
  workshopId String
  year Int
@@ -459,6 +461,8 @@ model PayrollLoan {
  workshop PayrollWorkshop @relation(fields: [workshopId], references: [id], onDelete: Restrict)
 }
 model PayrollContract {
+ firstSignature String @default("امضای کارفرما")
+ secondSignature String @default("امضای کارگر")
  id String @id @default(uuid())
  workshopId String
  title String

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { database, transaction } from '@/lib/database';
-import { payrollGuard, ok, fail, run, amount, text } from '@/lib/payroll-api';
+import { payrollGuard, PayrollInputError, ok, fail, run, amount, text } from '@/lib/payroll-api';
 import { payrollDetailFields, salaryFields } from '@/lib/payroll';
 
 const detailKeys = payrollDetailFields.map(f => f[0]);
@@ -26,6 +26,30 @@ export async function PUT(req: Request) {
   const actor = await payrollGuard('edit'); if (actor instanceof NextResponse) return actor;
   return run(async () => {
     const body = await req.json();
+    if (Array.isArray(body.importRows)) {
+      const rows: Record<string,string>[] = body.importRows;
+      if (!rows.length || rows.length>1000) return fail('یک تا هزار ردیف انتخاب کنید.');
+      return transaction(async()=>{
+        const people = await database().personnel.findMany({select:{id:true,personnelCode:true}});
+        const shops = await database().payrollWorkshop.findMany({select:{id:true,code:true}});
+        const seen = new Set<string>();
+        const entries = rows.map((row,index)=>{
+          const person = people.find(p=>p.personnelCode===String(row['کد پرسنلی']??'').trim());
+          const workshop = shops.find(w=>w.code===String(row['کد کارگاه']??'').trim());
+          if (!person || !workshop || seen.has(person.id)) throw new PayrollInputError('کد تکراری یا نامعتبر در ردیف '+(index+2));
+          seen.add(person.id);
+          const salary:Record<string,number>={};
+          for(const [key,label] of salaryKeys) {
+            if(row[label]?.trim()) salary[key]=amount(row[label],label);
+          }
+          return {personnelId:person.id,data:{workshopId:workshop.id,...salary}};
+        });
+        for(const {personnelId,data} of entries) {
+          await database().payrollProfile.upsert({where:{personnelId},create:{personnelId,...data},update:data});
+        }
+        return ok({updated:entries.length});
+      });
+    }
     const ids: string[] = Array.isArray(body.personnelIds) ? body.personnelIds.map(String) : [];
     if (!ids.length || ids.length > 1000) return fail('حداقل یک پرسنل انتخاب کنید.');
     const found = await database().personnel.count({ where: { id: { in: ids } } });

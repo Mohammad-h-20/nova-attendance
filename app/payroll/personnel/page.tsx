@@ -12,6 +12,26 @@ const blankSalary = (): Salary => Object.fromEntries(salaryFields.map(([k]) => [
 
 function PersonnelPayroll() {
   const params = useSearchParams(), router = useRouter();
+  async function importDecrees(file:File) {
+    try {
+      const XLSX=await import('xlsx');
+      const book=XLSX.read(await file.arrayBuffer());
+      const importRows=XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]],{raw:false});
+      if(!confirm('کارگاه و مبالغ حکم برای '+importRows.length+' ردیف ثبت شود؟')) return;
+      await api('/api/payroll/profiles',{method:'PUT',body:{importRows}});
+      saved('احکام حقوقی ثبت شدند.');
+    } catch(e:any) {setMessage({tone:'error',text:e.message})}
+  }
+  async function exportDecrees() {
+    const XLSX=await import('xlsx');
+    const book=XLSX.utils.book_new();
+    const rows=list.map(person=>({
+      'کد پرسنلی':person.personnelCode,'کد کارگاه':workshops.data.find(w=>w.id===person.profile?.workshopId)?.code??'',
+      ...Object.fromEntries(salaryFields.map(([key,label])=>[label,person.profile?.[key]??'']))
+    }));
+    XLSX.utils.book_append_sheet(book,XLSX.utils.json_to_sheet(rows),'احکام');
+    XLSX.writeFile(book,'decrees.xlsx');
+  }
   const groupMode = params.get('group') === '1';
   const workshops = useWorkshops();
   const [filter, setFilter] = useState('');
@@ -38,7 +58,9 @@ function PersonnelPayroll() {
         actions={<>
           {groupMode ? <button type="button" onClick={() => router.push('/payroll/personnel')} className={btnSecondary}>بازگشت به لیست</button>
             : <button type="button" onClick={() => router.push('/payroll/personnel?group=1')} className={btnSecondary}><Stamp className="w-4 h-4" aria-hidden="true" />ثبت حکم حقوقی گروهی</button>}
-          <LinkButton href="/dashboard/personnel/new" primary><UserPlus className="w-4 h-4" aria-hidden="true" />ثبت پرسنل جدید</LinkButton>
+          <button type="button" className={btnSecondary} disabled={!list.length} onClick={exportDecrees}>الگوی احکام</button>
+          <label className={btnSecondary+' cursor-pointer focus-within:ring-2'}>ورود احکام از اکسل<input type="file" className="sr-only" accept=".xlsx" onChange={e=>{const file=e.target.files?.[0]; if(file) void importDecrees(file); e.target.value=''}}/></label>
+          <LinkButton href="/dashboard/personnel/new"  primary><UserPlus className="w-4 h-4" aria-hidden="true" />ثبت پرسنل جدید</LinkButton>
         </>} />
       {(message || people.error) && <Notice tone={message?.tone || 'error'}>{message?.text || people.error}</Notice>}
       {groupMode && <Notice>پرسنل مورد نظر را تیک بزنید و «ثبت حکم برای انتخاب‌شده‌ها» را بزنید. فقط مبالغی که پر کنید روی پرونده‌ها اعمال می‌شود.</Notice>}

@@ -37,12 +37,12 @@ function ContractEditor() {
   const workshops = useWorkshops();
   const existing = useApi<any>(id ? `/api/payroll/contracts?id=${id}` : null, null);
   const people = useApi<any[]>('/api/payroll/profiles', []);
-  const [form, setForm] = useState({ workshopId: '', title: 'قرارداد کار موقت', body: defaultBody });
+  const [form, setForm] = useState({ workshopId: '', title: 'قرارداد کار موقت', firstSignature:"امضای کارفرما",secondSignature:"امضای کارگر",body: defaultBody });
   const [personId, setPersonId] = useState('');
   const [mode, setMode] = useState<'edit' | 'print'>(params.get('print') ? 'print' : 'edit');
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [saved, setSaved] = useState('');
   const area = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => { if (existing.data) setForm({ workshopId: existing.data.workshopId, title: existing.data.title, body: existing.data.body }); }, [existing.data]);
+  useEffect(() => { if (existing.data) setForm({ workshopId: existing.data.workshopId, title: existing.data.title, firstSignature:existing.data.firstSignature,secondSignature:existing.data.secondSignature,body: existing.data.body }); }, [existing.data]);
   useEffect(() => { if (!form.workshopId && workshops.data.length === 1) setForm(f => ({ ...f, workshopId: workshops.data[0].id })); }, [workshops.data, form.workshopId]);
   const insert = (key: string) => {
     const el = area.current, token = `$[${key}]$`;
@@ -88,7 +88,13 @@ function ContractEditor() {
               <Field label="کارگاه" required>{fid => <WorkshopSelect id={fid} workshops={workshops.data} value={form.workshopId} onChange={v => setForm({ ...form, workshopId: v })} required />}</Field>
               <Field label="نام قرارداد" required>{fid => <input id={fid} required maxLength={120} value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} className="form-control" />}</Field>
             </div>
-            <Field label="متن قرارداد" required>{fid => <textarea id={fid} ref={area} required rows={22} maxLength={30000} value={form.body} onChange={e => setForm({ ...form, body: e.target.value })} className="form-control leading-8 resize-y font-medium" />}</Field>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {(['firstSignature','secondSignature'] as const).map((key,i)=>
+                <Field key={key} label={i?'متن امضای دوم':'متن امضای اول'}>{fid=>
+                  <input id={fid} className="form-control" maxLength={120} value={form[key]} onChange={e=>setForm({...form,[key]:e.target.value})}/>}
+                </Field>)}
+            </div>
+            <Field label="متن قرارداد"  required>{fid => <textarea id={fid} ref={area} required rows={22} maxLength={30000} value={form.body} onChange={e => setForm({ ...form, body: e.target.value })} className="form-control leading-8 resize-y font-medium" />}</Field>
             <div className="flex justify-end gap-3 mt-5">
               <button type="button" onClick={() => router.push('/payroll/contracts')} className={btnSecondary}>بازگشت</button>
               <button type="submit" disabled={busy} className={btnMain}><Save className="w-4 h-4" aria-hidden="true" />{busy ? 'در حال ذخیره…' : 'ذخیره قرارداد'}</button>
@@ -114,7 +120,7 @@ function ContractEditor() {
             <article className="payroll-print bg-surface dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-10 shadow-sm">
               <h2 className="text-center font-black text-lg mb-6 text-slate-900 dark:text-white">{form.title}</h2>
               <div className="whitespace-pre-wrap leading-9 text-sm text-slate-800 dark:text-slate-100">{filled}</div>
-              <div className="mt-12 grid grid-cols-2 gap-8 text-center text-xs text-slate-500"><div className="pt-10 border-t border-slate-200 dark:border-slate-700">امضای کارفرما</div><div className="pt-10 border-t border-slate-200 dark:border-slate-700">امضای کارگر</div></div>
+              <div className="mt-12 grid grid-cols-2 gap-8 text-center text-xs text-slate-500"><div className="pt-10 border-t border-slate-200 dark:border-slate-700">{form.firstSignature}</div><div className="pt-10 border-t border-slate-200 dark:border-slate-700">{form.secondSignature}</div></div>
             </article>
           ) : <Card><p className="text-center text-xs text-slate-500 py-8">برای پیش‌نمایش، کارگاه و یکی از پرسنل آن را انتخاب کنید.</p></Card>}
         </>

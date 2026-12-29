@@ -79,4 +79,19 @@ check('monthly factors follow calendar length, and workshop overrides take prece
     assert.equal(slip.earnings.food, Math.round(22000000*8/monthDays));
   }
 });
+check('review amounts, manual zero tax and exempt insurance affect totals once', () => {
+  const inputs = { workDays:30, overtimeHours:0, extraEarning:0, extraDeduction:0,
+    missionDays:2, missionRate:50000, mealDays:20, mealRate:10000, bonus:90000,
+    eidi:50000, severance:30000, advances:40000, loans:50000, manualTax:0 };
+  const extras = {monthDays:30, advances:40000, loanInstallments:50000, employerRate:23, exemption:'معاف از بیمه'};
+  const slip = calculateSlip({...profile,dailyWage:20000000},inputs,s,extras);
+  assert.equal(slip.earnings.mission,100000);
+  assert.equal(slip.earnings.meals,200000);
+  assert(slip.automaticTax>0);
+  assert.equal(slip.employerInsurance,0);
+  assert.equal(slip.deductions,90000);
+  assert.equal(slip.net,slip.gross-90000);
+  const automatic = calculateSlip({...profile,dailyWage:20000000},{...inputs,manualTax:undefined},s,extras);
+  assert.equal(automatic.net,slip.net-slip.automaticTax);
+});
 console.log(`${passed} payroll checks passed`);
