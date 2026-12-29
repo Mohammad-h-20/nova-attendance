@@ -1,13 +1,21 @@
+import { dataStore } from '@/lib/store';
+import { attendanceSource } from '@/lib/attendance-source';
+import { payrollAttendance } from '@/lib/attendance-engine';
 import { NextResponse } from 'next/server';
 import { database, transaction } from '@/lib/database';
-import { payrollGuard, ok, fail, run, amount, period } from '@/lib/payroll-api';
+import { payrollGuard, PayrollInputError, ok, fail, run, amount, period } from '@/lib/payroll-api';
 import { calculateSlip, daysInMonth, payrollSettings, type Installment, type SlipInputs } from '@/lib/payroll';
 
-/** Slips for every active personnel of a workshop; inputs default to full month or last month's values. */
+function overtimeHours(value: unknown) {
+  const hours = Number(value);
+  if (!Number.isFinite(hours) || hours < 0 || hours > 400) throw new PayrollInputError('ساعت اضافه‌کاری معتبر نیست.');
+  return Math.round(hours * 60) / 60;
+}
+
 async function draft(workshopId: string, year: number, month: number, given: Map<string, Partial<SlipInputs>> | null, fill: boolean) {
   const workshop = await database().payrollWorkshop.findUnique({ where: { id: workshopId } });
   if (!workshop) return null;
-  const settings = payrollSettings(workshop.settings);
+  const settings = payrollSettings(workshop.settings, year);
   const profiles = await database().payrollProfile.findMany({ where: { workshopId } });
   const people = await database().personnel.findMany({ where: { id: { in: profiles.map(p => p.personnelId) }, status: 'ACTIVE' }, orderBy: { personnelCode: 'asc' } });
   const [advances, loans, existing, previous] = await Promise.all([
@@ -18,20 +26,29 @@ async function draft(workshopId: string, year: number, month: number, given: Map
   ]);
   const monthDays = daysInMonth(year, month);
   const source = existing || previous;
+  const monthKey = year + '-' + String(month).padStart(2, '0');
+  const personnel = await dataStore.getPersonnel();
+  const attendance = await attendanceSource(personnel);
   const lines = people.map(person => {
     const profile = profiles.find(p => p.personnelId === person.id)!;
     const prior = source?.slips.find(s => s.personnelId === person.id)?.inputs as any;
     const asked = given?.get(person.id) || {};
+    const employee = personnel.find(p => p.id === person.id);
+    if (!employee) throw new PayrollInputError('اطلاعات پرسنل یافت نشد.');
+    const { rows } = attendance.forPerson(employee, monthKey + '-01', monthKey + '-' + monthDays);
+    const calculated = payrollAttendance(rows);
+    const savedInputs = existing ? prior : undefined;
     const inputs: SlipInputs = {
-      workDays: Math.min(31, amount(asked.workDays ?? (existing ? prior?.workDays : null) ?? monthDays, 'روز کارکرد', 31)),
-      overtimeHours: amount(asked.overtimeHours ?? prior?.overtimeHours ?? 0, 'ساعت اضافه‌کاری', 400),
+      shortageMinutes: amount(asked.shortageMinutes ?? (savedInputs ? savedInputs.shortageMinutes ?? 0 : calculated.shortageMinutes), 'کسری کار', monthDays * 1440),
+      workDays: amount(asked.workDays ?? savedInputs?.workDays ?? calculated.workDays, 'روز کارکرد', monthDays),
+      overtimeHours: overtimeHours(asked.overtimeHours ?? savedInputs?.overtimeHours ?? calculated.overtimeHours),
       extraEarning: amount(asked.extraEarning ?? prior?.extraEarning ?? 0, 'سایر پرداخت'),
       extraDeduction: amount(asked.extraDeduction ?? prior?.extraDeduction ?? 0, 'سایر کسور'),
     };
     const advanceTotal = advances.filter(a => a.personnelId === person.id).reduce((t, a) => t + a.amount, 0);
     const loanTotal = loans.filter(l => l.personnelId === person.id)
       .flatMap(l => l.installments as unknown as Installment[]).filter(i => i.year === year && i.month === month).reduce((t, i) => t + i.amount, 0);
-    const result = calculateSlip(profile, inputs, settings, { advances: advanceTotal, loanInstallments: loanTotal, employerRate: workshop.insuranceRate });
+    const result = calculateSlip(profile, inputs, settings, { advances: advanceTotal, loanInstallments: loanTotal, monthDays, employerRate: workshop.insuranceRate });
     return { personnelId: person.id, personnelName: `${person.firstName} ${person.lastName}`, personnelCode: person.personnelCode, inputs, result };
   });
   return { workshop: { id: workshop.id, name: workshop.name, code: workshop.code }, year, month, monthDays, saved: !!existing, runId: existing?.id || null, lines };

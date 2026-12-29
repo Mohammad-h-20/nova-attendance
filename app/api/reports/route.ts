@@ -2,10 +2,10 @@ import DateObject from 'react-date-object';
 import persian from 'react-date-object/calendars/persian';
 import { NextResponse } from 'next/server';
 import { requireAccess,allowed,inScope } from '@/lib/auth';
-import { database } from '@/lib/database';
+import { attendanceSource } from '@/lib/attendance-source';
 import { dataStore } from '@/lib/store';
-import { dailyAttendance,summarizeWorkDays,totalAttendance,dayNumber } from '@/lib/attendance-engine';
-import { normalizeWorkPolicy } from '@/lib/policy-rules';
+import { workReportMetrics,summarizeWorkDays,totalAttendance,dayNumber } from '@/lib/attendance-engine';
+
 import { normalizeDate,validDate,currentMonthRange } from '@/lib/request-rules';
 export async function GET(req:Request){
  const actor=await requireAccess();if(actor instanceof NextResponse)return actor;
@@ -17,15 +17,20 @@ export async function GET(req:Request){
  if(!allowed(actor,'reports'))people=people.filter(p=>p.id===actor.personnelId);
  if(q.get('personnelId'))people=people.filter(p=>p.id===q.get('personnelId'));
  if(q.get('groupId'))people=people.filter(p=>p.groupId===q.get('groupId'));
- const [logs,requests,shifts,holidays,settings,rawPolicies,shiftRevisions,assignments]=await Promise.all([dataStore.getAttendanceLogs(),dataStore.getRequests(),dataStore.getShifts(),dataStore.getHolidays(),dataStore.getRequestSettings(),dataStore.getWorkPolicies(),database().shiftRevision.findMany(),database().shiftAssignmentRevision.findMany()]);
- const policies=rawPolicies.map(normalizeWorkPolicy);
+ const {logs,requests,holidays,forPerson}=await attendanceSource(allPeople);
  const workSummary=q.get('mode')==='work-summary';
- const summaries=people.map(person=>{const policy=policies.find(p=>p.id===person.workPolicyId)||null;const rows=dailyAttendance({person,logs,requests,shifts,holidays,settings,shiftRevisions,assignments,policy,allPersonnel:allPeople,allRequests:requests},from,to);const work=summarizeWorkDays(rows,holidays);return {id:person.id,name:`${person.firstName} ${person.lastName}`,code:person.personnelCode,totals:{...totalAttendance(rows),equivalentDays:work.equivalentDays,...(workSummary?{shortage:work.shortage}:{})},rows,policy};});
+ const summaries=people.map(person=>{
+  const {rows,policy}=forPerson(person,from,to);
+  const totals=totalAttendance(rows);
+  const work=summarizeWorkDays(rows,holidays);
+  return {id:person.id,name:`${person.firstName} ${person.lastName}`,code:person.personnelCode,
+   totals:{...totals,equivalentDays:work.equivalentDays,...(workSummary?workReportMetrics(rows):{})},rows,policy};
+ });
  const ids=new Set(people.map(p=>p.id));
  if(['leaves','leave-details'].includes(q.get('mode')||'')){
   for(const summary of summaries){
    const person=people.find(p=>p.id===summary.id)!,year=to.slice(0,4),month=to.slice(0,7),date=new DateObject({date:to,format:'YYYY-MM-DD',calendar:persian});
-   const yearly=dailyAttendance({person,logs,requests,shifts,holidays,settings,shiftRevisions,assignments,policy:summary.policy,allPersonnel:allPeople,allRequests:requests},year+'-01-01',new DateObject(date).toLastOfYear().format('YYYY-MM-DD'));
+   const yearly=forPerson(person,year+'-01-01',new DateObject(date).toLastOfYear().format('YYYY-MM-DD')).rows;
    (summary as any).balances={year,month,yearlyUsed:totalAttendance(yearly).leave,monthlyUsed:totalAttendance(yearly.filter(r=>r.date.startsWith(month))).leave};
   }
  }

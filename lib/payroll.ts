@@ -40,9 +40,14 @@ export const defaultPayrollSettings: PayrollSettings = {
 const num = (v: unknown, fallback = 0) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : fallback; };
 
 /** Merges stored workshop settings over defaults, dropping invalid values. */
-export function payrollSettings(stored: any): PayrollSettings {
+export function payrollSettings(stored: any, year = currentPersianMonth().year): PayrollSettings {
   const s = stored && typeof stored === 'object' ? stored : {};
-  const d = defaultPayrollSettings;
+  const d = year === 1405 ? {
+    ...defaultPayrollSettings,
+    minDailyWage: 5541850,
+    taxExemptMonthly: 400000000,
+    taxBrackets: [800000000, 1000000000, 1200000000, 1400000000, null].map((upTo, i) => ({ upTo, rate: 10 + i * 5 })),
+  } : defaultPayrollSettings;
   const brackets = Array.isArray(s.taxBrackets) && s.taxBrackets.length
     ? s.taxBrackets.map((b: any) => ({ upTo: b?.upTo == null || b.upTo === '' ? null : num(b.upTo), rate: Math.min(100, num(b?.rate)) }))
     : d.taxBrackets;
@@ -92,12 +97,14 @@ export function monthlyTax(taxable: number, s: PayrollSettings) {
 }
 
 export interface SalaryProfile { dailyWage: number; housing: number; food: number; childAllowance: number; seniority: number; attract: number; otherBenefit: number }
-export interface SlipInputs { workDays: number; overtimeHours: number; extraEarning: number; extraDeduction: number }
-export interface SlipExtras { advances: number; loanInstallments: number; employerRate: number }
+export interface SlipInputs { workDays: number; overtimeHours: number; extraEarning: number; extraDeduction: number; shortageMinutes?: number }
+export interface SlipExtras { advances: number; loanInstallments: number; employerRate: number; monthDays?: number }
 
 export function calculateSlip(p: SalaryProfile, input: SlipInputs, s: PayrollSettings, extra: SlipExtras) {
-  const days = Math.min(31, num(input.workDays));
-  const ratio = days / 30; // monthly allowances are defined per 30 days
+  const monthDays = extra.monthDays ?? 30;
+  const days = Math.min(extra.monthDays ?? 31, num(input.workDays));
+  const ratio = days / monthDays;
+  const minuteWage = (num(p.dailyWage) + num(p.seniority)) / Math.max(1, Math.round(s.hoursPerDay * 60));
   const r = Math.round;
   const earnings = {
     base: r(num(p.dailyWage) * days),
@@ -107,7 +114,7 @@ export function calculateSlip(p: SalaryProfile, input: SlipInputs, s: PayrollSet
     childAllowance: r(num(p.childAllowance) * ratio),
     attract: r(num(p.attract) * ratio),
     otherBenefit: r(num(p.otherBenefit) * ratio),
-    overtime: r(num(p.dailyWage) / s.hoursPerDay * s.overtimeRate * num(input.overtimeHours)),
+    overtime: r(minuteWage * Math.round(num(input.overtimeHours) * 60) * s.overtimeRate),
     factors: s.factors.filter(f => f.kind === 'EARNING').reduce((t, f) => t + f.amount, 0),
     extra: r(num(input.extraEarning)),
   };
@@ -115,20 +122,22 @@ export function calculateSlip(p: SalaryProfile, input: SlipInputs, s: PayrollSet
   const nonInsurable = earnings.childAllowance + s.factors.filter(f => f.kind === 'EARNING' && !f.insurable).reduce((t, f) => t + f.amount, 0);
   const insurable = Math.max(0, gross - nonInsurable);
   const employeeInsurance = r(insurable * s.employeeInsuranceRate / 100);
-  const employerInsurance = r(insurable * num(extra.employerRate) / 100);
-  // Two sevenths of the employee insurance share is tax exempt.
-  const nonTaxable = s.factors.filter(f => f.kind === 'EARNING' && !f.taxable).reduce((t, f) => t + f.amount, 0) + r(employeeInsurance * 2 / 7);
+  const unemploymentInsurance = extra.employerRate === 23 ? r(insurable * 3 / 100) : 0;
+  const employerShare = r(insurable * (extra.employerRate === 23 ? 20 : num(extra.employerRate)) / 100);
+  const employerInsurance = employerShare + unemploymentInsurance;
+  const nonTaxable = s.factors.filter(f => f.kind === 'EARNING' && !f.taxable).reduce((t, f) => t + f.amount, 0);
   const taxable = Math.max(0, gross - nonTaxable);
   const tax = monthlyTax(taxable, s);
   const deductionsBreakdown = {
     employeeInsurance, tax,
+    shortage: r(minuteWage * num(input.shortageMinutes)),
     advances: r(num(extra.advances)),
     loans: r(num(extra.loanInstallments)),
     factors: s.factors.filter(f => f.kind === 'DEDUCTION').reduce((t, f) => t + f.amount, 0),
     extra: r(num(input.extraDeduction)),
   };
   const deductions = Object.values(deductionsBreakdown).reduce((a, b) => a + b, 0);
-  return { workDays: days, earnings, deductionsBreakdown, gross, insurable, taxable, employerInsurance, deductions, net: gross - deductions };
+  return { workDays: days, earnings, deductionsBreakdown, gross, insurable, taxable, employerInsurance, employerShare, unemploymentInsurance, deductions, net: gross - deductions };
 }
 
 /** Eid bonus for days worked in a year: N days' wage, capped at capDays of the legal minimum. */

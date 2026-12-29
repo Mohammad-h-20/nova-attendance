@@ -1,6 +1,6 @@
 require('../scripts/register.cjs');
 const assert=require('node:assert/strict');
-const {dailyAttendance,dateDays,summarizeWorkDays,totalAttendance}=require('../lib/attendance-engine.ts');
+const {dailyAttendance,dateDays,summarizeWorkDays,totalAttendance,workReportMetrics,payrollAttendance}=require('../lib/attendance-engine.ts');
 const {normalizePermissions}=require('../lib/permissions.ts');
 const {hashPassword,verifyPassword}=require('../lib/passwords.ts');
 let passed=0;
@@ -61,7 +61,7 @@ test('monthly workday equivalents exclude Fridays and overlapping holidays from 
  assert.equal(equivalentWorkDays([...rows,{date:'1405-07-01',dayOfWeek:'چهارشنبه',presence:880}],holidays),660/(7.33*60)+1);
  assert.equal(equivalentWorkDays(rows.map(row=>({...row,presence:0})),holidays),0);
 });
-console.log(`${passed} engine/security checks passed`);
+
 
 test('Azar with four Fridays credits all 30 days once 26 × 7.33 hours are met',()=>{
  const rows=dateDays('1405-09-01','1405-09-30').map(date=>({date,dayOfWeek:['06','13','20','27'].includes(date.slice(-2))?'جمعه':'شنبه',presence:0,obligation:390}));
@@ -75,3 +75,21 @@ test('Azar with four Fridays credits all 30 days once 26 × 7.33 hours are met',
  assert.equal(summarizeWorkDays(rows,[]).shortage,0);
  assert.equal(equivalentWorkDays(rows,[]),30);
 });
+test('absence reduces paid days once and partial shortage stays in minutes',()=>{
+ const rows=report(pair('08:15','16:00'),{},day,'1405-06-02');
+ assert.deepEqual(workReportMetrics(rows),{shortage:5,absence:480,workingDays:1,extra:0});
+ assert.deepEqual(payrollAttendance(rows),{workDays:1,shortageMinutes:5,overtimeHours:0});
+});
+test('outside-shift presence counts as attendance, with overtime distinct from surplus',()=>{
+ const rows=report(pair('17:00','20:00'));
+ assert.deepEqual(workReportMetrics(rows),{shortage:0,absence:480,workingDays:1,extra:60});
+ assert.equal(payrollAttendance(rows).overtimeHours,2);
+});
+test('paid and unpaid leave, incomplete pairs and holidays have distinct payroll effects',()=>{
+ const leave=type=>report([],{requests:[{personnelId:'p',type,status:'تایید شده',startDate:day,endDate:day}]});
+ assert.equal(payrollAttendance(leave('مرخصی استحقاقی')).workDays,1);
+ assert.equal(payrollAttendance(leave('مرخصی بدون حقوق')).workDays,0);
+ assert.equal(payrollAttendance(report([],{holidays:[{date:day}]})).workDays,1);
+ assert.equal(payrollAttendance(report([log('08:00','CHECK_IN')])).workDays,1);
+});
+console.log(`${passed} engine/security checks passed`);

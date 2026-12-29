@@ -9,7 +9,9 @@ const earningRows: [string, string][] = [['base', 'حقوق پایه'], ['senior
 const deductionRows: [string, string][] = [['employeeInsurance', 'حق بیمه سهم کارگر'], ['tax', 'مالیات حقوق'], ['advances', 'مساعده'], ['loans', 'قسط وام'], ['factors', 'کسورات ثابت'], ['extra', 'سایر کسور']];
 
 function Slip({ slip, run, print }: { slip: any; run: any; print: any }) {
-  const e = slip.result.earnings, d = slip.result.deductionsBreakdown;
+  const e = slip.result.earnings;
+  const breakdown = slip.result.deductionsBreakdown;
+  const d = { ...breakdown, extra: breakdown.extra + (breakdown.shortage ?? 0) };
   const lines = (rows: [string, string][], values: any) => rows.filter(([k]) => values[k]).map(([k, label]) => <div key={k} className="flex justify-between gap-3 py-1.5 border-b border-dashed border-slate-100 dark:border-slate-800 last:border-0"><span className="text-slate-600 dark:text-slate-300">{label}</span><b>{rial(values[k])}</b></div>);
   return (
     <article className="payroll-slip bg-surface dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm text-xs">

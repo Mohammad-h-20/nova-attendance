@@ -4,7 +4,7 @@ const { payrollSettings, calculateSlip, monthlyTax, eidiAmount, sanavatAmount, b
 
 let passed = 0;
 const check = (name, fn) => { fn(); passed++; console.log('PASS', name); };
-const s = payrollSettings({});
+const s = payrollSettings({}, 1404);
 const profile = { dailyWage: 4000000, housing: 9000000, food: 22000000, childAllowance: 3000000, seniority: 100000, attract: 0, otherBenefit: 0 };
 
 check('tax is zero up to the exemption and progressive above it', () => {
@@ -17,7 +17,7 @@ check('slip sums earnings and deductions and nets them', () => {
   const r = calculateSlip(profile, { workDays: 30, overtimeHours: 10, extraEarning: 0, extraDeduction: 0 }, s, { advances: 5000000, loanInstallments: 2000000, employerRate: 23 });
   assert.equal(r.earnings.base, 120000000);
   assert.equal(r.earnings.seniority, 3000000);
-  assert.equal(r.earnings.overtime, Math.round(4000000 / 7.33 * 1.4 * 10));
+  assert.equal(r.earnings.overtime, Math.round(4100000 / 440 * 1.4 * 600));
   const gross = 120000000 + 3000000 + 9000000 + 22000000 + 3000000 + r.earnings.overtime;
   assert.equal(r.gross, gross);
   assert.equal(r.insurable, gross - 3000000, 'child allowance is not insurable');
@@ -59,4 +59,24 @@ check('Persian month lengths and contract placeholders', () => {
   assert.equal(fillContract('کارگر $[first_name]$ $[unknown]$', { first_name: 'علی' }), 'کارگر علی $[unknown]$');
 });
 
+check('minute rates include daily seniority and separate deductions from gross', () => {
+  const wage = { ...profile, dailyWage: 4300000, seniority: 100000 };
+  const input = { workDays: 31, overtimeHours: 77/60, shortageMinutes: 13, extraEarning: 0, extraDeduction: 0 };
+  const slip = calculateSlip(wage, input, payrollSettings({},1405), { monthDays:31, advances:0, loanInstallments:0, employerRate:23 });
+  assert.equal(slip.earnings.overtime, 1078000);
+  assert.equal(slip.deductionsBreakdown.shortage, 130000);
+  assert.equal(slip.earnings.food, 22000000);
+  assert.equal(slip.taxable, slip.gross);
+  assert.equal(slip.net, slip.gross - slip.deductionsBreakdown.employeeInsurance - 130000);
+});
+check('monthly factors follow calendar length, and workshop overrides take precedence', () => {
+  const settings = payrollSettings({},1405);
+  assert.equal(monthlyTax(400000000,settings),0);
+  assert.equal(monthlyTax(1600000000,settings),220000000);
+  assert.equal(payrollSettings({taxExemptMonthly:123},1405).taxExemptMonthly,123);
+  for (const monthDays of [29,30,31]) {
+    const slip = calculateSlip(profile,{workDays:8,overtimeHours:0,extraEarning:0,extraDeduction:0},settings,{monthDays,advances:0,loanInstallments:0,employerRate:23});
+    assert.equal(slip.earnings.food, Math.round(22000000*8/monthDays));
+  }
+});
 console.log(`${passed} payroll checks passed`);

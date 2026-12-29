@@ -75,8 +75,12 @@ export function dailyAttendance(input:{person:any,shifts:any[],logs:any[],reques
   const inside=intersect(actual,expected),breakTime=Math.max(0,Number(shift?.breakMinutes||0));
   const obligation=Math.max(0,count(expected)-breakTime),presence=Math.max(0,count(actual)-Math.min(breakTime,count(inside))),inShift=Math.max(0,count(inside)-Math.min(breakTime,count(inside)));
   function requestIntervals(type:string){return union(onDay.filter(r=>r.type.includes(type)).flatMap(r=>r.startTime&&r.endTime?[[timeMinutes(r.startTime),timeMinutes(r.endTime)] as Interval]:expected));}
-  const leave=requestIntervals('مرخصی'),mission=requestIntervals('ماموریت');
+  const leave=requestIntervals('مرخصی'),mission=union([...requestIntervals('ماموریت'),...requestIntervals('مأموریت')]);
   const credit=Math.max(0,count(union([...inside,...intersect(leave,expected),...intersect(mission,expected)]))-count(inside));
+  const unpaidIntervals = union([...requestIntervals('بدون حقوق'), ...requestIntervals('بی‌حقوق')]);
+  const covered = union([...inside, ...mission]);
+  const scheduledUnpaid = intersect(unpaidIntervals, expected);
+  const unpaidLeave = count(scheduledUnpaid) - count(intersect(scheduledUnpaid, covered));
   const first=actual[0]?.[0],last=actual[actual.length-1]?.[1];
   const graceDelay=Math.max(0,Number(shift?.allowedDelayMinutes||0)),graceEarly=Math.max(0,Number(shift?.allowedEarlyLeaveMinutes||0)),floating=Math.max(0,Number(shift?.floatingMinutes||0));
   const rawDelay=first!=null&&expected.length?Math.max(0,first-expected[0][0]):0;
@@ -96,9 +100,9 @@ export function dailyAttendance(input:{person:any,shifts:any[],logs:any[],reques
   const remainingYear=policyOtYear==null?Infinity:Math.max(0,policyOtYear-priorYear);
   const allowable=shift?Math.min(extra,shiftCap,Number(settings.dailyOvertimeHours??2)*60,remainingMonth,remainingYear):0;
   const overtime=Math.min(extra,explicitManager?Math.max(allowable,requestedOutside):allowable);monthlyExtra[month]=prior+overtime;yearlyExtra[year]=priorYear+overtime;
-  const excused= Math.min(obligation,credit),shortage=day>today()?0:Math.max(0,obligation-inShift-excused-Math.min(rawDelay,graceDelay)-compensated-earlyCompensated-(last!=null?Math.min(Math.max(0,lastEnd-last),graceEarly):0));
+  const excused= Math.min(obligation,credit),shortage=day>today()?0:!inside.length ? obligation-excused : Math.max(0,obligation-inShift-excused-Math.min(rawDelay,graceDelay)-compensated-earlyCompensated-(last!=null?Math.min(Math.max(0,lastEnd-last),graceEarly):0));
   const missing=incomplete.filter(l=>l.date===day).length;
-  return {hasTraffic:ordered.some(log=>log.date===day),date:day,dayOfWeek:weekdays[weekday(day)],personnelId:person.id,personnelName:`${person.firstName} ${person.lastName}`,personnelCode:person.personnelCode,shiftName:personalOff?'روز تعطیل':shift?.name||'شیفت تخصیص نیافته',presence,inShift,obligation,delay,earlyLeave:early,shortage,excused,extra,overtime,offset:0,mission:Math.min(obligation,count(intersect(mission,expected))),leave:Math.min(obligation,count(intersect(leave,expected))),estehgaghiLeave:count(intersect(requestIntervals('استحقاقی'),expected)),estelajiLeave:count(intersect(requestIntervals('استعلاجی'),expected)),unpaidLeave:count(intersect(requestIntervals('بدون حقوق'),expected))+count(intersect(requestIntervals('بی‌حقوق'),expected)),workingDays:presence>0?1:0,incomplete:missing,absence:!actual.length&&!excused&&day<=today()?obligation:0,checkIn:ownPairs[0]?.in.time||'',checkOut:ownPairs[ownPairs.length-1]?.out.time||''};
+  return {hasTraffic:ordered.some(log=>log.date===day),date:day,dayOfWeek:weekdays[weekday(day)],personnelId:person.id,personnelName:`${person.firstName} ${person.lastName}`,personnelCode:person.personnelCode,shiftName:personalOff?'روز تعطیل':shift?.name||'شیفت تخصیص نیافته',presence,inShift,obligation,delay,earlyLeave:early,shortage,excused,extra,overtime,offset:0,mission:Math.min(obligation,count(intersect(mission,expected))),leave:Math.min(obligation,count(intersect(leave,expected))),estehgaghiLeave:count(intersect(requestIntervals('استحقاقی'),expected)),estelajiLeave:count(intersect(requestIntervals('استعلاجی'),expected)),unpaidLeave,workingDays:presence>0?1:0,incomplete:missing,absence:!inside.length&&!excused&&day<=today()?obligation:0,checkIn:ownPairs[0]?.in.time||'',checkOut:ownPairs[ownPairs.length-1]?.out.time||''};
  });
  // Apply monthly offset (تهاتر): manual approved requests first, then automatic mode up to monthly cap.
  const monthsSet=Array.from(new Set(rows.map(r=>r.date.slice(0,7))));
@@ -164,4 +168,35 @@ export function summarizeWorkDays(
   }
   return total;
  },{equivalentDays:0,shortage:0});
+}
+
+// A complete absence and a short shift are separate columns in the work report.
+export function workReportMetrics(rows: ReturnType<typeof dailyAttendance>) {
+ let shortage = 0, absence = 0, extra = 0, workingDays = 0;
+ for (const row of rows) {
+  if (row.presence > 0) workingDays++;
+  if (row.absence) absence += row.shortage;
+  else shortage += row.shortage;
+  extra += Math.max(0, row.extra - row.overtime);
+ }
+ return { shortage, absence, extra, workingDays };
+}
+
+export function payrollAttendance(rows: ReturnType<typeof dailyAttendance>) {
+ const metrics = workReportMetrics(rows);
+ let unpaidDays = 0, shortageMinutes = metrics.shortage, overtimeMinutes = 0;
+ for (const row of rows) {
+  overtimeMinutes += row.overtime;
+  if (row.incomplete) {
+   if (!row.absence) shortageMinutes -= row.shortage;
+   continue;
+  }
+  if (!row.obligation) continue;
+  const unpaid = Math.min(row.excused, row.unpaidLeave);
+  if ((row.absence && row.shortage === row.obligation) || unpaid >= row.obligation) unpaidDays++;
+  else shortageMinutes += unpaid + (row.absence ? row.shortage : 0);
+ }
+ const allAbsent = unpaidDays > 0 && rows.every(row => !row.presence && !row.incomplete &&
+  (!row.obligation || row.shortage === row.obligation || row.unpaidLeave >= row.obligation));
+ return { workDays: allAbsent ? 0 : rows.length - unpaidDays, overtimeHours: overtimeMinutes / 60, shortageMinutes };
 }

@@ -52,7 +52,7 @@ function NewSalary() {
   return (
     <div className="space-y-6">
       <PageHeader section="عملیات حقوق" title={fill ? 'ثبت حقوق مشابه ماه قبل' : 'ثبت عملیات حقوق جدید'} icon={fill ? Copy : Calculator}
-        description={fill ? 'کارکرد، اضافه‌کاری و سایر اقلام از آخرین لیست ثبت‌شده همین کارگاه پیش‌فرض می‌شود.' : 'حقوق یک ماه را برای همه پرسنل فعال کارگاه محاسبه و ثبت کنید.'} />
+        description={fill ? 'کارکرد و اضافه‌کاری از ترددهای همین ماه و سایر اقلام از آخرین لیست کارگاه خوانده می‌شوند.' : 'حقوق یک ماه را برای همه پرسنل فعال کارگاه محاسبه و ثبت کنید.'} />
 
       <ol className="grid grid-cols-3 gap-2" aria-label="مراحل ثبت حقوق">
         {steps.map((s, i) => (
@@ -86,7 +86,7 @@ function NewSalary() {
               {draft.lines.map((l, i) => (
                 <tr key={l.personnelId}>
                   <td className={`${td} font-bold`}>{l.personnelName}<span className="block text-[11px] font-normal text-slate-500">{l.personnelCode}</span></td>
-                  <td className="px-2 py-2 min-w-[6rem]"><NumberInput value={l.inputs.workDays} max={31} onChange={v => setInput(i, 'workDays', v)} className="py-2" /></td>
+                  <td className="px-2 py-2 min-w-[6rem]"><NumberInput value={l.inputs.workDays} max={draft.monthDays} onChange={v => setInput(i, 'workDays', v)} className="py-2" /></td>
                   <td className="px-2 py-2 min-w-[6rem]"><NumberInput value={l.inputs.overtimeHours} max={400} step={0.5} onChange={v => setInput(i, 'overtimeHours', v)} className="py-2" /></td>
                   <td className="px-2 py-2 min-w-[10rem]"><MoneyInput value={l.inputs.extraEarning} onChange={v => setInput(i, 'extraEarning', v)} className="py-2" /></td>
                   <td className="px-2 py-2 min-w-[10rem]"><MoneyInput value={l.inputs.extraDeduction} onChange={v => setInput(i, 'extraDeduction', v)} className="py-2" /></td>

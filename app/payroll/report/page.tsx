@@ -23,7 +23,7 @@ export default function FullReport() {
   }), { gross: 0, deductions: 0, net: 0, insurance: 0, employer: 0, tax: 0, overtime: 0 }), [rows]);
   const exportExcel = async () => {
     const XLSX = await import('xlsx');
-    const sheet = XLSX.utils.json_to_sheet((rows || []).map(r => ({ 'دوره': periodLabel(r.year, r.month), 'کد پرسنلی': r.personnelCode, 'نام': r.personnelName, 'کارکرد': r.result.workDays, 'اضافه‌کاری (ساعت)': r.inputs.overtimeHours, 'ناخالص': r.gross, 'بیمه سهم کارگر': r.result.deductionsBreakdown.employeeInsurance, 'بیمه سهم کارفرما': r.result.employerInsurance, 'مالیات': r.result.deductionsBreakdown.tax, 'مساعده': r.result.deductionsBreakdown.advances, 'قسط وام': r.result.deductionsBreakdown.loans, 'کسورات': r.deductions, 'خالص': r.net })));
+    const sheet = XLSX.utils.json_to_sheet((rows || []).map(r => ({ 'دوره': periodLabel(r.year, r.month), 'کد پرسنلی': r.personnelCode, 'نام': r.personnelName, 'کارکرد': r.result.workDays, 'اضافه‌کاری (ساعت)': r.inputs.overtimeHours, 'ناخالص': r.gross, 'بیمه سهم کارگر': r.result.deductionsBreakdown.employeeInsurance, 'بیمه سهم کارفرما': r.result.employerInsurance, 'مالیات': r.result.deductionsBreakdown.tax, 'مساعده': r.result.deductionsBreakdown.advances, 'قسط وام': r.result.deductionsBreakdown.loans, 'کسری کار': r.result.deductionsBreakdown.shortage ?? 0, 'کسورات': r.deductions, 'خالص': r.net })));
     sheet['!views'] = [{ RTL: true }] as any;
     const book = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(book, sheet, 'گزارش جامع');
     XLSX.writeFile(book, 'payroll-report.xlsx');
