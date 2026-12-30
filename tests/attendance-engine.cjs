@@ -1,6 +1,6 @@
 require('../scripts/register.cjs');
 const assert=require('node:assert/strict');
-const {dailyAttendance,dateDays,summarizeWorkDays,totalAttendance,workReportMetrics,payrollAttendance}=require('../lib/attendance-engine.ts');
+const {reportDay,dailyAttendance,dateDays,summarizeWorkDays,totalAttendance,workReportMetrics,payrollAttendance}=require('../lib/attendance-engine.ts');
 const {normalizePermissions}=require('../lib/permissions.ts');
 const {hashPassword,verifyPassword}=require('../lib/passwords.ts');
 let passed=0;
@@ -91,5 +91,15 @@ test('paid and unpaid leave, incomplete pairs and holidays have distinct payroll
  assert.equal(payrollAttendance(leave('مرخصی بدون حقوق')).workDays,0);
  assert.equal(payrollAttendance(report([],{holidays:[{date:day}]})).workDays,1);
  assert.equal(payrollAttendance(report([log('08:00','CHECK_IN')])).workDays,1);
+});
+test('daily report separates absence from partial shortage and overtime from surplus',()=>{
+ const absent=reportDay(report(pair('17:00','20:00'))[0]);
+ assert.deepEqual([absent.inShift,absent.shortage,absent.absence,absent.combinedShortage,absent.overtime,absent.extra,absent.workingDays],[0,0,480,480,120,60,1]);
+ const partial=reportDay(report(pair('09:00','16:00'))[0]);
+ assert.deepEqual([partial.shortage,partial.absence,partial.combinedShortage],[50,0,50]);
+});
+test('paid leave covers only the scheduled net hours after a break',()=>{
+ const r=reportDay(report([],{shifts:[{...shift,breakMinutes:30}],requests:[{personnelId:'p',type:'مرخصی استحقاقی',status:'تایید شده',startDate:day,endDate:day}]})[0]);
+ assert.deepEqual([r.estehgaghiLeave,r.inShift,r.combinedShortage,r.workingDays],[450,0,0,0]);
 });
 console.log(`${passed} engine/security checks passed`);

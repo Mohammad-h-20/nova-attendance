@@ -102,7 +102,7 @@ export function dailyAttendance(input:{person:any,shifts:any[],logs:any[],reques
   const overtime=Math.min(extra,explicitManager?Math.max(allowable,requestedOutside):allowable);monthlyExtra[month]=prior+overtime;yearlyExtra[year]=priorYear+overtime;
   const excused= Math.min(obligation,credit),shortage=day>today()?0:!inside.length ? obligation-excused : Math.max(0,obligation-inShift-excused-Math.min(rawDelay,graceDelay)-compensated-earlyCompensated-(last!=null?Math.min(Math.max(0,lastEnd-last),graceEarly):0));
   const missing=incomplete.filter(l=>l.date===day).length;
-  return {hasTraffic:ordered.some(log=>log.date===day),date:day,dayOfWeek:weekdays[weekday(day)],personnelId:person.id,personnelName:`${person.firstName} ${person.lastName}`,personnelCode:person.personnelCode,shiftName:personalOff?'روز تعطیل':shift?.name||'شیفت تخصیص نیافته',presence,inShift,obligation,delay,earlyLeave:early,shortage,excused,extra,overtime,offset:0,mission:Math.min(obligation,count(intersect(mission,expected))),leave:Math.min(obligation,count(intersect(leave,expected))),estehgaghiLeave:count(intersect(requestIntervals('استحقاقی'),expected)),estelajiLeave:count(intersect(requestIntervals('استعلاجی'),expected)),unpaidLeave,workingDays:presence>0?1:0,incomplete:missing,absence:!inside.length&&!excused&&day<=today()?obligation:0,checkIn:ownPairs[0]?.in.time||'',checkOut:ownPairs[ownPairs.length-1]?.out.time||''};
+  return {hasTraffic:ordered.some(log=>log.date===day),date:day,dayOfWeek:weekdays[weekday(day)],personnelId:person.id,personnelName:`${person.firstName} ${person.lastName}`,personnelCode:person.personnelCode,shiftName:personalOff?'روز تعطیل':shift?.name||'شیفت تخصیص نیافته',presence,inShift,obligation,delay,earlyLeave:early,shortage,excused,extra,overtime,offset:0,mission:Math.min(obligation,count(intersect(mission,expected))),leave:Math.min(obligation,count(intersect(leave,expected))),estehgaghiLeave:Math.min(obligation,count(intersect(requestIntervals('استحقاقی'),expected))),estelajiLeave:Math.min(obligation,count(intersect(requestIntervals('استعلاجی'),expected))),unpaidLeave,workingDays:presence>0?1:0,incomplete:missing,absence:!inside.length&&!excused&&day<=today()?obligation:0,checkIn:ownPairs[0]?.in.time||'',checkOut:ownPairs[ownPairs.length-1]?.out.time||''};
  });
  // Apply monthly offset (تهاتر): manual approved requests first, then automatic mode up to monthly cap.
  const monthsSet=Array.from(new Set(rows.map(r=>r.date.slice(0,7))));
@@ -168,6 +168,17 @@ export function summarizeWorkDays(
   }
   return total;
  },{equivalentDays:0,shortage:0});
+}
+
+export function reportDay(row: ReturnType<typeof dailyAttendance>[number]) {
+ const absence = row.absence ? row.shortage : 0;
+ return {
+  ...row,
+  combinedShortage: row.shortage,
+  shortage: row.shortage - absence,
+  absence,
+  extra: Math.max(0, row.extra - row.overtime),
+ };
 }
 
 // A complete absence and a short shift are separate columns in the work report.
