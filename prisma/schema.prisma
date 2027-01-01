@@ -470,3 +470,41 @@ model PayrollContract {
  createdAt DateTime @default(now())
  workshop PayrollWorkshop @relation(fields: [workshopId], references: [id], onDelete: Restrict)
 }
+
+model OfficeCompany {
+ id String @id @default(uuid())
+ name String
+ settings Json
+ serial Int @default(0)
+ records OfficeRecord[]
+}
+model OfficeRecord {
+ id String @id @default(uuid())
+ companyId String
+ company OfficeCompany @relation(fields:[companyId],references:[id])
+ kind String
+ dossier String?
+ personnelId String?
+ code String?
+ identity String?
+ title String
+ state String
+ fields Json
+ version Int @default(1)
+ updatedAt DateTime @updatedAt
+ files OfficeFile[]
+ @@unique([companyId,code])
+ @@unique([companyId,identity])
+ @@unique([companyId,personnelId])
+ @@index([companyId,kind,dossier])
+}
+model OfficeFile {
+ id String @id @default(uuid())
+ recordId String
+ record OfficeRecord @relation(fields:[recordId],references:[id])
+ version Int
+ name String
+ content Bytes
+ createdAt DateTime @default(now())
+ @@unique([recordId,version])
+}

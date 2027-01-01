@@ -102,6 +102,40 @@ async function main(){
   assert.equal((await fetch(origin+'/api/license-admin/session',{method:'DELETE',headers:{...headers,Cookie:cookie.split(';')[0]}})).status,200);
  });
  await test('personnel login scopes records to their identity',async()=>{const r=await api('/api/auth/session','POST',{username:person.username,password:'isolated-personnel-password'});assert.equal(r.status,200);employee=r.cookie;const people=await api('/api/personnel','GET',null,employee);assert.deepEqual(people.data.data.map(p=>p.id),[person.id]);assert(!('password'in people.data.data[0]));});
+ await test('office isolates companies and employee files, keeps versions and closes archived access',async()=>{
+   async function save(cookie,record,file){
+     const body=new FormData();
+     body.set('record',JSON.stringify(record));
+     if(file)body.set('file',new Blob(['%PDF-1.4 sample']),'sample.pdf');
+     const response=await fetch(origin+'/api/office',{method:'POST',headers:{Origin:origin,Cookie:cookie},body});
+     return {status:response.status,...await response.json()};
+   }
+   const settings={'الگوی پرونده':'P-{seq}','الگوی سند':'D-{seq}'};
+   const create=title=>save(owner,{kind:'company',title,state:'فعال',fields:settings});
+   const {company}=await create('A');
+   const other=await create('B');
+   assert(company&&other.company);
+   await save(owner,{company,kind:'rule',title:'گواهی',state:'فعال'});
+   const input={company,kind:'person',title:'پرونده',state:'فعال',personnelId:person.id,fields:{'کد ملی':person.nationalCode}};
+   const created=await save(owner,input);
+   assert.equal(created.status,200,created.error);
+   assert.equal((await save(owner,input)).status,400);
+   const get=async()=> (await api('/api/office?company='+company,'GET',null,employee)).data;
+   const result=await get();
+   assert.equal(result.companies.length,1);
+   const doc=result.records[0];
+   assert.equal(doc.kind,'document');
+   assert.equal((await save(employee,{...doc,reason:'upload',company:other.company},true)).status,400);
+   assert.equal((await save(employee,{...doc,reason:'upload',company},true)).status,200);
+   const updated=(await get()).records[0];
+   assert.equal(updated.files.length,1);
+   assert.equal(updated.state,'در انتظار بررسی');
+   assert.equal((await save(owner,{...doc,reason:'stale',company})).status,400);
+   assert.equal((await save(owner,{...updated,company,state:'تأیید شده',reason:'ok'})).status,200);
+   assert.equal((await save(owner,{...input,id:created.id,version:1,reason:'archive',state:'بایگانی',fields:{...input.fields,'تاریخ خاتمه':'1405-09-30','علت خاتمه':'آزمون'}})).status,200);
+   assert.equal((await get()).companies.length,0);
+ });
+
  await test('ordinary user cannot edit attendance or administer roles',async()=>{assert.equal((await api('/api/attendance','PATCH',{id:'x',reason:'test'},employee)).status,403);assert.equal((await api('/api/roles','GET',null,employee)).status,403);assert.equal((await api('/api/request-settings','PUT',{},employee)).status,403);assert.equal((await api('/api/request-settings','PUT',{})).status,401)});
  await test('passkey API requires personnel session and rejects forged enrollment',async()=>{assert.equal((await api('/api/passkeys','POST',{action:'STATUS'})).status,401);assert.equal((await api('/api/passkeys','POST',{action:'STATUS'},owner)).status,400);const list=await api('/api/passkeys','POST',{action:'STATUS'},employee);assert.equal(list.status,200);assert.deepEqual(list.data.data,[]);const options=await api('/api/passkeys','POST',{action:'REGISTER_OPTIONS'},employee);assert.equal(options.status,200);assert.equal(options.data.data.options.authenticatorSelection.userVerification,'required');assert.equal((await api('/api/passkeys','POST',{action:'REGISTER_VERIFY',challengeId:options.data.data.challengeId,response:{id:'forged'}},employee)).status,400);assert.equal(await prisma.passkeyCredential.count(),0);});
  await test('QR validation on server rejects another workplace and direction before creating attendance',async()=>{
@@ -132,11 +166,11 @@ async function main(){
   await prisma.personnel.create({data:{...p,id:personnelId,username:'traffic-case',nationalCode:'9988776655',personnelCode:'9988',shiftId,shiftStartDate:'1405-01-01',shiftEndDate:'1405-12-29'}});
   for(let day=1;day<=4;day++)for(const [type,time]of [['CHECK_IN','08:00'],['CHECK_OUT','16:00']])await prisma.attendanceLog.create({data:{id:`case-${day}-${type}`,personnelId,personnelName:'Traffic case',personnelCode:'9988',date:`1405-06-0${day}`,time,type,method:'MANUAL',status:'ON_TIME'}});
   const url=`/api/reports?mode=traffic&personnelId=${personnelId}&from=1405-06-01&to=1405-06-05`;
-  let result=await api(url,'GET',null,owner);assert.equal(result.status,200);assert.equal(result.data.data.rawLogs.length,8);assert.equal(result.data.data.trafficRows.length,4);assert.equal(result.data.data.summaries[0].rows.length,5);assert.equal(result.data.data.summaries[0].totals.absence,480);assert.equal(result.data.data.summaries[0].totals.shortage,480);assert.equal(result.data.data.canEdit,true);
+  let result=await api(url,'GET',null,owner);assert.equal(result.status,200);assert.equal(result.data.data.rawLogs.length,8);assert.equal(result.data.data.trafficRows.length,4);assert.equal(result.data.data.summaries[0].rows.length,5);assert.equal(result.data.data.summaries[0].totals.absence,480);assert.equal(result.data.data.summaries[0].totals.combinedShortage,480);assert.equal(result.data.data.summaries[0].totals.shortage,0);assert.equal(result.data.data.canEdit,true);
   assert.equal((await api('/api/attendance','PATCH',{id:'case-4-CHECK_OUT',date:'1405-06-04',time:'15:00',type:'CHECK_OUT',reason:'test early departure'},owner)).status,200);
-  result=await api(url,'GET',null,owner);assert.equal(result.data.data.summaries[0].totals.shortage,540);
+  result=await api(url,'GET',null,owner);assert.equal(result.data.data.summaries[0].totals.combinedShortage,540);assert.equal(result.data.data.summaries[0].totals.shortage,60);
   for(const type of ['CHECK_IN','CHECK_OUT'])assert.equal((await api('/api/attendance','DELETE',{id:'case-4-'+type,reason:'test remove mistaken day'},owner)).status,200);
-  result=await api(url,'GET',null,owner);assert.equal(result.data.data.rawLogs.length,6);assert.equal(result.data.data.trafficRows.length,3);assert.equal(result.data.data.summaries[0].totals.absence,960);assert.equal(result.data.data.summaries[0].totals.shortage,960);assert.equal(await prisma.auditEvent.count({where:{entity:'attendance',entityId:{in:['case-4-CHECK_IN','case-4-CHECK_OUT']}}}),3);
+  result=await api(url,'GET',null,owner);assert.equal(result.data.data.rawLogs.length,6);assert.equal(result.data.data.trafficRows.length,3);assert.equal(result.data.data.summaries[0].totals.absence,960);assert.equal(result.data.data.summaries[0].totals.combinedShortage,960);assert.equal(result.data.data.summaries[0].totals.shortage,0);assert.equal(await prisma.auditEvent.count({where:{entity:'attendance',entityId:{in:['case-4-CHECK_IN','case-4-CHECK_OUT']}}}),3);
  });
  await test('custom field archive preserves existing personnel values',async()=>{const r=await api('/api/custom-fields','POST',{label:'Isolated field',type:'TEXT',required:false},owner);assert.equal(r.status,200);const id=r.data.field.id;await prisma.personnel.update({where:{id:person.id},data:{customFields:{[id]:'retained'}}});await api('/api/custom-fields?id='+id,'DELETE',null,owner);const defs=await api('/api/custom-fields','GET',null,owner);assert(!defs.data.customFields.some(f=>f.id===id));assert.equal((await prisma.personnel.findUnique({where:{id:person.id}})).customFields[id],'retained');});
  await test('inbox defaults, direct assignment and replacement preserve notifications',async()=>{

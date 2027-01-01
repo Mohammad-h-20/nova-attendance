@@ -65,7 +65,7 @@ export default function LoginPage() {
         : 'پاسخ نامعتبر از سرور دریافت شد؛ دوباره تلاش کنید.');
       if(!response.ok || !result.success) throw new Error(result.error || 'ورود ناموفق بود.');
       // The selected submodule decides the landing panel; payroll pages check the payroll permission themselves.
-      router.push(!result.data.dashboardAccess ? '/portal' : selectedSubmodule === 'حقوق و دستمزد' ? '/payroll' : '/dashboard');
+      router.push(selectedPillar === 'ADMINISTRATIVE' ? '/office?tab=' + ['document','identity','contract','person'][pillars.ADMINISTRATIVE.submodules.indexOf(selectedSubmodule)] : !result.data.dashboardAccess ? '/portal' : selectedSubmodule === 'حقوق و دستمزد' ? '/payroll' : '/dashboard');
     } catch(error:any) { setError(error.message); } finally { setLoading(false); }
   };
 

@@ -1,0 +1,1146 @@
+.office .number-pattern {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 16px 16px;
+}
+.office .number-pattern legend {
+  padding: 0 6px;
+  font-weight: 700;
+}
+.office .pattern-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 2.5fr) 1fr 1fr;
+  gap: 10px;
+  color: var(--muted);
+}
+.office .pattern-controls select {
+  width: 100%;
+  font-size: 13px;
+  padding-inline: 6px;
+}
+.office .pattern-sample {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--muted);
+}
+.office .pattern-sample output {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+  unicode-bidi: isolate;
+}
+@media (max-width: 640px) {
+  .office .pattern-controls {
+    grid-template-columns: 1fr 1fr;
+  }
+  .office .pattern-controls label:first-child {
+    grid-column: 1/-1;
+  }
+}
+
+.office {
+  --ink: rgb(var(--foreground));
+  --paper: rgb(var(--surface));
+  --bg: rgb(var(--page));
+  --muted: rgb(var(--slate-500));
+  --line: rgb(var(--slate-200));
+  --soft: rgb(var(--foreground)/0.09);
+  --accent: rgb(var(--accent-700));
+  --tint: rgb(var(--accent-500)/0.06);
+  --lift: 0 1px 2px rgb(15 23 42/0.05), 0 4px 11px -5px rgb(15 23 42/0.16);
+  --field: rgb(var(--page));
+  --active: rgb(var(--accent-700));
+  --focus: rgb(var(--accent-500)/0.16);
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.8;
+}
+.dark .office {
+  --line: rgb(var(--slate-700));
+  --accent: rgb(var(--accent-200));
+  --tint: rgb(var(--accent-400)/0.12);
+  --field: rgb(var(--slate-800));
+  --lift: 0 2px 5px #0002, 0 6px 18px -10px #0006, inset 0 1px #ffffff05;
+}
+.office :is(button, a, summary, input, select, textarea, tr) {
+  transition:
+    background-color 0.16s,
+    border-color 0.16s,
+    box-shadow 0.16s,
+    color 0.16s,
+    transform 0.16s;
+}
+.office :is(button, a, summary):not(.officeAppearance *) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 7px 12px;
+  border-radius: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 13px;
+}
+.office :is(button, a, summary):not(.officeAppearance *):hover {
+  background-color: var(--tint);
+  color: var(--accent);
+}
+.office button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.office button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.office :where(svg:not(.officeAppearance *, .brand svg)) {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.office small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.office h2 {
+  font-weight: 800;
+  font-size: 16px;
+}
+.office aside {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: 256px;
+  max-width: 86vw;
+  background: var(--paper);
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  z-index: 42;
+  box-shadow: 0 1px 4px #0001;
+}
+.office .brand,
+.office .officeTop,
+.office .officeTop > div,
+.office .heading,
+.office .blockTitle,
+.office .listTitle,
+.office .sheet header,
+.office .sheet footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.office .brand {
+  height: 80px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--soft);
+  flex-shrink: 0;
+}
+.office .brand h2 {
+  font-size: 18px;
+}
+.office .brand small {
+  font-size: 11px;
+}
+.office nav {
+  padding: 12px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  flex: 1;
+}
+.office nav > div + div {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--soft);
+}
+.office nav small {
+  font-size: 11px;
+  margin: 0 12px 6px;
+}
+.office nav button:not(.officeAppearance *),
+.office .customize:not(.officeAppearance *) {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 12px;
+  font-weight: 500;
+  min-height: 44px;
+  color: rgb(var(--slate-700));
+  margin: 2px 0;
+}
+.dark .office nav button:not(.officeAppearance *),
+.dark .office .customize:not(.officeAppearance *) {
+  color: var(--ink);
+}
+.office aside button[aria-current]:not(.officeAppearance *) {
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 800;
+  box-shadow: inset -3px 0 var(--accent);
+}
+.office nav button:hover svg {
+  transform: translateX(-2px);
+}
+.office aside button.customize:not(.officeAppearance *) {
+  border-top: 1px solid var(--soft);
+  border-radius: 0;
+  padding: 14px 24px;
+}
+.office main {
+  margin-right: 256px;
+  min-width: 0;
+}
+.office .officeTop {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  min-height: 64px;
+  padding: 8px 24px;
+  justify-content: space-between;
+  background: var(--paper);
+  box-shadow: 0 1px 3px #0001;
+  border-bottom: 1px solid var(--line);
+}
+.office .officeTop > div {
+  gap: 6px;
+  min-width: 0;
+}
+.office .officeTop select {
+  background: transparent;
+  font-size: 14px;
+  font-weight: 800;
+  padding: 5px;
+  max-width: 34vw;
+  cursor: pointer;
+}
+.office option {
+  background: var(--paper);
+  color: var(--ink);
+}
+.office .themeSwitch,
+.office .officeTop > div > svg {
+  color: var(--accent);
+}
+.office .bell {
+  position: relative;
+  margin-inline: 3px 10px;
+}
+.office .bell b,
+.office nav b {
+  border-radius: 20px;
+  min-width: 21px;
+  font-size: 11px;
+  padding: 0 5px;
+  background: var(--active);
+  color: white;
+  margin-inline-start: auto;
+}
+.office .bell b {
+  position: absolute;
+  top: -2px;
+  right: -3px;
+  border: 2px solid var(--paper);
+  font-size: 10px;
+}
+.office .profile {
+  position: relative;
+}
+.office .profile summary {
+  border: 1px solid var(--line);
+  font-size: 12px;
+  list-style: none;
+}
+.office .profile summary::-webkit-details-marker {
+  display: none;
+}
+.office .profile summary svg:first-child {
+  border-radius: 8px;
+  background: var(--tint);
+  color: var(--accent);
+  width: 26px;
+  height: 26px;
+  padding: 5px;
+}
+.office .profile > div {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 9px);
+  width: 210px;
+  display: grid;
+  background: var(--paper);
+  padding: 8px;
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 32px #0f172a22;
+  border-radius: 16px;
+}
+.office .profile > div :is(a, button):not(.officeAppearance *) {
+  justify-content: flex-start;
+}
+.office .mobileOnly:not(.officeAppearance *),
+.office .officeShade:not(.officeAppearance *) {
+  display: none;
+}
+.office .workspace {
+  display: grid;
+  gap: 24px;
+  padding: 24px;
+  max-width: 1280px;
+  margin: auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+.office
+  :is(
+    .heading,
+    .cards button,
+    section:not(.officeAppearance *),
+    .tools:not([hidden]),
+    .number-pattern
+  ) {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: var(--lift);
+  border-radius: 16px;
+  min-width: 0;
+}
+.office .heading {
+  padding: 18px 22px;
+  min-height: 90px;
+  flex-wrap: wrap;
+}
+.office .heading h1 {
+  font-size: 19px;
+  font-weight: 850;
+}
+.office .heading > svg,
+.office .sheet header > svg,
+.office .cards button > svg:first-child,
+.office .empty > svg {
+  background: var(--tint);
+  color: var(--accent);
+  padding: 10px;
+  border-radius: 12px;
+  width: 42px;
+  height: 42px;
+}
+.office button.primary:not(.officeAppearance *) {
+  background: var(--active);
+  color: white;
+  box-shadow:
+    0 3px 8px -2px rgb(var(--accent-700) / 0.34),
+    inset 0 1px #ffffff20;
+  min-height: 42px;
+  font-weight: 700;
+  padding-inline: 18px;
+}
+.office button.primary:not(.officeAppearance *):hover {
+  background: rgb(var(--accent-800));
+  box-shadow: 0 5px 13px -3px rgb(var(--accent-700) / 0.45);
+  transform: translateY(-1px);
+}
+.office .heading .primary,
+.office .blockTitle button,
+.office .sheet header button,
+.office .brand button {
+  margin-inline-start: auto;
+}
+.office .cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 16px;
+}
+.office .cards button:not(.officeAppearance *) {
+  padding: 18px 20px;
+  text-align: right;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px;
+  border-radius: 16px;
+  position: relative;
+  min-height: 112px;
+}
+.office .cards button > svg:first-child {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  width: 34px;
+  height: 34px;
+  padding: 8px;
+}
+.office .cards button > svg:last-child {
+  align-self: end;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+.office .cards span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.office .cards strong {
+  display: block;
+  font-size: 25px;
+  color: var(--ink);
+  font-weight: 850;
+  margin-top: 9px;
+}
+.office .cards button:not(.officeAppearance *):hover {
+  border-color: rgb(var(--accent-400));
+  background: var(--paper);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px -7px rgb(var(--accent-700) / 0.28);
+}
+.office .overview {
+  display: grid;
+  grid-template-columns: 1.28fr 1fr;
+  gap: 20px;
+}
+.office .overview section {
+  overflow: hidden;
+  padding: 0 18px 10px;
+}
+.office .blockTitle,
+.office .listTitle {
+  min-height: 62px;
+  gap: 9px;
+}
+.office .blockTitle svg,
+.office .listTitle svg,
+.office .blockTitle button {
+  color: var(--accent);
+}
+.office .blockTitle h2,
+.office .listTitle h2 {
+  font-size: 15px;
+}
+.office .follow:not(.officeAppearance *),
+.office .progressRow:not(.officeAppearance *) {
+  width: 100%;
+  border-radius: 0;
+  min-height: 61px;
+  text-align: right;
+  padding: 8px 5px;
+  border-top: 1px solid var(--soft);
+  justify-content: flex-start;
+}
+.office .follow > span:first-of-type {
+  white-space: normal;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.office .follow i {
+  height: 8px;
+  width: 8px;
+  border-radius: 50%;
+  background: #dd9225;
+}
+.office .follow i.urgent {
+  background: #e34c65;
+}
+.office .follow small {
+  font-size: 11px;
+}
+.office .progressRow:not(.officeAppearance *) {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px;
+  font-size: 12px;
+}
+.office .track {
+  grid-column: 1/-1;
+  border-radius: 10px;
+  background: var(--soft);
+  height: 6px;
+  overflow: hidden;
+}
+.office .track i {
+  display: block;
+  background: var(--accent);
+  height: 100%;
+  border-radius: inherit;
+}
+.office .progressRow:nth-child(2) i {
+  background: #139a77;
+}
+.office .progressRow:nth-child(3) i {
+  background: #4285d7;
+}
+.office .progressRow:nth-child(4) i {
+  background: #e7952c;
+}
+.office .workspace section.records {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.office .tools:not([hidden]) {
+  display: flex;
+  align-items: end;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 20px 22px;
+  margin-bottom: 24px;
+}
+.office .tools label {
+  min-width: 140px;
+  flex: 1;
+  position: relative;
+}
+.office .tools label.search {
+  flex: 1.5;
+  min-width: min(215px, 100%);
+}
+.office .search svg {
+  position: absolute;
+  bottom: 15px;
+  right: 13px;
+  color: var(--muted);
+}
+.office .tools label.search input {
+  padding-right: 40px;
+}
+.office .tools button:not(.officeAppearance *),
+.office .sheet button:not(.primary, header button, .rmdp-wrapper *) {
+  border: 1px solid var(--line);
+  background-color: var(--paper);
+  box-shadow: var(--lift);
+  min-height: 44px;
+}
+.office .tools button:hover,
+.office .sheet button:not(.primary):hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.office .listTitle {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px 16px 0 0;
+  padding: 0 20px;
+  border-bottom: none;
+}
+.office .listTitle small {
+  margin-inline-start: auto;
+  background: var(--bg);
+  padding: 3px 12px;
+  border-radius: 20px;
+}
+.office .scroll {
+  overflow: auto;
+  border-radius: 0 0 16px 16px;
+  border: 1px solid var(--line);
+  box-shadow: var(--lift);
+  background: var(--paper);
+}
+.office table {
+  width: 100%;
+  white-space: nowrap;
+  text-align: right;
+  font-size: 13px;
+}
+.office th,
+.office td {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--soft);
+}
+.office th {
+  background: var(--field);
+  color: var(--muted);
+  padding-block: 8px;
+  font-size: 12px;
+}
+.office tr:last-child td {
+  border: 0;
+}
+.office tbody tr:hover,
+.office tbody tr:focus-within {
+  background: var(--tint);
+  box-shadow: inset -3px 0 var(--accent);
+}
+.office table button:not(.officeAppearance *) {
+  padding: 3px 6px;
+  min-height: 32px;
+  text-align: right;
+}
+.office table small {
+  font-size: 11px;
+}
+.office .rowMark {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  background: var(--tint);
+  border: 1px solid var(--soft);
+  color: var(--accent);
+  font-size: 15px;
+  border-radius: 11px;
+}
+.office td:last-child button:not(.officeAppearance *) {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--accent);
+  font-size: 12px;
+  padding: 5px 11px;
+  margin-left: 6px;
+}
+.office td:last-child button:not(.officeAppearance *):hover {
+  border-color: var(--accent);
+  box-shadow: var(--lift);
+}
+.office .recordCode {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.office :is(.tag, .pending, .danger, .ok) {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-weight: 600;
+  border-radius: 20px;
+  padding: 3px 10px;
+  background: var(--tint);
+  color: var(--accent);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.office :is(.tag, .pending, .danger, .ok):before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+}
+.office .pending {
+  background: #fff2d9;
+  color: #89440b;
+}
+.office .danger,
+.office [role="alert"] {
+  background: #ffe7ed;
+  color: #a91b42;
+}
+.office .ok {
+  background: #dff8ed;
+  color: #05654a;
+}
+.dark .office .pending {
+  background: #653e2066;
+  color: #ffd896;
+}
+.dark .office .danger,
+.dark .office [role="alert"] {
+  background: #77223666;
+  color: #ffb0bf;
+}
+.dark .office .ok {
+  background: #0b624666;
+  color: #94f4cd;
+}
+.office .empty {
+  padding: 48px 18px;
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  text-align: center;
+}
+.office .veil {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgb(10 13 30/0.43);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: flex-end;
+}
+.office .sheet {
+  width: min(720px, 100%);
+  overflow: auto;
+  background: var(--bg);
+  box-shadow: 12px 0 60px #0003;
+  overscroll-behavior: contain;
+}
+.office .sheet header,
+.office .sheet footer {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  padding: 16px 24px;
+  z-index: 5;
+  box-shadow: var(--lift);
+}
+.office .sheet footer {
+  top: auto;
+  bottom: 0;
+  justify-content: end;
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -4px 14px #00000008;
+}
+.office .sheet form > .gridFields,
+.office .sheet > section,
+.office .download,
+.office [role="alert"] {
+  margin: 20px;
+  background: var(--paper);
+  padding: 22px;
+  border-radius: 18px;
+  box-shadow: var(--lift);
+  border: 1px solid var(--line);
+}
+.office .gridFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 16px;
+  align-items: end;
+}
+.office .gridFields section {
+  padding: 16px;
+  margin: 16px 0;
+}
+.office .wide {
+  grid-column: 1/-1;
+  min-width: 0;
+}
+.office .fieldSlot {
+  display: contents;
+}
+.office .gridFields h3 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--accent);
+}
+.office .gridFields h3:before {
+  content: "";
+  height: 17px;
+  width: 4px;
+  border-radius: 4px;
+  background: var(--accent);
+}
+.office .gridFields h3:after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.office :is(.gridFields, .tools) label {
+  font-size: 13px;
+  display: block;
+  font-weight: 650;
+  min-width: 0;
+}
+.office
+  :is(.gridFields, .tools)
+  :is(input:not([type="checkbox"]), select, textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  background: var(--field);
+  border-radius: 12px;
+  color: var(--ink);
+  padding: 10px 13px;
+  margin-top: 7px;
+  font-size: 14px;
+  font-weight: 450;
+  box-shadow: inset 0 1px 2px #00000004;
+}
+.office :is(.gridFields, .tools) :is(input, select, textarea):hover {
+  border-color: rgb(var(--accent-400));
+}
+.office :is(.gridFields, .tools) :is(input, select, textarea):focus {
+  outline: 0 !important;
+  background: var(--paper);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--focus);
+}
+.office .gridFields label:focus-within {
+  color: var(--accent);
+}
+.office .gridFields input[type="checkbox"] {
+  accent-color: var(--active);
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+.office .gridFields input[type="file"] {
+  border-style: dashed;
+  cursor: pointer;
+}
+.office .gridFields input::file-selector-button {
+  color: var(--accent);
+  border-radius: 8px;
+  background: var(--tint);
+  border: 1px solid var(--line);
+  padding: 5px 10px;
+  margin-left: 12px;
+  cursor: pointer;
+}
+.office .gridFields textarea {
+  resize: vertical;
+}
+.office .sheet pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.office .sheet .download {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: var(--accent);
+}
+.office .sheet section p {
+  padding: 10px;
+  border-bottom: 1px solid var(--soft);
+}
+.office .gridFields fieldset {
+  box-shadow: none;
+}
+.office .gridFields .pattern-controls select {
+  font-size: 12px;
+  padding-inline: 6px;
+}
+.office .officeAppearance {
+  max-width: 1280px;
+  margin: auto;
+}
+@media (max-width: 1023px) {
+  .office main {
+    margin: 0;
+  }
+  .office aside {
+    visibility: hidden;
+    transform: translateX(100%);
+    transition: transform 0.2s;
+  }
+  .office aside.opened {
+    visibility: visible;
+    transform: none;
+  }
+  .office .mobileOnly:not(.officeAppearance *) {
+    display: inline-flex;
+  }
+  .office .officeShade:not(.officeAppearance *) {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: #090c205c;
+    border-radius: 0;
+    z-index: 40;
+  }
+  .office .workspace {
+    padding: 16px;
+    gap: 16px;
+  }
+  .office .officeTop {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .office .overview {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .office .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .office .tools:not([hidden]) {
+    padding: 16px;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .office .tools label.search {
+    flex-basis: 100%;
+  }
+  .office .officeTop .profile span,
+  .office .officeTop .profile summary svg:last-child,
+  .office .officeTop > div > svg {
+    display: none;
+  }
+  .office .officeTop > div {
+    gap: 0;
+  }
+  .office .officeTop {
+    gap: 2px;
+    padding: 6px;
+  }
+  .office .officeTop select {
+    max-width: 39vw;
+    font-size: 12px;
+  }
+  .office .officeTop :is(button, summary):not(.officeAppearance *) {
+    padding: 6px 9px;
+  }
+  .office .cards button:not(.officeAppearance *) {
+    padding: 12px;
+    min-height: 94px;
+  }
+  .office .cards button svg:first-child {
+    top: auto;
+    bottom: 15px;
+    left: 10px;
+  }
+  .office .cards button svg:last-child {
+    display: none;
+  }
+  .office .heading {
+    padding: 14px;
+    gap: 8px;
+  }
+  .office .heading h1 {
+    font-size: 16px;
+  }
+  .office .heading > svg {
+    display: none;
+  }
+  .office .heading small {
+    font-size: 10px;
+  }
+  .office .heading .primary:not(.officeAppearance *) {
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+  .office .sheet form > .gridFields {
+    margin: 12px;
+    padding: 16px;
+  }
+  .office .sheet header,
+  .office .sheet footer {
+    padding: 12px 16px;
+  }
+  .office .scroll {
+    scrollbar-width: thin;
+  }
+  .office td,
+  .office th {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 550px) {
+  .office .gridFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .office .workspace {
+    padding: 12px;
+  }
+  .office .tools label:not(.search) {
+    min-width: 110px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .office * {
+    transition: none !important;
+  }
+}
+@media print {
+  .office aside,
+  .office header,
+  .office .tools:not([hidden]),
+  .office .heading button,
+  .office tr > *:last-child {
+    display: none !important;
+  }
+  .office main {
+    margin: 0;
+  }
+  .office .scroll {
+    overflow: visible;
+  }
+  .office table {
+    white-space: normal;
+    font-size: 10px;
+  }
+  .office td,
+  .office th {
+    padding: 5px;
+  }
+}
+
+.office .draftInfo,
+.office .auditHead {
+  padding: 15px 22px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+}
+.office .draftInfo {
+  margin: 18px 20px -6px;
+  background: var(--tint);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+.office .auditHead {
+  padding: 0 0 18px;
+  justify-content: flex-start;
+  color: var(--accent);
+}
+.office .auditHead p {
+  flex-basis: 100%;
+  color: var(--ink);
+}
+.office .recordDetails dl > div {
+  padding: 12px 0;
+  border-top: 1px solid var(--soft);
+  display: grid;
+  grid-template-columns: 1fr 3fr;
+  gap: 12px;
+}
+.office .recordDetails dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+.office .recordDetails dd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.office .recordDetails del {
+  color: var(--muted);
+}
+.office .recordDetails bdi {
+  font-weight: 650;
+}
+.office .tools button:not(.officeAppearance *) {
+  min-height: 48px;
+}
+.office .officeShade:not(.officeAppearance *):hover {
+  background: #090c205c;
+}
+.office .workspace > section:not(.records, .empty) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  padding: 20px;
+}
+.office .gridFields .rmdp-container {
+  display: block;
+}
+.office .gridFields .rmdp-wrapper {
+  font-size: 14px;
+}
+.office .gridFields .rmdp-wrapper button:not(.officeAppearance *) {
+  min-height: auto;
+  padding: 0;
+}
+.office .sheet form label:has(input[type="checkbox"]) {
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 14px;
+  background: var(--field);
+}
+.office .sheet form label[draggable="true"] {
+  cursor: grab;
+  background: var(--bg);
+  padding: 12px;
+  border: 1px dashed var(--line);
+  margin-block: 10px;
+  border-radius: 12px;
+}
+.office .sheet form label[draggable="true"]:hover {
+  border-color: var(--accent);
+}
+@media screen and (max-width: 760px) {
+  .office .tools:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 12px;
+  }
+  .office .tools .search,
+  .office .tools .search + label:last-of-type {
+    grid-column: 1/-1;
+  }
+  .office .tools label:not(.search) {
+    min-width: 0;
+  }
+  .office .scroll {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+  .office .listTitle {
+    border-radius: 14px;
+    border-bottom: 1px solid var(--line);
+    box-shadow: var(--lift);
+  }
+  .office table,
+  .office tbody {
+    display: block;
+    white-space: normal;
+  }
+  .office thead {
+    display: none;
+  }
+  .office tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    margin-top: 12px;
+    gap: 10px 16px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--lift);
+    padding: 14px;
+  }
+  .office tbody td {
+    border: 0;
+    padding: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .office tbody td[data-label]:before {
+    content: attr(data-label);
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-bottom: 4px;
+  }
+  .office tbody td:first-child,
+  .office tbody td:last-child {
+    grid-column: 1/-1;
+  }
+  .office tbody tr td:first-child {
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--soft);
+  }
+  .office tbody td:last-child {
+    display: flex;
+    gap: 10px;
+  }
+  .office tbody td:last-child button:not(.officeAppearance *) {
+    flex: 1;
+    margin: 0;
+    min-height: 40px;
+  }
+  .office .recordLink:not(.officeAppearance *) {
+    white-space: normal;
+  }
+  .office .draftInfo {
+    margin: 14px 12px;
+    padding: 12px;
+  }
+}
